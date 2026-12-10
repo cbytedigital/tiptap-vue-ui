@@ -19,13 +19,19 @@ import 'tiptap-vue-ui/isolation.css' // only for hosts with global element CSS (
 <SimpleEditor v-model="html" color-scheme="light" :extensions="[MyExtension]" />
 ```
 
+`SimpleEditor` bundles StarterKit plus `TextStyle`, `Color` and `BackgroundColor` (skipped when you pass your own). The image button appears once you add `@tiptap/extension-image`; files go through `upload-image` (defaults to a data URL, so configure `Image` with `allowBase64: true`):
+
+```vue
+<SimpleEditor v-model="html" :extensions="[Image]" :upload-image="(file) => api.upload(file)" />
+```
+
 ## Layers
 
 | Layer | Exports | Depends on |
 | --- | --- | --- |
-| Helpers | `toggleMark`, `canToggleMark`, `isHeadingActive`, `runHistory`, `formatShortcut`, … | `@tiptap/core` |
-| Composables | `useMark`, `useHeading`, `useUndoRedo`, `useTiptapEditor` | Vue |
-| Components | `SimpleEditor`, `MarkButton`, `HeadingDropdownMenu`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
+| Helpers | `toggleMark`, `toggleBlockquote`, `setColor`, `insertImage`, `isHeadingActive`, `runHistory`, `formatShortcut`, … | `@tiptap/core` |
+| Composables | `useMark`, `useHeading`, `useBlockquote`, `useColor`, `useImageUpload`, `useUndoRedo`, `useTiptapEditor` | Vue |
+| Components | `SimpleEditor`, `MarkButton`, `HeadingDropdownMenu`, `BlockquoteButton`, `ColorDropdownMenu`, `ImageUploadButton`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
 | Theme | `style.css`, `isolation.css` | nothing |
 
 ## Customising

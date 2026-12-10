@@ -1,3 +1,4 @@
+import Image from '@tiptap/extension-image'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
@@ -51,6 +52,50 @@ describe('SimpleEditor', () => {
     await nextFrames()
 
     expect(italic.classes()).toContain('own-button--active')
+    wrapper.unmount()
+  })
+
+  it('toggles a blockquote from the toolbar', async () => {
+    const wrapper = await mountEditor()
+
+    await wrapper.get('button[aria-label="Blockquote"]').trigger('click')
+    await nextFrames()
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toContain('<blockquote><p>Hello world</p></blockquote>')
+    wrapper.unmount()
+  })
+
+  it('renders the color menus by default and the image button only with the Image extension', async () => {
+    const plain = await mountEditor()
+
+    expect(plain.find('button[aria-label="Text color"]').exists()).toBe(true)
+    expect(plain.find('button[aria-label="Background color"]').exists()).toBe(true)
+    expect(plain.find('button[aria-label="Insert image"]').exists()).toBe(false)
+    plain.unmount()
+  })
+
+  it('uploads the chosen file and inserts the returned url as an image', async () => {
+    const wrapper = await mountEditor({ extensions: [Image], uploadImage: async () => '/uploads/truck.png' })
+    const input = wrapper.get('input[type="file"]')
+
+    expect(wrapper.get('button[aria-label="Insert image"]').attributes('disabled')).toBeUndefined()
+
+    Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'truck.png', { type: 'image/png' })] })
+    await input.trigger('change')
+    await flushPromises()
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toContain('<img src="/uploads/truck.png" alt="truck.png">')
+    wrapper.unmount()
+  })
+
+  it('applies a custom color from the color picker', async () => {
+    const wrapper = await mountEditor()
+    const picker = wrapper.findAll('input[type="color"]')[0]!
+
+    await picker.setValue('#123456')
+    await nextFrames()
+
+    expect(wrapper.vm.editor?.getAttributes('textStyle').color).toBe('#123456')
     wrapper.unmount()
   })
 })

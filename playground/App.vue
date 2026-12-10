@@ -5,17 +5,8 @@ import { SimpleEditor } from 'tiptap-vue-ui'
 import isolationCss from 'tiptap-vue-ui/isolation.css?inline'
 import BrandButton from './BrandButton.vue'
 import ClearFormattingButton from './ClearFormattingButton.vue'
-import InsertImageButton from './InsertImageButton.vue'
 
 const extensions = [Image.configure({ allowBase64: true })]
-
-const readAsDataUrl = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result as string)
-    reader.onerror = () => reject(reader.error)
-    reader.readAsDataURL(file)
-  })
 
 const BOOTSTRAP_URL = 'https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css'
 const HOST_ID_CSS = '#app h1, #app h2, #app p { color: crimson; margin: 2rem 0; font-family: Georgia, serif; }'
@@ -23,7 +14,7 @@ const HOST_ID_CSS = '#app h1, #app h2, #app p { color: crimson; margin: 2rem 0; 
 const options = reactive({ bootstrap: false, hostIdCss: false, isolation: false, dark: false, brandButton: false })
 
 const html = ref(`<h2>Tiptap in Vue</h2>
-<p>Select text and try the <strong>toolbar</strong>, <em>keyboard shortcuts</em> or <code>inline code</code>.</p>
+<p>Select text and try the <strong>toolbar</strong>, <em>keyboard shortcuts</em>, <code>inline code</code>, <span style="color: #2563eb">text color</span> or <span style="background-color: #fef9c3">background color</span>.</p>
 <ul><li><p>Headings via the dropdown</p></li><li><p>Undo and redo</p></li></ul>
 <blockquote><p>Toggle Bootstrap 4 to see how host CSS leaks in, then turn on the isolation CSS.</p></blockquote>`)
 
@@ -68,7 +59,6 @@ watchEffect(() => {
       :ui="{ content: 'playground__content' }"
     >
       <template #toolbar-end>
-        <InsertImageButton :upload="readAsDataUrl" />
         <ClearFormattingButton />
       </template>
     </SimpleEditor>

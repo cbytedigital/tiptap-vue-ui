@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import type { AnyExtension } from '@tiptap/core'
+import { BackgroundColor, Color, TextStyle } from '@tiptap/extension-text-style'
 import StarterKit from '@tiptap/starter-kit'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import { watch } from 'vue'
 import { provideColorScheme, provideTiptapEditor, provideTtvComponents, type ColorScheme, type TtvComponents } from '../context'
+import type { ColorType } from '../core/colors'
+import { isImageInSchema, type ImageUpload } from '../core/image'
 import type { Mark } from '../core/marks'
+import BlockquoteButton from './BlockquoteButton.vue'
+import ColorDropdownMenu from './ColorDropdownMenu.vue'
 import HeadingDropdownMenu from './HeadingDropdownMenu.vue'
+import ImageUploadButton from './ImageUploadButton.vue'
 import MarkButton from './MarkButton.vue'
 import TtvToolbar from './TtvToolbar.vue'
 import TtvToolbarGroup from './TtvToolbarGroup.vue'
@@ -21,6 +27,7 @@ const props = withDefaults(
     colorScheme?: ColorScheme
     components?: Partial<TtvComponents>
     ui?: Partial<Record<SimpleEditorPart, string>>
+    uploadImage?: ImageUpload
   }>(),
   { extensions: () => [], editable: true, colorScheme: 'light' },
 )
@@ -28,11 +35,13 @@ const props = withDefaults(
 const model = defineModel<string>({ default: '' })
 
 const marks: Mark[] = ['bold', 'italic', 'underline', 'strike', 'code']
+const colors: ColorType[] = ['color', 'backgroundColor']
+const bundled = [TextStyle, Color, BackgroundColor].filter(({ name }) => !props.extensions.some((extension) => extension.name === name))
 
 const editor = useEditor({
   content: model.value,
   editable: props.editable,
-  extensions: [StarterKit.configure({ link: { openOnClick: false } }), ...props.extensions],
+  extensions: [StarterKit.configure({ link: { openOnClick: false } }), ...bundled, ...props.extensions],
   onUpdate: ({ editor }) => {
     model.value = editor.getHTML()
   },
@@ -67,11 +76,22 @@ defineExpose({ editor })
         <TtvToolbarSeparator />
         <TtvToolbarGroup>
           <HeadingDropdownMenu />
+          <BlockquoteButton />
         </TtvToolbarGroup>
         <TtvToolbarSeparator />
         <TtvToolbarGroup>
           <MarkButton v-for="mark in marks" :key="mark" :type="mark" />
         </TtvToolbarGroup>
+        <TtvToolbarSeparator />
+        <TtvToolbarGroup>
+          <ColorDropdownMenu v-for="type in colors" :key="type" :type="type" />
+        </TtvToolbarGroup>
+        <template v-if="editor && isImageInSchema(editor)">
+          <TtvToolbarSeparator />
+          <TtvToolbarGroup>
+            <ImageUploadButton :upload="uploadImage" />
+          </TtvToolbarGroup>
+        </template>
         <slot name="toolbar-end" :editor="editor" />
       </TtvToolbar>
     </slot>
