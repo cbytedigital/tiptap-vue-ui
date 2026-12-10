@@ -1,13 +1,9 @@
 import type { Editor } from '@tiptap/core'
-import type {} from '@tiptap/extension-text-style'
+import { canSetTextStyle, getTextStyle, isTextStyleInSchema, setTextStyle, type TextStyleOption } from './textStyle'
 
-/** Extension name of `Color` and `BackgroundColor`, which is also their `textStyle` attribute. */
 export type ColorType = 'color' | 'backgroundColor'
 
-export interface ColorOption {
-  label: string
-  value: string
-}
+export type ColorOption = TextStyleOption
 
 export const COLOR_LABELS: Record<ColorType, string> = { color: 'Text color', backgroundColor: 'Background color' }
 
@@ -19,26 +15,11 @@ export const DEFAULT_COLORS: Record<ColorType, ColorOption[]> = {
   backgroundColor: palette(['#f3f4f6', '#f5e6d3', '#ffedd5', '#fef9c3', '#dcfce7', '#dbeafe', '#f3e8ff', '#fce7f3', '#fee2e2']),
 }
 
-export const isColorInSchema = (editor: Editor, type: ColorType) =>
-  !!editor.schema.marks.textStyle && editor.extensionManager.extensions.some((extension) => extension.name === type)
+export const isColorInSchema = (editor: Editor, type: ColorType) => isTextStyleInSchema(editor, type)
 
-export const canSetColor = (editor: Editor, type: ColorType) =>
-  editor.isEditable && isColorInSchema(editor, type) && editor.can().setMark('textStyle')
+export const canSetColor = (editor: Editor, type: ColorType) => canSetTextStyle(editor, type)
 
-export const getActiveColor = (editor: Editor, type: ColorType): string | undefined =>
-  editor.getAttributes('textStyle')[type] ?? undefined
+export const getActiveColor = (editor: Editor, type: ColorType) => getTextStyle(editor, type)
 
 /** Applies `value` to the selection, or removes the color when `value` is `null`. */
-export const setColor = (editor: Editor, type: ColorType, value: string | null) => {
-  if (!canSetColor(editor, type)) {
-    return false
-  }
-
-  const chain = editor.chain().focus()
-
-  if (type === 'color') {
-    return (value ? chain.setColor(value) : chain.unsetColor()).run()
-  }
-
-  return (value ? chain.setBackgroundColor(value) : chain.unsetBackgroundColor()).run()
-}
+export const setColor = (editor: Editor, type: ColorType, value: string | null) => setTextStyle(editor, type, value)
