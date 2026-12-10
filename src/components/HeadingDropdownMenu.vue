@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import type { Editor } from '@tiptap/core'
+import { ChevronDown, Heading, Heading1, Heading2, Heading3, Heading4, Heading5, Heading6 } from '@lucide/vue'
+import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger, ToolbarButton } from 'reka-ui'
+import { computed } from 'vue'
+import { useHeading } from '../composables/useHeading'
+import { useColorScheme } from '../context'
+import type { HeadingLevel } from '../core/headings'
+import { useTtvComponents } from './registry'
+
+const props = withDefaults(defineProps<{ levels?: HeadingLevel[]; editor?: Editor; label?: string }>(), {
+  levels: () => [1, 2, 3, 4],
+  label: 'Heading',
+})
+
+const icons = { 1: Heading1, 2: Heading2, 3: Heading3, 4: Heading4, 5: Heading5, 6: Heading6 }
+
+const components = useTtvComponents()
+const colorScheme = useColorScheme()
+const items = props.levels.map((level) => ({ level, ...useHeading({ level, editor: () => props.editor }) }))
+const activeItem = computed(() => items.find((item) => item.isActive.value))
+const canToggleAny = computed(() => items.some((item) => item.canToggle.value))
+</script>
+
+<template>
+  <DropdownMenuRoot v-if="items[0]?.isVisible.value" :modal="false">
+    <ToolbarButton as-child :disabled="!canToggleAny">
+      <DropdownMenuTrigger as-child>
+        <component
+          :is="components.Button"
+          :active="!!activeItem"
+          :disabled="!canToggleAny"
+          :data-active-state="activeItem ? 'on' : 'off'"
+          :aria-label="label"
+          :title="label"
+        >
+          <component :is="activeItem ? icons[activeItem.level] : Heading" class="ttv-icon" aria-hidden="true" />
+          <ChevronDown class="ttv-icon ttv-icon--sm" aria-hidden="true" />
+        </component>
+      </DropdownMenuTrigger>
+    </ToolbarButton>
+    <DropdownMenuPortal>
+      <DropdownMenuContent
+        class="ttv-portal ttv-menu"
+        :data-color-scheme="colorScheme"
+        align="start"
+        :side-offset="4"
+        @close-auto-focus.prevent
+      >
+        <DropdownMenuItem
+          v-for="item in items"
+          :key="item.level"
+          class="ttv-menu-item"
+          :disabled="!item.canToggle.value"
+          :data-active-state="item.isActive.value ? 'on' : 'off'"
+          @select="item.toggle"
+        >
+          <component :is="icons[item.level]" class="ttv-icon" aria-hidden="true" />
+          <span>{{ item.label.value }}</span>
+          <kbd class="ttv-shortcut">{{ item.shortcut.value }}</kbd>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenuPortal>
+  </DropdownMenuRoot>
+</template>
