@@ -172,6 +172,15 @@
     cursor: default;
   }
 
+  .ttv-font-label {
+    min-width: 4.5rem;
+    max-width: 7rem;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .ttv-color-indicator {
     display: inline-flex;
     flex-direction: column;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AnyExtension } from '@tiptap/core'
 import TextAlign from '@tiptap/extension-text-align'
-import { BackgroundColor, Color, TextStyle } from '@tiptap/extension-text-style'
+import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
 import StarterKit from '@tiptap/starter-kit'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import { watch } from 'vue'
@@ -12,6 +12,7 @@ import type { Mark } from '../core/marks'
 import type { TextAlignment } from '../core/textAlign'
 import BlockquoteButton from './BlockquoteButton.vue'
 import ColorDropdownMenu from './ColorDropdownMenu.vue'
+import FontFamilyDropdownMenu from './FontFamilyDropdownMenu.vue'
 import HeadingDropdownMenu from './HeadingDropdownMenu.vue'
 import ImageUploadButton from './ImageUploadButton.vue'
 import MarkButton from './MarkButton.vue'
@@ -40,7 +41,7 @@ const model = defineModel<string>({ default: '' })
 const marks: Mark[] = ['bold', 'italic', 'underline', 'strike', 'code']
 const colors: ColorType[] = ['color', 'backgroundColor']
 const alignments: TextAlignment[] = ['left', 'center', 'right', 'justify']
-const defaults: AnyExtension[] = [TextStyle, Color, BackgroundColor, TextAlign.configure({ types: ['heading', 'paragraph'] })]
+const defaults: AnyExtension[] = [TextStyle, Color, BackgroundColor, FontFamily, TextAlign.configure({ types: ['heading', 'paragraph'] })]
 const bundled = defaults.filter(({ name }) => !props.extensions.some((extension) => extension.name === name))
 
 const editor = useEditor({
@@ -89,6 +90,7 @@ defineExpose({ editor })
         </TtvToolbarGroup>
         <TtvToolbarSeparator />
         <TtvToolbarGroup>
+          <FontFamilyDropdownMenu />
           <ColorDropdownMenu v-for="type in colors" :key="type" :type="type" />
         </TtvToolbarGroup>
         <TtvToolbarSeparator />

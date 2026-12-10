@@ -1,10 +1,11 @@
 import { Editor, type AnyExtension } from '@tiptap/core'
 import TextAlign from '@tiptap/extension-text-align'
-import { BackgroundColor, Color, TextStyle } from '@tiptap/extension-text-style'
+import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
 import StarterKit from '@tiptap/starter-kit'
 import { afterEach, describe, expect, it } from 'vitest'
 import { isBlockquoteActive, toggleBlockquote } from '../src/core/blockquote'
 import { canSetColor, getActiveColor, isColorInSchema, setColor } from '../src/core/colors'
+import { getActiveFontFamily, setFontFamily } from '../src/core/fontFamily'
 import { canSetTextAlign, isTextAlignActive, setTextAlign } from '../src/core/textAlign'
 
 let editor: Editor
@@ -67,5 +68,18 @@ describe('text align helpers', () => {
     createEditor([StarterKit])
 
     expect(canSetTextAlign(editor, 'right')).toBe(false)
+  })
+})
+
+describe('font family helpers', () => {
+  it('sets and resets the font family', () => {
+    createEditor([StarterKit, TextStyle, FontFamily])
+
+    expect(setFontFamily(editor, 'Georgia, Times New Roman, serif')).toBe(true)
+    expect(getActiveFontFamily(editor)).toBe('Georgia, Times New Roman, serif')
+
+    setFontFamily(editor, null)
+    expect(getActiveFontFamily(editor)).toBeUndefined()
+    expect(editor.getHTML()).toBe('<p>Hello world</p>')
   })
 })

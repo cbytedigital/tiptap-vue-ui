@@ -65,11 +65,12 @@ describe('SimpleEditor', () => {
     wrapper.unmount()
   })
 
-  it('renders the color menus by default and the image button only with the Image extension', async () => {
+  it('renders the text style menus by default and the image button only with the Image extension', async () => {
     const plain = await mountEditor()
 
     expect(plain.find('button[aria-label="Text color"]').exists()).toBe(true)
     expect(plain.find('button[aria-label="Background color"]').exists()).toBe(true)
+    expect(plain.find('button[aria-label="Font family: Default"]').exists()).toBe(true)
     expect(plain.find('button[aria-label="Insert image"]').exists()).toBe(false)
     plain.unmount()
   })
