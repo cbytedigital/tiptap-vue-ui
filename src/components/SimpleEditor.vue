@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AnyExtension } from '@tiptap/core'
+import TextAlign from '@tiptap/extension-text-align'
 import { BackgroundColor, Color, TextStyle } from '@tiptap/extension-text-style'
 import StarterKit from '@tiptap/starter-kit'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
@@ -8,11 +9,13 @@ import { provideColorScheme, provideTiptapEditor, provideTtvComponents, type Col
 import type { ColorType } from '../core/colors'
 import { isImageInSchema, type ImageUpload } from '../core/image'
 import type { Mark } from '../core/marks'
+import type { TextAlignment } from '../core/textAlign'
 import BlockquoteButton from './BlockquoteButton.vue'
 import ColorDropdownMenu from './ColorDropdownMenu.vue'
 import HeadingDropdownMenu from './HeadingDropdownMenu.vue'
 import ImageUploadButton from './ImageUploadButton.vue'
 import MarkButton from './MarkButton.vue'
+import TextAlignButton from './TextAlignButton.vue'
 import TtvToolbar from './TtvToolbar.vue'
 import TtvToolbarGroup from './TtvToolbarGroup.vue'
 import TtvToolbarSeparator from './TtvToolbarSeparator.vue'
@@ -36,7 +39,9 @@ const model = defineModel<string>({ default: '' })
 
 const marks: Mark[] = ['bold', 'italic', 'underline', 'strike', 'code']
 const colors: ColorType[] = ['color', 'backgroundColor']
-const bundled = [TextStyle, Color, BackgroundColor].filter(({ name }) => !props.extensions.some((extension) => extension.name === name))
+const alignments: TextAlignment[] = ['left', 'center', 'right', 'justify']
+const defaults: AnyExtension[] = [TextStyle, Color, BackgroundColor, TextAlign.configure({ types: ['heading', 'paragraph'] })]
+const bundled = defaults.filter(({ name }) => !props.extensions.some((extension) => extension.name === name))
 
 const editor = useEditor({
   content: model.value,
@@ -85,6 +90,10 @@ defineExpose({ editor })
         <TtvToolbarSeparator />
         <TtvToolbarGroup>
           <ColorDropdownMenu v-for="type in colors" :key="type" :type="type" />
+        </TtvToolbarGroup>
+        <TtvToolbarSeparator />
+        <TtvToolbarGroup>
+          <TextAlignButton v-for="align in alignments" :key="align" :align="align" />
         </TtvToolbarGroup>
         <template v-if="editor && isImageInSchema(editor)">
           <TtvToolbarSeparator />

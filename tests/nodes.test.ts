@@ -1,13 +1,15 @@
-import { Editor } from '@tiptap/core'
+import { Editor, type AnyExtension } from '@tiptap/core'
+import TextAlign from '@tiptap/extension-text-align'
 import { BackgroundColor, Color, TextStyle } from '@tiptap/extension-text-style'
 import StarterKit from '@tiptap/starter-kit'
 import { afterEach, describe, expect, it } from 'vitest'
 import { isBlockquoteActive, toggleBlockquote } from '../src/core/blockquote'
 import { canSetColor, getActiveColor, isColorInSchema, setColor } from '../src/core/colors'
+import { canSetTextAlign, isTextAlignActive, setTextAlign } from '../src/core/textAlign'
 
 let editor: Editor
 
-const createEditor = (extensions = [StarterKit, TextStyle, Color, BackgroundColor]) => {
+const createEditor = (extensions: AnyExtension[] = [StarterKit, TextStyle, Color, BackgroundColor]) => {
   editor = new Editor({ extensions, content: '<p>Hello world</p>' })
   editor.commands.selectAll()
 
@@ -49,5 +51,21 @@ describe('color helpers', () => {
 
     editor.setEditable(false)
     expect(canSetColor(editor, 'color')).toBe(false)
+  })
+})
+
+describe('text align helpers', () => {
+  it('aligns the selected paragraph', () => {
+    createEditor([StarterKit, TextAlign.configure({ types: ['paragraph'] })])
+
+    expect(setTextAlign(editor, 'center')).toBe(true)
+    expect(isTextAlignActive(editor, 'center')).toBe(true)
+    expect(editor.getHTML()).toBe('<p style="text-align: center;">Hello world</p>')
+  })
+
+  it('is unavailable without the extension', () => {
+    createEditor([StarterKit])
+
+    expect(canSetTextAlign(editor, 'right')).toBe(false)
   })
 })

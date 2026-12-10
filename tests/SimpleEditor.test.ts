@@ -98,4 +98,16 @@ describe('SimpleEditor', () => {
     expect(wrapper.vm.editor?.getAttributes('textStyle').color).toBe('#123456')
     wrapper.unmount()
   })
+
+  it('aligns text from the toolbar', async () => {
+    const wrapper = await mountEditor()
+    const right = wrapper.get('button[aria-label="Align right"]')
+
+    await right.trigger('click')
+    await nextFrames()
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toContain('text-align: right')
+    expect(right.attributes('aria-pressed')).toBe('true')
+    wrapper.unmount()
+  })
 })
