@@ -3,46 +3,37 @@ import { defineAction } from './action'
 
 export type Mark = 'bold' | 'italic' | 'underline' | 'strike' | 'code' | 'subscript' | 'superscript'
 
-const SHORTCUTS: Record<Mark, string> = {
-  bold: 'Mod-b',
-  italic: 'Mod-i',
-  underline: 'Mod-u',
-  strike: 'Mod-Shift-s',
-  code: 'Mod-e',
-  subscript: 'Mod-,',
-  superscript: 'Mod-.',
+// The script marks exclude each other, so Tiptap refuses to toggle one on over the other: `opposite` is removed first.
+const MARKS: Record<Mark, { label: string; shortcut: string; opposite?: Mark }> = {
+  bold: { label: 'Bold', shortcut: 'Mod-b' },
+  italic: { label: 'Italic', shortcut: 'Mod-i' },
+  underline: { label: 'Underline', shortcut: 'Mod-u' },
+  strike: { label: 'Strike', shortcut: 'Mod-Shift-s' },
+  code: { label: 'Code', shortcut: 'Mod-e' },
+  subscript: { label: 'Subscript', shortcut: 'Mod-,', opposite: 'superscript' },
+  superscript: { label: 'Superscript', shortcut: 'Mod-.', opposite: 'subscript' },
 }
 
-const LABELS: Record<Mark, string> = {
-  bold: 'Bold',
-  italic: 'Italic',
-  underline: 'Underline',
-  strike: 'Strike',
-  code: 'Code',
-  subscript: 'Subscript',
-  superscript: 'Superscript',
+const activeOpposite = (editor: Editor, type: Mark) => {
+  const { opposite } = MARKS[type]
+
+  return opposite && editor.isActive(opposite) ? opposite : undefined
 }
 
-// The script marks exclude each other, so Tiptap refuses to toggle one on over the other: remove the other first.
-const OPPOSITE: Partial<Record<Mark, Mark>> = { subscript: 'superscript', superscript: 'subscript' }
-
-const opposite = (editor: Editor, type: Mark) => {
-  const other = OPPOSITE[type]
-
-  return other && editor.isActive(other) ? other : undefined
-}
-
-export const markAction = (type: Mark) =>
-  defineAction({
-    label: LABELS[type],
-    shortcut: SHORTCUTS[type],
+export const markAction = (type: Mark) => {
+  const { label, shortcut } = MARKS[type]
+  const action = defineAction({
+    label,
     isAvailable: (editor) => !!editor.schema.marks[type],
-    can: (editor) => !!opposite(editor, type) || editor.can().toggleMark(type),
+    can: (editor) => !!activeOpposite(editor, type) || editor.can().toggleMark(type),
     isActive: (editor) => editor.isActive(type),
     run: (editor) => {
-      const other = opposite(editor, type)
+      const other = activeOpposite(editor, type)
       const chain = editor.chain().focus()
 
       return (other ? chain.unsetMark(other) : chain).toggleMark(type).run()
     },
   })
+
+  return { ...action, shortcut }
+}

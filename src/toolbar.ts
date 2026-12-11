@@ -78,18 +78,21 @@ const mark = (type: Mark, own?: Partial<ToolbarItem>): ToolbarItem => ({
 })
 
 // Tiptap lets text be both: a shared group keeps them apart (also with only one loaded), and the shortcuts use the action, which swaps one for the other.
-const script = (type: 'subscript' | 'superscript', extension: typeof Subscript) =>
-  mark(type, {
+const script = (type: 'subscript' | 'superscript', extension: typeof Subscript) => {
+  const action = markAction(type)
+
+  return mark(type, {
     extensions: [
       extension.extend({
         group: 'script',
         excludes: 'script',
         addKeyboardShortcuts() {
-          return { [markAction(type).shortcut!]: () => markAction(type).run(this.editor) }
+          return { [action.shortcut]: () => action.run(this.editor) }
         },
       }),
     ],
   })
+}
 
 const color = (type: ColorType): ToolbarItem => ({
   name: type,
