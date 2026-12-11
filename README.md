@@ -69,7 +69,7 @@ Built-in items (`TOOLBAR_ITEMS`): `undo`, `redo`, `heading`, `bulletList`, `orde
 
 | Layer | Exports | Depends on |
 | --- | --- | --- |
-| Actions | `markAction`, `nodeAction`, `headingAction`, `alignAction`, `historyAction`, `colorAction`, `fontFamilyAction`, `linkAction`, `imageAction`, `insertTableAction`, the table bubble menu's actions, `cellBackgroundColorAction`, `cellVerticalAlignAction`, `defineAction`, plus `normalizeHref`, `getLinkRange`, `formatShortcut`, … | `@tiptap/core` |
+| Actions | `markAction`, `nodeAction`, `headingAction`, `paragraphAction`, `alignAction`, `historyAction`, `colorAction`, `fontFamilyAction`, `linkAction`, `imageAction`, `insertTableAction`, the table bubble menu's actions, `cellBackgroundColorAction`, `cellVerticalAlignAction`, `defineAction`, plus `normalizeHref`, `getLinkRange`, `formatShortcut`, … | `@tiptap/core` |
 | Composables | `useEditorAction`, `useImageUpload`, `useTiptapEditor` | Vue |
 | Toolbar | `TOOLBAR_ITEMS`, `DEFAULT_TOOLBAR`, `resolveToolbar`, `getToolbarExtensions` | components |
 | Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `LinkPopover`, `LinkBubbleMenu`, `LinkForm`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `TablePopover`, `TableBubbleMenu`, `TableCellPropertiesPopover`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |

@@ -11,3 +11,12 @@ export const headingAction = (level: HeadingLevel) =>
     isActive: (editor) => editor.isActive('heading', { level }),
     run: (editor) => editor.chain().focus().toggleHeading({ level }).run(),
   })
+
+export const paragraphAction = defineAction({
+  label: 'Paragraph',
+  shortcut: 'Mod-Alt-0',
+  isAvailable: (editor) => !!editor.schema.nodes.paragraph,
+  can: (editor) => editor.can().setParagraph(),
+  isActive: (editor) => editor.isActive('paragraph'),
+  run: (editor) => editor.chain().focus().setParagraph().run(),
+})

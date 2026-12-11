@@ -7,6 +7,7 @@ import { defineComponent, h } from 'vue'
 import SimpleEditor from '../src/components/SimpleEditor.vue'
 import LinkBubbleMenu from '../src/components/LinkBubbleMenu.vue'
 import TableBubbleMenu from '../src/components/TableBubbleMenu.vue'
+import { TOOLBAR_ITEMS } from '../src/toolbar'
 
 const nextFrames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 
@@ -803,6 +804,80 @@ describe('table bubble menu', () => {
       'Delete table',
     ])
     expect(buttons.every((button) => button.title === button.getAttribute('aria-label') && button.classList.contains('own-button'))).toBe(true)
+    wrapper.unmount()
+  })
+})
+
+describe('heading menu', () => {
+  const trigger = (wrapper: Wrapper) => wrapper.get('button[aria-label="Heading"]')
+  const triggerIcon = (wrapper: Wrapper) => trigger(wrapper).find('svg').classes().find((name) => name.startsWith('lucide-'))
+  const menuItems = () => [...document.querySelectorAll<HTMLElement>('.ttv-menu-item')]
+
+  const openMenu = async (wrapper: Wrapper) => {
+    await trigger(wrapper).trigger('keydown', { key: 'Enter' })
+    await nextFrames()
+
+    return menuItems()
+  }
+
+  const placeCursor = async (wrapper: Wrapper, pos: number) => {
+    wrapper.vm.editor!.commands.setTextSelection(pos)
+    await nextFrames()
+  }
+
+  it('lists Paragraph above the heading levels and turns a heading back into a paragraph', async () => {
+    const wrapper = await mountEditor({ modelValue: '<h2>Hello world</h2>' })
+    await placeCursor(wrapper, 3)
+    const items = await openMenu(wrapper)
+
+    expect(items.map((item) => item.querySelector('span')!.textContent)).toEqual(['Paragraph', 'Heading 1', 'Heading 2', 'Heading 3', 'Heading 4'])
+    expect(items[0]!.querySelector('svg')!.classList.contains('lucide-pilcrow')).toBe(true)
+    expect(items[0]!.querySelector('kbd')!.textContent).toBe('Ctrl+Alt+0')
+    expect(items[0]!.dataset.activeState).toBe('off')
+    expect(items[2]!.dataset.activeState).toBe('on')
+
+    items[0]!.click()
+    await nextFrames()
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['<p>Hello world</p><p></p>'])
+    wrapper.unmount()
+  })
+
+  it('marks Paragraph active in a paragraph', async () => {
+    const wrapper = await mountEditor()
+    await placeCursor(wrapper, 3)
+
+    expect((await openMenu(wrapper))[0]!.dataset.activeState).toBe('on')
+    wrapper.unmount()
+  })
+
+  it('turns the current block into a paragraph with Mod-Alt-0', async () => {
+    const wrapper = await mountEditor({ modelValue: '<h2>Hello world</h2>' })
+    await placeCursor(wrapper, 3)
+
+    wrapper.vm.editor!.view.dom.dispatchEvent(new KeyboardEvent('keydown', { key: '0', code: 'Digit0', ctrlKey: true, altKey: true, bubbles: true }))
+    await nextFrames()
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['<p>Hello world</p><p></p>'])
+    wrapper.unmount()
+  })
+
+  it('shows the current block type on the trigger', async () => {
+    const wrapper = await mountEditor({ modelValue: '<h2>Title</h2><p>Text</p><pre><code>code</code></pre>' })
+
+    await placeCursor(wrapper, 2)
+    expect(triggerIcon(wrapper)).toBe('lucide-heading-2')
+    await placeCursor(wrapper, 9)
+    expect(triggerIcon(wrapper)).toBe('lucide-pilcrow')
+    await placeCursor(wrapper, 15)
+    expect(triggerIcon(wrapper)).toBe('lucide-letter-h')
+    wrapper.unmount()
+  })
+
+  it('shows only the heading levels with the paragraph prop off', async () => {
+    const wrapper = await mountEditor({ toolbar: [[{ ...TOOLBAR_ITEMS.heading, props: { paragraph: false } }]] })
+
+    expect((await openMenu(wrapper)).map((item) => item.querySelector('span')!.textContent)).toEqual(['Heading 1', 'Heading 2', 'Heading 3', 'Heading 4'])
     wrapper.unmount()
   })
 })
