@@ -34,6 +34,21 @@ describe('list styles', () => {
     ])
   })
 
+  it("shows an ordered list's own style over its level's, telling lowercase from uppercase", () => {
+    const style = render(`
+      <ol id="o1" type="A"><li><ol id="o2" type="1"><li><ol id="o3" type="a"><li>
+        <ol id="o4" type="I"><li><ol id="o5" type="i"><li>c</li></ol></li></ol>
+      </li></ol></li></ol></li></ol>`)
+
+    expect(['#o1', '#o2', '#o3', '#o4', '#o5'].map((id) => style(id).listStyleType)).toEqual([
+      'upper-alpha',
+      'decimal',
+      'lower-alpha',
+      'upper-roman',
+      'lower-roman',
+    ])
+  })
+
   it('adds no extra spacing below nested lists', () => {
     const style = render('<ul id="outer"><li><p>a</p><ol id="inner"><li>b</li></ol></li></ul>')
 

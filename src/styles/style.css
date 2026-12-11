@@ -175,6 +175,15 @@
     cursor: default;
   }
 
+  .ttv-split-button {
+    display: inline-flex;
+  }
+
+  .ttv-list-style-marker {
+    min-width: 1.5em;
+    color: var(--ttv-muted);
+  }
+
   .ttv-font-label {
     min-width: 4.5rem;
     max-width: 7rem;
@@ -414,6 +423,12 @@
   .ttv-content ol { list-style: decimal; }
   .ttv-content ol ol { list-style: lower-alpha; }
   .ttv-content ol ol ol { list-style: lower-roman; }
+  /* A list's own style beats its level's; `s` because HTML matches `type` case-insensitively. */
+  .ttv-content ol[type='1' s] { list-style-type: decimal; }
+  .ttv-content ol[type='a' s] { list-style-type: lower-alpha; }
+  .ttv-content ol[type='A' s] { list-style-type: upper-alpha; }
+  .ttv-content ol[type='i' s] { list-style-type: lower-roman; }
+  .ttv-content ol[type='I' s] { list-style-type: upper-roman; }
 
   .ttv-content li > p {
     margin: 0.125em 0;

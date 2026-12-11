@@ -1,5 +1,6 @@
 import { Editor, type AnyExtension } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
+import { OrderedList } from '@tiptap/extension-list'
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import TextAlign from '@tiptap/extension-text-align'
 import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
@@ -12,6 +13,7 @@ import { headingAction } from '../src/core/headings'
 import { historyAction } from '../src/core/history'
 import { imageAction } from '../src/core/image'
 import { linkAction } from '../src/core/link'
+import { listStyleAction } from '../src/core/lists'
 import { markAction } from '../src/core/marks'
 import { nodeAction } from '../src/core/nodes'
 import { CellSelection } from '@tiptap/pm/tables'
@@ -103,6 +105,49 @@ describe('nodeAction', () => {
 
     expect(nodeAction('codeBlock').isAvailable(editor)).toBe(false)
     expect(nodeAction('codeBlock').run(editor)).toBe(false)
+  })
+})
+
+describe('listStyleAction', () => {
+  const createList = (content: string, extensions: AnyExtension[] = [StarterKit]) => {
+    editor = new Editor({ extensions, content })
+
+    return editor
+  }
+  // "one" starts at 3 in the outer list, "two" at 10 in the nested one.
+  const NESTED = '<ol type="a"><li><p>one</p><ol><li><p>two</p></li></ol></li></ol>'
+
+  it('sets and removes the style of the innermost ordered list only', () => {
+    createList(NESTED).commands.setTextSelection(11)
+
+    expect(listStyleAction('orderedList').getValue(editor)).toBeUndefined()
+    expect(listStyleAction('orderedList').run(editor, 'I')).toBe(true)
+    expect(editor.getHTML()).toBe('<ol type="a"><li><p>one</p><ol type="I"><li><p>two</p></li></ol></li></ol><p></p>') // StarterKit's TrailingNode
+    expect(listStyleAction('orderedList').getValue(editor)).toBe('I')
+
+    editor.commands.setTextSelection(4)
+    expect(listStyleAction('orderedList').getValue(editor)).toBe('a')
+    listStyleAction('orderedList').run(editor, null)
+    expect(editor.getHTML()).toBe('<ol><li><p>one</p><ol type="I"><li><p>two</p></li></ol></li></ol><p></p>')
+  })
+
+  it.each([
+    ['outside a list', '<p>Hello</p>'],
+    ['in a bullet list', '<ul><li><p>Hello</p></li></ul>'],
+  ])('creates an ordered list in the style %s', (_, content) => {
+    createList(content).commands.setTextSelection(3)
+
+    expect(listStyleAction('orderedList').run(editor, 'i')).toBe(true)
+    expect(editor.getHTML()).toMatch(/^<ol type="i"><li><p>Hello<\/p><\/li><\/ol>/)
+    expect(listStyleAction('orderedList').getValue(editor)).toBe('i')
+  })
+
+  it('is unavailable when the ordered list lacks the attribute', () => {
+    const OwnOrderedList = OrderedList.extend({ addAttributes: () => ({}) })
+    createList('<ol><li><p>Hello</p></li></ol>', [StarterKit.configure({ orderedList: false }), OwnOrderedList]).commands.setTextSelection(3)
+
+    expect(listStyleAction('orderedList').isAvailable(editor)).toBe(false)
+    expect(listStyleAction('orderedList').run(editor, 'a')).toBe(false)
   })
 })
 

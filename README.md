@@ -14,7 +14,7 @@ npm run build      # dist/ with JS, types, style.css and isolation.css
 npm install tiptap-vue-ui @tiptap/core @tiptap/pm @tiptap/vue-3 @tiptap/starter-kit @floating-ui/dom vue
 ```
 
-The extension packages the toolbar items need (text align, text style, image, table) come with the library as regular dependencies; the editor core, ProseMirror, the Vue binding, StarterKit, Floating UI and Vue are peer dependencies, shared with your app.
+The extension packages the toolbar items need (text align, text style, image, table, list) come with the library as regular dependencies; the editor core, ProseMirror, the Vue binding, StarterKit, Floating UI and Vue are peer dependencies, shared with your app.
 
 ```ts
 import 'tiptap-vue-ui/style.css'
@@ -25,13 +25,13 @@ import 'tiptap-vue-ui/isolation.css' // only for hosts with global element CSS (
 <SimpleEditor v-model="html" color-scheme="light" :extensions="[MyExtension]" />
 ```
 
-`SimpleEditor` loads StarterKit plus what its toolbar items need: `TextStyle`, `Color`, `BackgroundColor`, `FontFamily`, `TextAlign` for headings and paragraphs, `Image` with `allowBase64: true`, and `Table` (resizable), `TableRow`, `TableHeader` and `TableCell`, the cells with a background color and vertical alignment. An extension you pass with the same name replaces the item's one; add `CELL_PROPERTY_ATTRIBUTES` to your own cells' attributes to keep the cell properties. Image files go through `upload-image` (defaults to a data URL; outside `SimpleEditor` use `provideImageUpload` or the button's `upload` prop):
+`SimpleEditor` loads StarterKit plus what its toolbar items need: `OrderedList` (in place of StarterKit's, writing `type="1"` too), `TextStyle`, `Color`, `BackgroundColor`, `FontFamily`, `TextAlign` for headings and paragraphs, `Image` with `allowBase64: true`, and `Table` (resizable), `TableRow`, `TableHeader` and `TableCell`, the cells with a background color and vertical alignment. An extension you pass with the same name replaces the item's one; add `CELL_PROPERTY_ATTRIBUTES` to your own cells' attributes to keep the cell properties. Image files go through `upload-image` (defaults to a data URL; outside `SimpleEditor` use `provideImageUpload` or the button's `upload` prop):
 
 ```vue
 <SimpleEditor v-model="html" :upload-image="(file) => api.upload(file)" />
 ```
 
-`NodeButton` toggles `blockquote`, `codeBlock`, `bulletList` and `orderedList`, and inserts `horizontalRule` and `hardBreak`. `LinkPopover` links the selection (a bare cursor inserts the URL as linked text), edits or removes the link under the cursor, and prefixes `https://` to URLs without a scheme. `TablePopover` inserts a table with a header row, sized on an 8 × 8 grid with the pointer or the arrow keys and Enter; it is disabled inside a table. Tab moves between cells, and adds a row in the last one. `TableBubbleMenu` sits at the top of the table with the cursor: it adds and deletes rows and columns, merges the selected cells or splits a merged one, turns the current row into a header row and back, and deletes the table. Its Cell properties popover (`TableCellPropertiesPopover`) sets the background color (from the palette, or any color with the color picker unless `:custom="false"`) and the vertical alignment of the current or the selected cells, written as inline styles.
+`NodeButton` toggles `blockquote`, `codeBlock`, `bulletList` and `orderedList`, and inserts `horizontalRule` and `hardBreak`. `ListSplitButton` is the ordered list's split button: the button toggles the list, the chevron opens its list styles (1. 2. 3., a. b. c., A. B. C., i. ii. iii., I. II. III.). A style changes only the innermost ordered list at the cursor; outside a list or in a bullet list it creates an ordered list in that style. It is kept in the list's `type` attribute, so `<ol type>` and the CSS list styles from Word and Google Docs are kept; a nested list without a style keeps its level's default. `LinkPopover` links the selection (a bare cursor inserts the URL as linked text), edits or removes the link under the cursor, and prefixes `https://` to URLs without a scheme. `TablePopover` inserts a table with a header row, sized on an 8 × 8 grid with the pointer or the arrow keys and Enter; it is disabled inside a table. Tab moves between cells, and adds a row in the last one. `TableBubbleMenu` sits at the top of the table with the cursor: it adds and deletes rows and columns, merges the selected cells or splits a merged one, turns the current row into a header row and back, and deletes the table. Its Cell properties popover (`TableCellPropertiesPopover`) sets the background color (from the palette, or any color with the color picker unless `:custom="false"`) and the vertical alignment of the current or the selected cells, written as inline styles.
 
 `LinkBubbleMenu` appears below a link while the cursor is in it: the URL opens the link in a new tab, Edit switches to the same form as `LinkPopover`, Remove unlinks it. `SimpleEditor` renders it whenever the `link` item is in its toolbar; it is not shown in a read-only editor. It needs the `@floating-ui/dom` peer and `@tiptap/extension-bubble-menu` (an optional dependency of `@tiptap/vue-3`, which npm and pnpm install by default). If you bring your own `Link` extension, configure it with `openOnClick: false` so clicking into a link does not open it.
 
@@ -60,7 +60,7 @@ const toolbar: ToolbarEntry[][] = [['undo', 'redo'], ['bold', 'italic', 'link'],
 Built-in items (`TOOLBAR_ITEMS`): `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `link`, `fontFamily`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image`, `table`.
 
 - **Availability**: an item is hidden while its `isAvailable` is false; a group without available items disappears with its separator.
-- **Extensions follow the layout**: each item brings what it needs. StarterKit parts that no item in the layout names are left out (so shortcuts, input rules and existing formatting of that type disappear too); the two lists share `listItem` and `listKeymap`, `undo`/`redo` share `undoRedo`. `TextAlign` only allows the alignments in the layout. An extension of the same name loads once, and extensions you pass in `extensions` always win.
+- **Extensions follow the layout**: each item brings what it needs. StarterKit parts that no item in the layout names are left out (so shortcuts, input rules and existing formatting of that type disappear too), and so are the parts an item brings its own version of; the two lists share `listItem` and `listKeymap`, `undo`/`redo` share `undoRedo`. `TextAlign` only allows the alignments in the layout. An extension of the same name loads once, and extensions you pass in `extensions` always win.
 - **Read once**: the layout is read when the editor is created; change it by remounting (e.g. with a `:key`).
 
 `getToolbarExtensions(resolveToolbar(spec))` gives the StarterKit options and extensions for a layout, for hosts that build their own editor.
@@ -69,10 +69,10 @@ Built-in items (`TOOLBAR_ITEMS`): `undo`, `redo`, `heading`, `bulletList`, `orde
 
 | Layer | Exports | Depends on |
 | --- | --- | --- |
-| Actions | `markAction`, `nodeAction`, `headingAction`, `alignAction`, `historyAction`, `colorAction`, `fontFamilyAction`, `linkAction`, `imageAction`, `insertTableAction`, the table bubble menu's actions, `cellBackgroundColorAction`, `cellVerticalAlignAction`, `defineAction`, plus `normalizeHref`, `getLinkRange`, `formatShortcut`, … | `@tiptap/core` |
+| Actions | `markAction`, `nodeAction`, `headingAction`, `alignAction`, `historyAction`, `colorAction`, `fontFamilyAction`, `listStyleAction`, `linkAction`, `imageAction`, `insertTableAction`, the table bubble menu's actions, `cellBackgroundColorAction`, `cellVerticalAlignAction`, `defineAction`, plus `normalizeHref`, `getLinkRange`, `formatShortcut`, … | `@tiptap/core` |
 | Composables | `useEditorAction`, `useImageUpload`, `useTiptapEditor` | Vue |
 | Toolbar | `TOOLBAR_ITEMS`, `DEFAULT_TOOLBAR`, `resolveToolbar`, `getToolbarExtensions` | components |
-| Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `LinkPopover`, `LinkBubbleMenu`, `LinkForm`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `TablePopover`, `TableBubbleMenu`, `TableCellPropertiesPopover`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
+| Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `ListSplitButton`, `LinkPopover`, `LinkBubbleMenu`, `LinkForm`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `TablePopover`, `TableBubbleMenu`, `TableCellPropertiesPopover`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
 | Theme | `style.css`, `isolation.css` | nothing |
 
 An action (`EditorAction`) is one thing a user can do, with its rules: `isAvailable` (the extension is loaded), `canRun` (editable, available and allowed at the selection), `isActive`, `getValue`, `run`, `label` and `shortcut`. Use it directly on an editor (`markAction('bold').run(editor)`) or reactively in a control:
@@ -84,7 +84,7 @@ const { isVisible, canRun, isActive, value, label, shortcut, run } = useEditorAc
 })
 ```
 
-Value actions take their value in `run`: `colorAction('color')`, `fontFamilyAction`, `linkAction` and `cellBackgroundColorAction` accept a string, or `null` to remove it. Define your own with `defineAction` (see `playground/ClearFormattingButton.vue`); it checks `editable` and `isAvailable` before your `can`, and only calls `run` when `canRun` holds. Unlike Tiptap's React UI there is no `useMark`, `useHeading`, …: `useEditorAction` covers all of them.
+Value actions take their value in `run`: `colorAction('color')`, `fontFamilyAction`, `listStyleAction('orderedList')`, `linkAction` and `cellBackgroundColorAction` accept a string, or `null` to remove it. Define your own with `defineAction` (see `playground/ClearFormattingButton.vue`); it checks `editable` and `isAvailable` before your `can`, and only calls `run` when `canRun` holds. Unlike Tiptap's React UI there is no `useMark`, `useHeading`, …: `useEditorAction` covers all of them.
 
 ## Customising
 
