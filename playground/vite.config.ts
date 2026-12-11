@@ -9,7 +9,8 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: [
-      { find: /^tiptap-vue-ui\/(style|isolation)\.css$/, replacement: src('styles/$1.css') },
+      // Allow a query suffix such as ?inline and keep it on the resolved path.
+      { find: /^tiptap-vue-ui\/(style|isolation)\.css(\?.*)?$/, replacement: `${src('styles/$1.css')}$2` },
       { find: /^tiptap-vue-ui$/, replacement: src('index.ts') },
     ],
   },
