@@ -6,7 +6,7 @@ import StarterKit from '@tiptap/starter-kit'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import { computed, h, watch, type FunctionalComponent } from 'vue'
 import { provideColorScheme, provideTiptapEditor, provideTtvComponents, type ColorScheme, type TtvComponents } from '../context'
-import { isImageInSchema, type ImageUpload } from '../core/image'
+import { imageAction, type ImageUpload } from '../core/image'
 import { getDisabledExtensions, getToolbarAlignments, getToolbarGroups, TOOLBAR_ITEMS, type ToolbarItem } from '../core/toolbar'
 import ColorDropdownMenu from './ColorDropdownMenu.vue'
 import FontFamilyDropdownMenu from './FontFamilyDropdownMenu.vue'
@@ -74,8 +74,8 @@ watch(
 )
 
 const toolbar: Record<ToolbarItem, FunctionalComponent> = {
-  undo: () => h(UndoRedoButton, { action: 'undo' }),
-  redo: () => h(UndoRedoButton, { action: 'redo' }),
+  undo: () => h(UndoRedoButton, { type: 'undo' }),
+  redo: () => h(UndoRedoButton, { type: 'redo' }),
   heading: () => h(HeadingDropdownMenu),
   bulletList: () => h(NodeButton, { type: 'bulletList' }),
   orderedList: () => h(NodeButton, { type: 'orderedList' }),
@@ -100,7 +100,7 @@ const toolbar: Record<ToolbarItem, FunctionalComponent> = {
 }
 
 const groups = computed(() =>
-  getToolbarGroups(props.toolbarItems.filter((item) => item !== 'image' || (editor.value && isImageInSchema(editor.value)))),
+  getToolbarGroups(props.toolbarItems.filter((item) => item !== 'image' || (editor.value && imageAction.isAvailable(editor.value)))),
 )
 
 provideTiptapEditor(editor)

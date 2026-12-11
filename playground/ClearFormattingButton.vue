@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { RemoveFormatting } from '@lucide/vue'
-import { computed } from 'vue'
-import { TtvToolbarButton, useTiptapEditor } from 'tiptap-vue-ui'
+import { defineAction, TtvToolbarButton, useEditorAction } from 'tiptap-vue-ui'
 
-const editor = useTiptapEditor()
-const canClear = computed(() => !!editor.value?.can().unsetAllMarks())
+const clearFormatting = defineAction({
+  label: 'Clear formatting',
+  isAvailable: () => true,
+  can: (editor) => editor.can().unsetAllMarks(),
+  run: (editor) => editor.chain().focus().unsetAllMarks().clearNodes().run(),
+})
+
+const { canRun, label, run } = useEditorAction(clearFormatting)
 </script>
 
 <template>
-  <TtvToolbarButton
-    :disabled="!canClear"
-    aria-label="Clear formatting"
-    title="Clear formatting"
-    @click="editor?.chain().focus().unsetAllMarks().clearNodes().run()"
-  >
+  <TtvToolbarButton :disabled="!canRun" :aria-label="label" :title="label" @click="run()">
     <RemoveFormatting class="ttv-icon" aria-hidden="true" />
   </TtvToolbarButton>
 </template>

@@ -1,5 +1,4 @@
-import type { Editor } from '@tiptap/core'
-import { canSetTextStyle, getTextStyle, isTextStyleInSchema, setTextStyle, type TextStyleOption } from './textStyle'
+import { textStyleAction, type TextStyleOption } from './textStyle'
 
 export type FontFamilyOption = TextStyleOption
 
@@ -11,11 +10,5 @@ export const DEFAULT_FONT_FAMILIES: FontFamilyOption[] = [
   { label: 'Trebuchet', value: 'Trebuchet MS, sans-serif' },
 ]
 
-export const isFontFamilyInSchema = (editor: Editor) => isTextStyleInSchema(editor, 'fontFamily')
-
-export const canSetFontFamily = (editor: Editor) => canSetTextStyle(editor, 'fontFamily')
-
-export const getActiveFontFamily = (editor: Editor) => getTextStyle(editor, 'fontFamily')
-
-/** Applies `value` to the selection, or restores the default font when `value` is `null`. */
-export const setFontFamily = (editor: Editor, value: string | null) => setTextStyle(editor, 'fontFamily', value)
+/** Applies a font family to the selection, or restores the default font for `null`. */
+export const fontFamilyAction = textStyleAction('fontFamily', 'Font family')

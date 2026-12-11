@@ -1,5 +1,5 @@
-import type { Editor } from '@tiptap/core'
 import type {} from '@tiptap/extension-text-style'
+import { defineAction } from './action'
 
 /** `textStyle` attributes added by the text-style extension of the same name (`Color`, `BackgroundColor`, `FontFamily`). */
 export type TextStyleAttribute = 'color' | 'backgroundColor' | 'fontFamily'
@@ -9,16 +9,13 @@ export interface TextStyleOption {
   value: string
 }
 
-export const isTextStyleInSchema = (editor: Editor, attribute: TextStyleAttribute) =>
-  !!editor.schema.marks.textStyle && editor.extensionManager.extensions.some((extension) => extension.name === attribute)
-
-export const canSetTextStyle = (editor: Editor, attribute: TextStyleAttribute) =>
-  editor.isEditable && isTextStyleInSchema(editor, attribute) && editor.can().setMark('textStyle')
-
-export const getTextStyle = (editor: Editor, attribute: TextStyleAttribute): string | undefined =>
-  editor.getAttributes('textStyle')[attribute] ?? undefined
-
-/** Applies `value` to the selection, or removes the attribute when `value` is `null`. */
-export const setTextStyle = (editor: Editor, attribute: TextStyleAttribute, value: string | null) =>
-  canSetTextStyle(editor, attribute) &&
-  editor.chain().focus().setMark('textStyle', { [attribute]: value }).removeEmptyTextStyle().run()
+/** Applies a value to the selection, or removes the attribute for `null`. */
+export const textStyleAction = (attribute: TextStyleAttribute, label: string) =>
+  defineAction<string | null>({
+    label,
+    isAvailable: (editor) =>
+      !!editor.schema.marks.textStyle && editor.extensionManager.extensions.some((extension) => extension.name === attribute),
+    can: (editor) => editor.can().setMark('textStyle'),
+    getValue: (editor) => editor.getAttributes('textStyle')[attribute] ?? undefined,
+    run: (editor, value) => editor.chain().focus().setMark('textStyle', { [attribute]: value }).removeEmptyTextStyle().run(),
+  })

@@ -3,9 +3,9 @@ import type { Editor } from '@tiptap/core'
 import { ChevronDown } from '@lucide/vue'
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger, ToolbarButton } from 'reka-ui'
 import { computed } from 'vue'
-import { useFontFamily } from '../composables/useFontFamily'
+import { useEditorAction } from '../composables/useEditorAction'
 import { useColorScheme } from '../context'
-import { DEFAULT_FONT_FAMILIES, type FontFamilyOption } from '../core/fontFamily'
+import { DEFAULT_FONT_FAMILIES, fontFamilyAction, type FontFamilyOption } from '../core/fontFamily'
 import { useTtvComponents } from './registry'
 
 const props = withDefaults(
@@ -15,10 +15,13 @@ const props = withDefaults(
 
 const components = useTtvComponents()
 const colorScheme = useColorScheme()
-const { isVisible, canSet, activeFontFamily, label, setFontFamily } = useFontFamily({
-  editor: () => props.editor,
-  hideWhenUnavailable: props.hideWhenUnavailable,
-})
+const {
+  isVisible,
+  canRun,
+  value: activeFontFamily,
+  label,
+  run: setFontFamily,
+} = useEditorAction(fontFamilyAction, { editor: () => props.editor, hideWhenUnavailable: () => props.hideWhenUnavailable })
 const activeLabel = computed(
   () =>
     props.fonts.find((font) => font.value === activeFontFamily.value)?.label ??
@@ -30,12 +33,12 @@ const triggerLabel = computed(() => `${props.label ?? label.value}: ${activeLabe
 
 <template>
   <DropdownMenuRoot v-if="isVisible" :modal="false">
-    <ToolbarButton as-child :disabled="!canSet">
+    <ToolbarButton as-child :disabled="!canRun">
       <DropdownMenuTrigger as-child>
         <component
           :is="components.Button"
           :active="!!activeFontFamily"
-          :disabled="!canSet"
+          :disabled="!canRun"
           :data-active-state="activeFontFamily ? 'on' : 'off'"
           :aria-label="triggerLabel"
           :title="triggerLabel"

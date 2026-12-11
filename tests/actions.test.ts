@@ -1,0 +1,225 @@
+import { Editor, type AnyExtension } from '@tiptap/core'
+import Image from '@tiptap/extension-image'
+import TextAlign from '@tiptap/extension-text-align'
+import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
+import StarterKit from '@tiptap/starter-kit'
+import { afterEach, describe, expect, it } from 'vitest'
+import { defineAction } from '../src/core/action'
+import { colorAction } from '../src/core/colors'
+import { fontFamilyAction } from '../src/core/fontFamily'
+import { headingAction } from '../src/core/headings'
+import { historyAction } from '../src/core/history'
+import { imageAction } from '../src/core/image'
+import { linkAction } from '../src/core/link'
+import { markAction } from '../src/core/marks'
+import { nodeAction } from '../src/core/nodes'
+import { alignAction } from '../src/core/textAlign'
+
+let editor: Editor
+
+const createEditor = (extensions: AnyExtension[] = [StarterKit, TextStyle, Color, BackgroundColor]) => {
+  editor = new Editor({ extensions, content: '<p>Hello world</p>' })
+  editor.commands.selectAll()
+
+  return editor
+}
+
+afterEach(() => editor?.destroy())
+
+describe('defineAction', () => {
+  const definition = { label: 'Clear', isAvailable: () => true, can: () => true, run: () => true }
+
+  it('only runs in an editable editor where the action is available and allowed', () => {
+    createEditor()
+    expect(defineAction(definition).run(editor)).toBe(true)
+    expect(defineAction({ ...definition, isAvailable: () => false }).run(editor)).toBe(false)
+    expect(defineAction({ ...definition, can: () => false }).run(editor)).toBe(false)
+
+    editor.setEditable(false)
+    expect(defineAction(definition).canRun(editor)).toBe(false)
+    expect(defineAction(definition).run(editor)).toBe(false)
+  })
+
+  it('is active while it has a value, unless told otherwise', () => {
+    createEditor()
+
+    expect(defineAction(definition).isActive(editor)).toBe(false)
+    expect(defineAction<string>({ ...definition, getValue: () => 'x' }).isActive(editor)).toBe(true)
+  })
+})
+
+describe('markAction', () => {
+  it('toggles a mark on the selection', () => {
+    createEditor()
+
+    expect(markAction('bold').run(editor)).toBe(true)
+    expect(markAction('bold').isActive(editor)).toBe(true)
+    expect(editor.getHTML()).toBe('<p><strong>Hello world</strong></p>')
+  })
+
+  it('refuses to toggle when the editor is read-only', () => {
+    createEditor().setEditable(false)
+
+    expect(markAction('italic').canRun(editor)).toBe(false)
+    expect(markAction('italic').run(editor)).toBe(false)
+    expect(editor.getHTML()).toBe('<p>Hello world</p>')
+  })
+})
+
+describe('nodeAction', () => {
+  it.each([
+    ['blockquote', '<blockquote><p>Hello world</p></blockquote><p></p>'], // StarterKit's TrailingNode
+    ['bulletList', '<ul><li><p>Hello world</p></li></ul><p></p>'],
+    ['orderedList', '<ol><li><p>Hello world</p></li></ol><p></p>'],
+    ['codeBlock', '<pre><code>Hello world</code></pre><p></p>'],
+  ] as const)('toggles a %s on and off', (type, html) => {
+    createEditor().commands.setTextSelection(3)
+    const action = nodeAction(type)
+
+    expect(action.run(editor)).toBe(true)
+    expect(action.isActive(editor)).toBe(true)
+    expect(editor.getHTML()).toBe(html)
+
+    action.run(editor)
+    expect(action.isActive(editor)).toBe(false)
+  })
+
+  it('inserts a horizontal rule and a hard break, which are never active', () => {
+    createEditor().commands.setTextSelection(6)
+
+    expect(nodeAction('hardBreak').run(editor)).toBe(true)
+    expect(editor.getHTML()).toBe('<p>Hello<br> world</p>')
+    expect(nodeAction('horizontalRule').run(editor)).toBe(true)
+    expect(editor.getHTML()).toContain('<hr>')
+    expect(nodeAction('horizontalRule').isActive(editor)).toBe(false)
+  })
+
+  it('is unavailable without the extension', () => {
+    createEditor([StarterKit.configure({ codeBlock: false })])
+
+    expect(nodeAction('codeBlock').isAvailable(editor)).toBe(false)
+    expect(nodeAction('codeBlock').run(editor)).toBe(false)
+  })
+})
+
+describe('headingAction', () => {
+  it('toggles a heading of its level', () => {
+    createEditor().commands.setTextSelection(3)
+
+    expect(headingAction(2).run(editor)).toBe(true)
+    expect(headingAction(2).isActive(editor)).toBe(true)
+    expect(headingAction(3).isActive(editor)).toBe(false)
+    expect(editor.getHTML()).toBe('<h2>Hello world</h2><p></p>')
+  })
+})
+
+describe('historyAction', () => {
+  it('undoes and redoes, and is unavailable without a history extension', () => {
+    createEditor()
+    markAction('bold').run(editor)
+
+    expect(historyAction('undo').run(editor)).toBe(true)
+    expect(editor.getHTML()).toBe('<p>Hello world</p>')
+    expect(historyAction('redo').run(editor)).toBe(true)
+    expect(editor.getHTML()).toBe('<p><strong>Hello world</strong></p>')
+
+    editor.destroy()
+    createEditor([StarterKit.configure({ undoRedo: false })])
+    expect(historyAction('undo').isAvailable(editor)).toBe(false)
+  })
+})
+
+describe('colorAction', () => {
+  it('sets and removes text and background colors', () => {
+    createEditor()
+
+    expect(colorAction('color').run(editor, '#dc2626')).toBe(true)
+    expect(colorAction('backgroundColor').run(editor, '#fef9c3')).toBe(true)
+    expect(colorAction('color').getValue(editor)).toBe('#dc2626')
+    expect(colorAction('backgroundColor').isActive(editor)).toBe(true)
+
+    colorAction('color').run(editor, null)
+    colorAction('backgroundColor').run(editor, null)
+    expect(colorAction('backgroundColor').getValue(editor)).toBeUndefined()
+    expect(editor.getHTML()).toBe('<p>Hello world</p>')
+  })
+
+  it('is unavailable without the extension', () => {
+    createEditor([StarterKit, TextStyle, Color])
+
+    expect(colorAction('backgroundColor').isAvailable(editor)).toBe(false)
+    expect(colorAction('backgroundColor').run(editor, '#fef9c3')).toBe(false)
+  })
+})
+
+describe('fontFamilyAction', () => {
+  it('sets and resets the font family', () => {
+    createEditor([StarterKit, TextStyle, FontFamily])
+
+    expect(fontFamilyAction.run(editor, 'Georgia, Times New Roman, serif')).toBe(true)
+    expect(fontFamilyAction.getValue(editor)).toBe('Georgia, Times New Roman, serif')
+
+    fontFamilyAction.run(editor, null)
+    expect(fontFamilyAction.getValue(editor)).toBeUndefined()
+    expect(editor.getHTML()).toBe('<p>Hello world</p>')
+  })
+})
+
+describe('alignAction', () => {
+  it('aligns the selected paragraph', () => {
+    createEditor([StarterKit, TextAlign.configure({ types: ['paragraph'] })])
+
+    expect(alignAction('center').run(editor)).toBe(true)
+    expect(alignAction('center').isActive(editor)).toBe(true)
+    expect(editor.getHTML()).toBe('<p style="text-align: center;">Hello world</p>')
+  })
+
+  it('is unavailable without the extension', () => {
+    createEditor([StarterKit])
+
+    expect(alignAction('right').isAvailable(editor)).toBe(false)
+  })
+})
+
+describe('imageAction', () => {
+  it('inserts an image, and is unavailable without the extension', () => {
+    createEditor([StarterKit, Image])
+
+    expect(imageAction.run(editor, { src: '/truck.png', alt: 'Truck' })).toBe(true)
+    expect(editor.getHTML()).toContain('<img src="/truck.png" alt="Truck">')
+
+    editor.destroy()
+    expect(imageAction.isAvailable(createEditor([StarterKit]))).toBe(false)
+  })
+})
+
+describe('linkAction', () => {
+  it('links the selection, edits the whole link from the cursor and removes it', () => {
+    createEditor()
+
+    expect(linkAction.run(editor, 'tiptap.dev')).toBe(true)
+    expect(editor.getHTML()).toContain('<a target="_blank" rel="noopener noreferrer nofollow" href="https://tiptap.dev">Hello world</a>')
+
+    editor.commands.setTextSelection(3)
+    expect(linkAction.getValue(editor)).toBe('https://tiptap.dev')
+    linkAction.run(editor, '/docs')
+    expect(editor.getHTML()).toContain('href="/docs">Hello world</a>')
+
+    linkAction.run(editor, null)
+    expect(editor.getHTML()).toBe('<p>Hello world</p>')
+  })
+
+  it('inserts the url as linked text at a bare cursor', () => {
+    createEditor().commands.setTextSelection(1)
+
+    linkAction.run(editor, 'https://tiptap.dev')
+    expect(editor.getHTML()).toContain('href="https://tiptap.dev">https://tiptap.dev</a>Hello world')
+  })
+
+  it('refuses unsafe urls', () => {
+    createEditor()
+
+    expect(linkAction.run(editor, 'javascript:alert(1)')).toBe(false)
+    expect(editor.getHTML()).toBe('<p>Hello world</p>')
+  })
+})

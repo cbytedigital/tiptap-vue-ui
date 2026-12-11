@@ -1,10 +1,5 @@
 import { getMarkRange, type Editor } from '@tiptap/core'
-
-export const isLinkInSchema = (editor: Editor) => !!editor.schema.marks.link
-
-export const canSetLink = (editor: Editor) => editor.isEditable && isLinkInSchema(editor) && editor.can().setMark('link')
-
-export const getActiveLink = (editor: Editor): string | undefined => editor.getAttributes('link').href ?? undefined
+import { defineAction } from './action'
 
 /** Prefixes `https://` unless the value has a scheme or is relative (`/`, `#`, `?`). */
 export const normalizeHref = (value: string) => {
@@ -14,32 +9,38 @@ export const normalizeHref = (value: string) => {
 }
 
 /**
- * Links the selection, or the whole link around the cursor, to `href`; removes the link when `href` is empty.
- * With a bare cursor outside a link the href is inserted as linked text.
+ * Links the selection, or the whole link around the cursor, to the href; removes the link for an empty href or `null`.
+ * With a bare cursor outside a link the href is inserted as linked text. Refuses unsafe hrefs such as `javascript:`.
  */
-export const setLink = (editor: Editor, value: string | null) => {
-  const href = normalizeHref(value ?? '')
+export const linkAction = defineAction<string | null>({
+  label: 'Link',
+  isAvailable: (editor) => !!editor.schema.marks.link,
+  can: (editor) => editor.can().setMark('link'),
+  getValue: (editor) => editor.getAttributes('link').href ?? undefined,
+  run: (editor, value) => {
+    const href = normalizeHref(value ?? '')
 
-  if (!canSetLink(editor) || (href && !editor.can().setLink({ href }))) {
-    return false
-  }
+    if (href && !editor.can().setLink({ href })) {
+      return false
+    }
 
-  const chain = editor.chain().focus().extendMarkRange('link')
+    const chain = editor.chain().focus().extendMarkRange('link')
 
-  if (!href) {
-    return chain.unsetLink().run()
-  }
+    if (!href) {
+      return chain.unsetLink().run()
+    }
 
-  return (
-    editor.state.selection.empty && !editor.isActive('link')
-      ? chain.insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] })
-      : chain.setLink({ href })
-  ).run()
-}
+    return (
+      editor.state.selection.empty && !editor.isActive('link')
+        ? chain.insertContent({ type: 'text', text: href, marks: [{ type: 'link', attrs: { href } }] })
+        : chain.setLink({ href })
+    ).run()
+  },
+})
 
 /**
  * The range of the link around the selection. Undefined when the selection leaves that link, and for a cursor
- * right before a link: `getMarkRange` matches there too, but `setLink` would insert a new link instead of editing.
+ * right before a link: `getMarkRange` matches there too, but `linkAction` would insert a new link instead of editing.
  */
 export const getLinkRange = (editor: Editor) => {
   const { $from, to } = editor.state.selection

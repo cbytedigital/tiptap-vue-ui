@@ -1,8 +1,8 @@
-import type { Editor } from '@tiptap/core'
+import { defineAction } from './action'
 
 export type NodeName = 'blockquote' | 'codeBlock' | 'bulletList' | 'orderedList' | 'horizontalRule' | 'hardBreak'
 
-const NODE_COMMANDS = {
+const COMMANDS = {
   blockquote: 'toggleBlockquote',
   codeBlock: 'toggleCodeBlock',
   bulletList: 'toggleBulletList',
@@ -11,7 +11,7 @@ const NODE_COMMANDS = {
   hardBreak: 'setHardBreak',
 } as const satisfies Record<NodeName, string>
 
-export const NODE_SHORTCUTS: Partial<Record<NodeName, string>> = {
+const SHORTCUTS: Partial<Record<NodeName, string>> = {
   blockquote: 'Mod-Shift-b',
   codeBlock: 'Mod-Alt-c',
   bulletList: 'Mod-Shift-8',
@@ -19,7 +19,7 @@ export const NODE_SHORTCUTS: Partial<Record<NodeName, string>> = {
   hardBreak: 'Shift-Enter',
 }
 
-export const NODE_LABELS: Record<NodeName, string> = {
+const LABELS: Record<NodeName, string> = {
   blockquote: 'Blockquote',
   codeBlock: 'Code block',
   bulletList: 'Bullet list',
@@ -29,15 +29,15 @@ export const NODE_LABELS: Record<NodeName, string> = {
 }
 
 /** Toggle nodes wrap the selection and can be switched off again; the others are inserted. */
-export const isToggleNode = (type: NodeName) => NODE_COMMANDS[type].startsWith('toggle')
+export const isToggleNode = (type: NodeName) => COMMANDS[type].startsWith('toggle')
 
-export const isNodeInSchema = (editor: Editor, type: NodeName) => !!editor.schema.nodes[type]
-
-export const canApplyNode = (editor: Editor, type: NodeName) =>
-  editor.isEditable && isNodeInSchema(editor, type) && editor.can()[NODE_COMMANDS[type]]()
-
-export const isNodeActive = (editor: Editor, type: NodeName) => isToggleNode(type) && editor.isActive(type)
-
-/** Toggles a toggle node, inserts the others. */
-export const applyNode = (editor: Editor, type: NodeName) =>
-  canApplyNode(editor, type) && editor.chain().focus()[NODE_COMMANDS[type]]().run()
+/** Toggles a toggle node, inserts the others (which are never active). */
+export const nodeAction = (type: NodeName) =>
+  defineAction({
+    label: LABELS[type],
+    shortcut: SHORTCUTS[type],
+    isAvailable: (editor) => !!editor.schema.nodes[type],
+    can: (editor) => editor.can()[COMMANDS[type]](),
+    isActive: (editor) => isToggleNode(type) && editor.isActive(type),
+    run: (editor) => editor.chain().focus()[COMMANDS[type]]().run(),
+  })

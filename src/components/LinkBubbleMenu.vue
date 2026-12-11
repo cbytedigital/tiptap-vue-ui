@@ -4,9 +4,9 @@ import { Pencil, Unlink } from '@lucide/vue'
 import { PluginKey } from '@tiptap/pm/state'
 import { BubbleMenu } from '@tiptap/vue-3/menus'
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
-import { useLink } from '../composables/useLink'
+import { useEditorAction } from '../composables/useEditorAction'
 import { useColorScheme } from '../context'
-import { getLinkRange, shouldShowLinkBubble } from '../core/link'
+import { getLinkRange, linkAction, shouldShowLinkBubble } from '../core/link'
 import LinkForm from './LinkForm.vue'
 import { useTtvComponents } from './registry'
 
@@ -14,7 +14,7 @@ const props = defineProps<{ editor?: Editor }>()
 
 const components = useTtvComponents()
 const colorScheme = useColorScheme()
-const { editor, isVisible, activeLink, setLink } = useLink({ editor: () => props.editor })
+const { editor, isVisible, value: activeLink, run: setLink } = useEditorAction(linkAction, { editor: () => props.editor })
 
 // One instance per editor: Tiptap's unregisterPlugin matches keys by prefix.
 const pluginKey = new PluginKey('ttvLinkBubble')

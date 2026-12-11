@@ -1,18 +1,16 @@
-import type { Editor } from '@tiptap/core'
-import { computed, ref, type MaybeRefOrGetter } from 'vue'
-import { useTiptapEditor } from '../context'
-import { canInsertImage, insertImage, isImageInSchema, readFileAsDataUrl, type ImageUpload } from '../core/image'
+import { computed, ref } from 'vue'
+import { imageAction, readFileAsDataUrl, type ImageUpload } from '../core/image'
+import { useEditorAction, type UseEditorActionOptions } from './useEditorAction'
 
-export interface UseImageUploadOptions {
-  editor?: MaybeRefOrGetter<Editor | undefined>
+export interface UseImageUploadOptions extends UseEditorActionOptions {
   upload?: ImageUpload
-  hideWhenUnavailable?: boolean
 }
 
-export const useImageUpload = ({ editor, upload = readFileAsDataUrl, hideWhenUnavailable = false }: UseImageUploadOptions = {}) => {
-  const current = useTiptapEditor(editor)
+/** `imageAction` plus an upload step: the file goes through `upload`, the returned url is inserted. */
+export const useImageUpload = ({ upload = readFileAsDataUrl, ...options }: UseImageUploadOptions = {}) => {
+  const { canRun, run, ...action } = useEditorAction(imageAction, options)
   const isUploading = ref(false)
-  const canInsert = computed(() => !!current.value && !isUploading.value && canInsertImage(current.value))
+  const canInsert = computed(() => canRun.value && !isUploading.value)
 
   const uploadImage = async (file: File) => {
     if (!canInsert.value) {
@@ -22,20 +20,11 @@ export const useImageUpload = ({ editor, upload = readFileAsDataUrl, hideWhenUna
     isUploading.value = true
 
     try {
-      const src = await upload(file)
-
-      return !!current.value && insertImage(current.value, src, file.name)
+      return run({ src: await upload(file), alt: file.name })
     } finally {
       isUploading.value = false
     }
   }
 
-  return {
-    editor: current,
-    canInsert,
-    isUploading,
-    isVisible: computed(() => !!current.value && isImageInSchema(current.value) && (!hideWhenUnavailable || canInsert.value)),
-    label: computed(() => 'Insert image'),
-    uploadImage,
-  }
+  return { ...action, canInsert, isUploading, uploadImage }
 }

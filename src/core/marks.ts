@@ -1,8 +1,8 @@
-import type { Editor } from '@tiptap/core'
+import { defineAction } from './action'
 
 export type Mark = 'bold' | 'italic' | 'underline' | 'strike' | 'code'
 
-export const MARK_SHORTCUTS: Record<Mark, string> = {
+const SHORTCUTS: Record<Mark, string> = {
   bold: 'Mod-b',
   italic: 'Mod-i',
   underline: 'Mod-u',
@@ -10,20 +10,15 @@ export const MARK_SHORTCUTS: Record<Mark, string> = {
   code: 'Mod-e',
 }
 
-export const MARK_LABELS: Record<Mark, string> = {
-  bold: 'Bold',
-  italic: 'Italic',
-  underline: 'Underline',
-  strike: 'Strike',
-  code: 'Code',
-}
+const LABELS: Record<Mark, string> = { bold: 'Bold', italic: 'Italic', underline: 'Underline', strike: 'Strike', code: 'Code' }
 
-export const isMarkInSchema = (editor: Editor, type: Mark) => !!editor.schema.marks[type]
-
-export const canToggleMark = (editor: Editor, type: Mark) =>
-  editor.isEditable && isMarkInSchema(editor, type) && editor.can().toggleMark(type)
-
-export const isMarkActive = (editor: Editor, type: Mark) => editor.isActive(type)
-
-export const toggleMark = (editor: Editor, type: Mark) =>
-  canToggleMark(editor, type) && editor.chain().focus().toggleMark(type).run()
+/** Toggles the mark on the selection. */
+export const markAction = (type: Mark) =>
+  defineAction({
+    label: LABELS[type],
+    shortcut: SHORTCUTS[type],
+    isAvailable: (editor) => !!editor.schema.marks[type],
+    can: (editor) => editor.can().toggleMark(type),
+    isActive: (editor) => editor.isActive(type),
+    run: (editor) => editor.chain().focus().toggleMark(type).run(),
+  })

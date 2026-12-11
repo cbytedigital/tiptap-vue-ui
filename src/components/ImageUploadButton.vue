@@ -18,7 +18,7 @@ const fileInput = ref<HTMLInputElement>()
 const { isVisible, canInsert, label, uploadImage } = useImageUpload({
   editor: () => props.editor,
   upload: (file) => (props.upload ?? readFileAsDataUrl)(file),
-  hideWhenUnavailable: props.hideWhenUnavailable,
+  hideWhenUnavailable: () => props.hideWhenUnavailable,
 })
 
 const onChange = async () => {

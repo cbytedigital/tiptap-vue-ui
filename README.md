@@ -41,17 +41,28 @@ Available items: `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockq
 
 | Layer | Exports | Depends on |
 | --- | --- | --- |
-| Helpers | `toggleMark`, `applyNode`, `setLink`, `setColor`, `setFontFamily`, `setTextAlign`, `insertImage`, `isHeadingActive`, `runHistory`, `formatShortcut`, … | `@tiptap/core` |
-| Composables | `useMark`, `useNode`, `useLink`, `useHeading`, `useColor`, `useFontFamily`, `useTextAlign`, `useImageUpload`, `useUndoRedo`, `useTiptapEditor` | Vue |
+| Actions | `markAction`, `nodeAction`, `headingAction`, `alignAction`, `historyAction`, `colorAction`, `fontFamilyAction`, `linkAction`, `imageAction`, `defineAction`, plus `normalizeHref`, `getLinkRange`, `formatShortcut`, … | `@tiptap/core` |
+| Composables | `useEditorAction`, `useImageUpload`, `useTiptapEditor` | Vue |
 | Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `LinkPopover`, `LinkBubbleMenu`, `LinkForm`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
 | Theme | `style.css`, `isolation.css` | nothing |
+
+An action (`EditorAction`) is one thing a user can do, with its rules: `isAvailable` (the extension is loaded), `canRun` (editable, available and allowed at the selection), `isActive`, `getValue`, `run`, `label` and `shortcut`. Use it directly on an editor (`markAction('bold').run(editor)`) or reactively in a control:
+
+```ts
+const { isVisible, canRun, isActive, value, label, shortcut, run } = useEditorAction(() => markAction(props.type), {
+  editor, // optional: defaults to the editor provided by SimpleEditor
+  hideWhenUnavailable, // optional: also hide while the action cannot run
+})
+```
+
+Value actions take their value in `run`: `colorAction('color')`, `fontFamilyAction` and `linkAction` accept a string, or `null` to remove it. Define your own with `defineAction` (see `playground/ClearFormattingButton.vue`); it checks `editable` and `isAvailable` before your `can`, and only calls `run` when `canRun` holds. Unlike Tiptap's React UI there is no `useMark`, `useHeading`, …: `useEditorAction` covers all of them.
 
 ## Customising
 
 1. **Tokens**: override `--ttv-*` variables on `.ttv-root` (and `.ttv-portal` for menus).
 2. **Classes per part**: `:ui="{ root, toolbar, content }"`.
 3. **Swap primitives**: `:components="{ Button: MyButton, Separator: MySeparator }"` or `provideTtvComponents()` higher up. A `Button` receives an `active` prop, forwards attributes to its root `<button>` and renders its default slot.
-4. **Own buttons**: the `toolbar-end` slot plus `useTiptapEditor()` and `TtvToolbarButton` (see `playground/ClearFormattingButton.vue`); the `toolbar` slot replaces the whole toolbar.
+4. **Own buttons**: the `toolbar-end` slot plus `defineAction`, `useEditorAction` and `TtvToolbarButton` (see `playground/ClearFormattingButton.vue`); the `toolbar` slot replaces the whole toolbar.
 
 ## Cascade layers
 

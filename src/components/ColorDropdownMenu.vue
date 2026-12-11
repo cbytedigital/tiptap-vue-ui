@@ -3,9 +3,9 @@ import type { Editor } from '@tiptap/core'
 import { Ban, Baseline, ChevronDown, Highlighter, Pipette } from '@lucide/vue'
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger, ToolbarButton } from 'reka-ui'
 import { computed, ref } from 'vue'
-import { useColor } from '../composables/useColor'
+import { useEditorAction } from '../composables/useEditorAction'
 import { useColorScheme } from '../context'
-import { DEFAULT_COLORS, type ColorOption, type ColorType } from '../core/colors'
+import { colorAction, DEFAULT_COLORS, type ColorOption, type ColorType } from '../core/colors'
 import { useTtvComponents } from './registry'
 
 const props = withDefaults(
@@ -15,11 +15,13 @@ const props = withDefaults(
 
 const components = useTtvComponents()
 const colorScheme = useColorScheme()
-const { isVisible, canSet, activeColor, label, setColor } = useColor({
-  type: () => props.type,
-  editor: () => props.editor,
-  hideWhenUnavailable: props.hideWhenUnavailable,
-})
+const {
+  isVisible,
+  canRun,
+  value: activeColor,
+  label,
+  run: setColor,
+} = useEditorAction(() => colorAction(props.type), { editor: () => props.editor, hideWhenUnavailable: () => props.hideWhenUnavailable })
 const options = computed(() => props.colors ?? DEFAULT_COLORS[props.type])
 const triggerLabel = computed(() => props.label ?? label.value)
 const isCustomActive = computed(() => !!activeColor.value && !options.value.some((option) => option.value === activeColor.value))
@@ -31,12 +33,12 @@ const openPicker = () => (picker.value?.showPicker ? picker.value.showPicker() :
 
 <template>
   <DropdownMenuRoot v-if="isVisible" :modal="false">
-    <ToolbarButton as-child :disabled="!canSet">
+    <ToolbarButton as-child :disabled="!canRun">
       <DropdownMenuTrigger as-child>
         <component
           :is="components.Button"
           :active="!!activeColor"
-          :disabled="!canSet"
+          :disabled="!canRun"
           :data-active-state="activeColor ? 'on' : 'off'"
           :aria-label="triggerLabel"
           :title="triggerLabel"
