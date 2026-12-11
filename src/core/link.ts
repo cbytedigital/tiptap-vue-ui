@@ -1,4 +1,4 @@
-import type { Editor } from '@tiptap/core'
+import { getMarkRange, type Editor } from '@tiptap/core'
 
 export const isLinkInSchema = (editor: Editor) => !!editor.schema.marks.link
 
@@ -36,3 +36,18 @@ export const setLink = (editor: Editor, value: string | null) => {
       : chain.setLink({ href })
   ).run()
 }
+
+/**
+ * The range of the link around the selection. Undefined when the selection leaves that link, and for a cursor
+ * right before a link: `getMarkRange` matches there too, but `setLink` would insert a new link instead of editing.
+ */
+export const getLinkRange = (editor: Editor) => {
+  const { $from, to } = editor.state.selection
+  const type = editor.schema.marks.link
+  const range = type && editor.isActive('link') ? getMarkRange($from, type) : undefined
+
+  return range && to <= range.to ? range : undefined
+}
+
+/** Whether the link bubble applies: an editable, focused editor with the selection inside one link. */
+export const shouldShowLinkBubble = (editor: Editor) => editor.isEditable && editor.view.hasFocus() && !!getLinkRange(editor)
