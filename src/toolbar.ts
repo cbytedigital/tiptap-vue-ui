@@ -19,6 +19,7 @@ import NodeButton from './components/NodeButton.vue'
 import TablePopover from './components/TablePopover.vue'
 import TextAlignButton from './components/TextAlignButton.vue'
 import UndoRedoButton from './components/UndoRedoButton.vue'
+import type { EditorAction } from './core/action'
 import { colorAction, type ColorType } from './core/colors'
 import { fontFamilyAction } from './core/fontFamily'
 import { fontSizeAction } from './core/fontSize'
@@ -98,6 +99,13 @@ const color = (type: ColorType): ToolbarItem => ({
   extensions: [TextStyle, type === 'color' ? Color : BackgroundColor],
 })
 
+const font = (name: string, component: Component, action: EditorAction<string | null>, extension: AnyExtension): ToolbarItem => ({
+  name,
+  component,
+  isAvailable: action.isAvailable,
+  extensions: [TextStyle, extension],
+})
+
 const align = (name: string): ToolbarItem => ({
   name,
   component: TextAlignButton,
@@ -164,13 +172,8 @@ export const TOOLBAR_ITEMS = {
   subscript: script('subscript', Subscript),
   superscript: script('superscript', Superscript),
   link: { name: 'link', component: LinkPopover, isAvailable: linkAction.isAvailable, starterKit: ['link'] },
-  fontFamily: {
-    name: 'fontFamily',
-    component: FontFamilyDropdownMenu,
-    isAvailable: fontFamilyAction.isAvailable,
-    extensions: [TextStyle, FontFamily],
-  },
-  fontSize: { name: 'fontSize', component: FontSizeDropdownMenu, isAvailable: fontSizeAction.isAvailable, extensions: [TextStyle, FontSize] },
+  fontFamily: font('fontFamily', FontFamilyDropdownMenu, fontFamilyAction, FontFamily),
+  fontSize: font('fontSize', FontSizeDropdownMenu, fontSizeAction, FontSize),
   color: color('color'),
   backgroundColor: color('backgroundColor'),
   alignLeft: align('alignLeft'),
