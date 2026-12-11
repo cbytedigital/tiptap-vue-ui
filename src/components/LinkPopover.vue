@@ -52,7 +52,7 @@ const apply = (value: string | null) => {
         :data-color-scheme="colorScheme"
         align="start"
         :side-offset="4"
-        @close-auto-focus.prevent="editor?.commands.focus()"
+        @close-auto-focus.prevent="editor?.view.focus()"
       >
         <LinkForm :href="activeLink" :placeholder="placeholder" @apply="apply" />
       </PopoverContent>

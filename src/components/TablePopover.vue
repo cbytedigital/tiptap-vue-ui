@@ -68,11 +68,12 @@ const onKeydown = (event: KeyboardEvent) => {
         :data-color-scheme="colorScheme"
         align="start"
         :side-offset="4"
-        @close-auto-focus.prevent="editor?.commands.focus()"
+        @close-auto-focus.prevent="editor?.view.focus()"
       >
         <div
           class="ttv-table-picker"
           :style="{ '--ttv-table-picker-size': MAX }"
+          role="application"
           tabindex="0"
           :aria-label="triggerLabel"
           :aria-describedby="labelId"
