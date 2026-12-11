@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watchEffect } from 'vue'
-import { DEFAULT_TOOLBAR, SimpleEditor, type ToolbarEntry } from 'tiptap-vue-ui'
+import { DEFAULT_TOOLBAR, RichTextEditor, type ToolbarEntry } from 'tiptap-vue-ui'
 import isolationCss from 'tiptap-vue-ui/isolation.css?inline'
 import BrandButton from './BrandButton.vue'
 import ClearFormattingButton from './ClearFormattingButton.vue'
@@ -64,7 +64,7 @@ watchEffect(() => {
       <label v-for="item in ITEM_NAMES" :key="item"><input v-model="visibleItems" type="checkbox" :value="item" /> {{ item }}</label>
     </fieldset>
 
-    <SimpleEditor
+    <RichTextEditor
       v-model="html"
       :color-scheme="options.dark ? 'dark' : 'light'"
       :components="options.brandButton ? { Button: BrandButton } : undefined"

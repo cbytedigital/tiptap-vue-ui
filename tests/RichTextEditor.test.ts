@@ -5,7 +5,7 @@ import { Table, TableCell, TableHeader } from '@tiptap/extension-table'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import SimpleEditor from '../src/components/SimpleEditor.vue'
+import RichTextEditor from '../src/components/RichTextEditor.vue'
 import LinkBubbleMenu from '../src/components/LinkBubbleMenu.vue'
 import TableBubbleMenu from '../src/components/TableBubbleMenu.vue'
 import { TOOLBAR_ITEMS } from '../src/toolbar'
@@ -18,7 +18,7 @@ const OwnButton = defineComponent({
 })
 
 const mountEditor = async (props: Record<string, unknown> = {}) => {
-  const wrapper = mount(SimpleEditor, {
+  const wrapper = mount(RichTextEditor, {
     attachTo: document.body,
     props: { modelValue: '<p>Hello world</p>', ...props },
   })
@@ -47,7 +47,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-describe('SimpleEditor', () => {
+describe('RichTextEditor', () => {
   it('toggles bold from the toolbar and reflects the active state', async () => {
     const wrapper = await mountEditor()
     const bold = wrapper.get('button[aria-label="Bold"]')

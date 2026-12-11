@@ -12,7 +12,7 @@ import TtvToolbar from './TtvToolbar.vue'
 import TtvToolbarGroup from './TtvToolbarGroup.vue'
 import TtvToolbarSeparator from './TtvToolbarSeparator.vue'
 
-export type SimpleEditorPart = 'root' | 'toolbar' | 'content'
+export type RichTextEditorPart = 'root' | 'toolbar' | 'content'
 
 const props = withDefaults(
   defineProps<{
@@ -20,7 +20,7 @@ const props = withDefaults(
     editable?: boolean
     colorScheme?: ColorScheme
     components?: Partial<TtvComponents>
-    ui?: Partial<Record<SimpleEditorPart, string>>
+    ui?: Partial<Record<RichTextEditorPart, string>>
     uploadImage?: ImageUpload
     toolbar?: ToolbarSpec
   }>(),
