@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type { Editor } from '@tiptap/core'
-import { AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, AlignVerticalJustifyStart, Ban, PaintBucket } from '@lucide/vue'
+import { AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, AlignVerticalJustifyStart, Ban, PaintBucket, Pipette } from '@lucide/vue'
 import { PopoverContent, PopoverRoot, PopoverTrigger } from 'reka-ui'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useEditorAction } from '../composables/useEditorAction'
 import { DEFAULT_COLORS, type ColorOption } from '../core/colors'
 import { cellBackgroundColorAction, cellVerticalAlignAction } from '../core/table'
 import { useTtvComponents } from './registry'
 
-const props = defineProps<{ editor?: Editor; colors?: ColorOption[]; label?: string }>()
+const props = withDefaults(defineProps<{ editor?: Editor; colors?: ColorOption[]; custom?: boolean; label?: string }>(), { custom: true })
 
 const ALIGNMENTS = [
   { action: cellVerticalAlignAction('top'), icon: AlignVerticalJustifyStart },
@@ -22,6 +22,11 @@ const { editor, isVisible: hasColor, canRun, value: color, run: setColor } = use
 const { isVisible: hasAlign, canRun: canAlign } = useEditorAction(ALIGNMENTS[0]!.action, options)
 const colorOptions = computed(() => props.colors ?? DEFAULT_COLORS.backgroundColor)
 const triggerLabel = computed(() => props.label ?? 'Cell properties')
+const isCustomActive = computed(() => !!color.value && !colorOptions.value.some((option) => option.value === color.value))
+const pickerValue = computed(() => (/^#[\da-f]{6}$/i.test(color.value ?? '') ? color.value : '#000000'))
+const picker = ref<HTMLInputElement>()
+
+const openPicker = () => (picker.value?.showPicker ? picker.value.showPicker() : picker.value?.click())
 
 const controlProps = (label: string, active: boolean) => ({
   active,
@@ -54,6 +59,22 @@ const controlProps = (label: string, active: boolean) => ({
         <component :is="components.Button" v-bind="controlProps('No color', !color)" @click="setColor(null)">
           <Ban class="ttv-icon" aria-hidden="true" />
         </component>
+        <template v-if="custom">
+          <component :is="components.Button" class="ttv-cell-custom" v-bind="controlProps('Custom color', isCustomActive)" @click="openPicker">
+            <Pipette class="ttv-icon" aria-hidden="true" />
+            <span>Custom color…</span>
+            <span v-if="isCustomActive" class="ttv-color-preview" :style="{ '--ttv-swatch-color': color }" />
+          </component>
+          <input
+            ref="picker"
+            type="color"
+            class="ttv-color-input"
+            tabindex="-1"
+            aria-hidden="true"
+            :value="pickerValue"
+            @change="setColor(($event.target as HTMLInputElement).value)"
+          />
+        </template>
       </div>
       <div v-if="hasAlign" class="ttv-cell-alignments" role="group" aria-label="Vertical alignment">
         <component

@@ -311,6 +311,16 @@
     margin: 0;
   }
 
+  .ttv-cell-colors > .ttv-cell-custom {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+
+  .ttv-cell-custom > .ttv-color-preview {
+    margin-left: auto;
+  }
+
   .ttv-cell-colors [data-active-state='on'] > .ttv-color-preview {
     outline: 2px solid var(--ttv-focus-ring);
     outline-offset: 2px;

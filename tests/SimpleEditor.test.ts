@@ -710,6 +710,28 @@ describe('table bubble menu', () => {
       wrapper.unmount()
     })
 
+    it('sets a custom background color from the color picker, and shows it as active', async () => {
+      const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
+      await placeCursor(wrapper, 16)
+      await openPopover()
+      const picker = popover()!.querySelector<HTMLInputElement>('input[type="color"]')!
+      const showPicker = vi.fn()
+      picker.showPicker = showPicker
+
+      expect(pressed('Custom color')).toEqual(['false'])
+      await click('Custom color')
+      expect(showPicker).toHaveBeenCalled()
+
+      picker.value = '#123456'
+      picker.dispatchEvent(new Event('change'))
+      await nextFrames()
+
+      expect(styles(wrapper)).toEqual([['|', '|'], ['rgb(18, 52, 86)|', '|']])
+      expect(pressed('Custom color', 'No color')).toEqual(['true', 'false'])
+      expect(picker.value).toBe('#123456')
+      wrapper.unmount()
+    })
+
     it('sets the vertical alignment of the current cell, writing no style for top', async () => {
       const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
       await placeCursor(wrapper, 16)
@@ -748,7 +770,7 @@ describe('table bubble menu', () => {
       const buttons = [...popover()!.querySelectorAll('button')]
       expect(popover()!.contains(document.activeElement)).toBe(true)
       expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
-        'Gray', 'Brown', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'Red', 'No color', 'Align top', 'Align middle', 'Align bottom',
+        'Gray', 'Brown', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'Red', 'No color', 'Custom color', 'Align top', 'Align middle', 'Align bottom',
       ])
       expect(buttons.every((button) => button.title === button.getAttribute('aria-label') && button.classList.contains('own-button'))).toBe(true)
       wrapper.unmount()
