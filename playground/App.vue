@@ -18,6 +18,9 @@ const options = reactive({ bootstrap: false, hostIdCss: false, isolation: false,
 const html = ref(`<h2>Tiptap in Vue</h2>
 <p>Select text and try the <strong>toolbar</strong>, <em>keyboard shortcuts</em>, <code>inline code</code>, <span style="color: #2563eb">text color</span> or <span style="background-color: #fef9c3">background color</span>.</p>
 <ul><li><p>Headings via the dropdown</p></li><li><p>Undo and redo</p></li></ul>
+<ol><li><p>Ordered lists</p></li><li><p>A <a href="https://tiptap.dev">link</a> you can edit<br>after a hard break</p></li></ol>
+<pre><code>const codeBlock = true</code></pre>
+<hr>
 <blockquote><p>Toggle Bootstrap 4 to see how host CSS leaks in, then turn on the isolation CSS.</p></blockquote>`)
 
 const toggleElement = (id: string, enabled: boolean, create: () => HTMLElement) => {

@@ -1,13 +1,15 @@
 import type { ColorType } from './colors'
 import type { Mark } from './marks'
+import type { NodeName } from './nodes'
 import type { TextAlignment } from './textAlign'
 
 export type ToolbarItem =
   | 'undo'
   | 'redo'
   | 'heading'
-  | 'blockquote'
+  | NodeName
   | Mark
+  | 'link'
   | 'fontFamily'
   | ColorType
   | `align${Capitalize<TextAlignment>}`
@@ -15,11 +17,11 @@ export type ToolbarItem =
 
 export const TOOLBAR_GROUPS: ToolbarItem[][] = [
   ['undo', 'redo'],
-  ['heading', 'blockquote'],
-  ['bold', 'italic', 'underline', 'strike', 'code'],
+  ['heading', 'bulletList', 'orderedList', 'blockquote', 'codeBlock'],
+  ['bold', 'italic', 'underline', 'strike', 'code', 'link'],
   ['fontFamily', 'color', 'backgroundColor'],
   ['alignLeft', 'alignCenter', 'alignRight', 'alignJustify'],
-  ['image'],
+  ['horizontalRule', 'hardBreak', 'image'],
 ]
 
 export const TOOLBAR_ITEMS = TOOLBAR_GROUPS.flat()
@@ -40,11 +42,19 @@ export const TOOLBAR_EXTENSIONS: Record<string, ToolbarItem[]> = {
   undoRedo: ['undo', 'redo'],
   heading: ['heading'],
   blockquote: ['blockquote'],
+  codeBlock: ['codeBlock'],
+  bulletList: ['bulletList'],
+  orderedList: ['orderedList'],
+  listItem: ['bulletList', 'orderedList'],
+  listKeymap: ['bulletList', 'orderedList'],
+  horizontalRule: ['horizontalRule'],
+  hardBreak: ['hardBreak'],
   bold: ['bold'],
   italic: ['italic'],
   underline: ['underline'],
   strike: ['strike'],
   code: ['code'],
+  link: ['link'],
   fontFamily: ['fontFamily'],
   color: ['color'],
   backgroundColor: ['backgroundColor'],

@@ -244,6 +244,30 @@
     pointer-events: none;
   }
 
+  .ttv-link-form {
+    display: flex;
+    align-items: center;
+    gap: var(--ttv-toolbar-gap);
+    margin: 0;
+  }
+
+  .ttv-link-input {
+    width: 14rem;
+    height: var(--ttv-button-size);
+    margin: 0 0.25rem 0 0;
+    padding: 0 0.5rem;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--ttv-border);
+    border-radius: var(--ttv-button-radius);
+  }
+
+  .ttv-link-input:focus-visible {
+    outline: 2px solid var(--ttv-focus-ring);
+    outline-offset: -1px;
+  }
+
   .ttv-shortcut {
     margin-left: auto;
     font-family: inherit;

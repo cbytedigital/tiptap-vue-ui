@@ -8,12 +8,13 @@ import { computed, h, watch, type FunctionalComponent } from 'vue'
 import { provideColorScheme, provideTiptapEditor, provideTtvComponents, type ColorScheme, type TtvComponents } from '../context'
 import { isImageInSchema, type ImageUpload } from '../core/image'
 import { getDisabledExtensions, getToolbarAlignments, getToolbarGroups, TOOLBAR_ITEMS, type ToolbarItem } from '../core/toolbar'
-import BlockquoteButton from './BlockquoteButton.vue'
 import ColorDropdownMenu from './ColorDropdownMenu.vue'
 import FontFamilyDropdownMenu from './FontFamilyDropdownMenu.vue'
 import HeadingDropdownMenu from './HeadingDropdownMenu.vue'
 import ImageUploadButton from './ImageUploadButton.vue'
+import LinkPopover from './LinkPopover.vue'
 import MarkButton from './MarkButton.vue'
+import NodeButton from './NodeButton.vue'
 import TextAlignButton from './TextAlignButton.vue'
 import TtvToolbar from './TtvToolbar.vue'
 import TtvToolbarGroup from './TtvToolbarGroup.vue'
@@ -75,12 +76,16 @@ const toolbar: Record<ToolbarItem, FunctionalComponent> = {
   undo: () => h(UndoRedoButton, { action: 'undo' }),
   redo: () => h(UndoRedoButton, { action: 'redo' }),
   heading: () => h(HeadingDropdownMenu),
-  blockquote: () => h(BlockquoteButton),
+  bulletList: () => h(NodeButton, { type: 'bulletList' }),
+  orderedList: () => h(NodeButton, { type: 'orderedList' }),
+  blockquote: () => h(NodeButton, { type: 'blockquote' }),
+  codeBlock: () => h(NodeButton, { type: 'codeBlock' }),
   bold: () => h(MarkButton, { type: 'bold' }),
   italic: () => h(MarkButton, { type: 'italic' }),
   underline: () => h(MarkButton, { type: 'underline' }),
   strike: () => h(MarkButton, { type: 'strike' }),
   code: () => h(MarkButton, { type: 'code' }),
+  link: () => h(LinkPopover),
   fontFamily: () => h(FontFamilyDropdownMenu),
   color: () => h(ColorDropdownMenu, { type: 'color' }),
   backgroundColor: () => h(ColorDropdownMenu, { type: 'backgroundColor' }),
@@ -88,6 +93,8 @@ const toolbar: Record<ToolbarItem, FunctionalComponent> = {
   alignCenter: () => h(TextAlignButton, { align: 'center' }),
   alignRight: () => h(TextAlignButton, { align: 'right' }),
   alignJustify: () => h(TextAlignButton, { align: 'justify' }),
+  horizontalRule: () => h(NodeButton, { type: 'horizontalRule' }),
+  hardBreak: () => h(NodeButton, { type: 'hardBreak' }),
   image: () => h(ImageUploadButton, { upload: props.uploadImage }),
 }
 

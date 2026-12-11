@@ -3,9 +3,9 @@ import TextAlign from '@tiptap/extension-text-align'
 import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
 import StarterKit from '@tiptap/starter-kit'
 import { afterEach, describe, expect, it } from 'vitest'
-import { isBlockquoteActive, toggleBlockquote } from '../src/core/blockquote'
 import { canSetColor, getActiveColor, isColorInSchema, setColor } from '../src/core/colors'
 import { getActiveFontFamily, setFontFamily } from '../src/core/fontFamily'
+import { applyNode, canApplyNode, isNodeActive } from '../src/core/nodes'
 import { canSetTextAlign, isTextAlignActive, setTextAlign } from '../src/core/textAlign'
 
 let editor: Editor
@@ -19,13 +19,40 @@ const createEditor = (extensions: AnyExtension[] = [StarterKit, TextStyle, Color
 
 afterEach(() => editor?.destroy())
 
-describe('blockquote helpers', () => {
-  it('toggles a blockquote around the selection', () => {
+describe('node helpers', () => {
+  it.each([
+    ['blockquote', '<blockquote><p>Hello world</p></blockquote><p></p>'], // StarterKit's TrailingNode
+    ['bulletList', '<ul><li><p>Hello world</p></li></ul><p></p>'],
+    ['orderedList', '<ol><li><p>Hello world</p></li></ol><p></p>'],
+    ['codeBlock', '<pre><code>Hello world</code></pre><p></p>'],
+  ] as const)('toggles a %s on and off', (type, html) => {
     createEditor().commands.setTextSelection(3)
 
-    expect(toggleBlockquote(editor)).toBe(true)
-    expect(isBlockquoteActive(editor)).toBe(true)
-    expect(editor.getHTML()).toBe('<blockquote><p>Hello world</p></blockquote><p></p>') // StarterKit's TrailingNode
+    expect(applyNode(editor, type)).toBe(true)
+    expect(isNodeActive(editor, type)).toBe(true)
+    expect(editor.getHTML()).toBe(html)
+
+    applyNode(editor, type)
+    expect(isNodeActive(editor, type)).toBe(false)
+  })
+
+  it('inserts a horizontal rule and a hard break, which are never active', () => {
+    createEditor().commands.setTextSelection(6)
+
+    expect(applyNode(editor, 'hardBreak')).toBe(true)
+    expect(editor.getHTML()).toBe('<p>Hello<br> world</p>')
+    expect(applyNode(editor, 'horizontalRule')).toBe(true)
+    expect(editor.getHTML()).toContain('<hr>')
+    expect(isNodeActive(editor, 'horizontalRule')).toBe(false)
+  })
+
+  it('is unavailable without the extension or when read-only', () => {
+    createEditor([StarterKit.configure({ codeBlock: false })])
+
+    expect(canApplyNode(editor, 'codeBlock')).toBe(false)
+
+    editor.setEditable(false)
+    expect(applyNode(editor, 'bulletList')).toBe(false)
   })
 })
 

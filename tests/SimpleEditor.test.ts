@@ -65,6 +65,35 @@ describe('SimpleEditor', () => {
     wrapper.unmount()
   })
 
+  it('toggles lists and inserts a horizontal rule from the toolbar', async () => {
+    const wrapper = await mountEditor()
+
+    await wrapper.get('button[aria-label="Ordered list"]').trigger('click')
+    await nextFrames()
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toContain('<ol><li><p>Hello world</p></li></ol>')
+
+    await wrapper.get('button[aria-label="Horizontal rule"]').trigger('click')
+    await nextFrames()
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toContain('<hr>')
+    wrapper.unmount()
+  })
+
+  it('links the selection from the link popover', async () => {
+    const wrapper = await mountEditor()
+
+    await wrapper.get('button[aria-label="Link"]').trigger('click')
+    await nextFrames()
+    const input = document.querySelector<HTMLInputElement>('.ttv-link-input')!
+    input.value = 'tiptap.dev'
+    input.dispatchEvent(new Event('input'))
+    input.form!.requestSubmit()
+    await nextFrames()
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toContain('href="https://tiptap.dev">Hello world</a>')
+    expect(wrapper.get('button[aria-label="Link"]').attributes('data-active-state')).toBe('on')
+    wrapper.unmount()
+  })
+
   it('renders the text style menus by default and the image button only with the Image extension', async () => {
     const plain = await mountEditor()
 

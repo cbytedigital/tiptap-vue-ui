@@ -25,21 +25,23 @@ import 'tiptap-vue-ui/isolation.css' // only for hosts with global element CSS (
 <SimpleEditor v-model="html" :extensions="[Image]" :upload-image="(file) => api.upload(file)" />
 ```
 
+`NodeButton` toggles `blockquote`, `codeBlock`, `bulletList` and `orderedList`, and inserts `horizontalRule` and `hardBreak`. `LinkPopover` links the selection (a bare cursor inserts the URL as linked text), edits or removes the link under the cursor, and prefixes `https://` to URLs without a scheme.
+
 Pick which toolbar items are visible with `toolbar-items` (default: all of `TOOLBAR_ITEMS`). Items keep their default order and grouping; empty groups and their separators disappear, and an empty list hides the toolbar:
 
 ```vue
 <SimpleEditor v-model="html" :toolbar-items="['undo', 'redo', 'bold', 'italic', 'alignLeft', 'alignCenter']" />
 ```
 
-Available items: `undo`, `redo`, `heading`, `blockquote`, `bold`, `italic`, `underline`, `strike`, `code`, `fontFamily`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `image` (still only shown when the Image extension is loaded). Hidden items are disabled too: their bundled extension is left out (so shortcuts, input rules and existing formatting of that type disappear), and `TextAlign` only allows the visible alignments. `undo`/`redo` share one extension, which stays as long as either is visible. Extensions you pass yourself are never removed. The list is read once when the editor is created; change it by remounting (e.g. with a `:key`).
+Available items: `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `link`, `fontFamily`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image` (still only shown when the Image extension is loaded). Hidden items are disabled too: their bundled extension is left out (so shortcuts, input rules and existing formatting of that type disappear), and `TextAlign` only allows the visible alignments. `undo`/`redo` share one extension, and so do the two lists (`listItem`, `listKeymap`); a shared extension stays as long as one of its items is visible. Extensions you pass yourself are never removed. The list is read once when the editor is created; change it by remounting (e.g. with a `:key`).
 
 ## Layers
 
 | Layer | Exports | Depends on |
 | --- | --- | --- |
-| Helpers | `toggleMark`, `toggleBlockquote`, `setColor`, `setFontFamily`, `setTextAlign`, `insertImage`, `isHeadingActive`, `runHistory`, `formatShortcut`, … | `@tiptap/core` |
-| Composables | `useMark`, `useHeading`, `useBlockquote`, `useColor`, `useFontFamily`, `useTextAlign`, `useImageUpload`, `useUndoRedo`, `useTiptapEditor` | Vue |
-| Components | `SimpleEditor`, `MarkButton`, `HeadingDropdownMenu`, `BlockquoteButton`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
+| Helpers | `toggleMark`, `applyNode`, `setLink`, `setColor`, `setFontFamily`, `setTextAlign`, `insertImage`, `isHeadingActive`, `runHistory`, `formatShortcut`, … | `@tiptap/core` |
+| Composables | `useMark`, `useNode`, `useLink`, `useHeading`, `useColor`, `useFontFamily`, `useTextAlign`, `useImageUpload`, `useUndoRedo`, `useTiptapEditor` | Vue |
+| Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `LinkPopover`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
 | Theme | `style.css`, `isolation.css` | nothing |
 
 ## Customising
