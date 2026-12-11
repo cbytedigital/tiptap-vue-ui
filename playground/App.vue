@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Image from '@tiptap/extension-image'
-import { reactive, ref, watchEffect } from 'vue'
-import { SimpleEditor, TOOLBAR_ITEMS } from 'tiptap-vue-ui'
+import { computed, reactive, ref, watchEffect } from 'vue'
+import { DEFAULT_TOOLBAR, SimpleEditor, type ToolbarEntry } from 'tiptap-vue-ui'
 import isolationCss from 'tiptap-vue-ui/isolation.css?inline'
 import BrandButton from './BrandButton.vue'
 import ClearFormattingButton from './ClearFormattingButton.vue'
@@ -11,7 +11,14 @@ const extensions = [Image.configure({ allowBase64: true })]
 const BOOTSTRAP_URL = 'https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css'
 const HOST_ID_CSS = '#app h1, #app h2, #app p { color: crimson; margin: 2rem 0; font-family: Georgia, serif; }'
 
-const toolbarItems = ref([...TOOLBAR_ITEMS])
+const ITEM_NAMES = DEFAULT_TOOLBAR.flat()
+const visibleItems = ref([...ITEM_NAMES])
+
+// The default layout minus the unchecked items, plus an own item in a group of its own.
+const toolbar = computed<ToolbarEntry[][]>(() => [
+  ...DEFAULT_TOOLBAR.map((group) => group.filter((name) => visibleItems.value.includes(name))),
+  [ClearFormattingButton],
+])
 
 const options = reactive({ bootstrap: false, hostIdCss: false, isolation: false, dark: false, brandButton: false })
 
@@ -58,7 +65,7 @@ watchEffect(() => {
 
     <fieldset class="playground__options playground__options--inline">
       <legend>Toolbar items</legend>
-      <label v-for="item in TOOLBAR_ITEMS" :key="item"><input v-model="toolbarItems" type="checkbox" :value="item" /> {{ item }}</label>
+      <label v-for="item in ITEM_NAMES" :key="item"><input v-model="visibleItems" type="checkbox" :value="item" /> {{ item }}</label>
     </fieldset>
 
     <SimpleEditor
@@ -66,14 +73,10 @@ watchEffect(() => {
       :extensions="extensions"
       :color-scheme="options.dark ? 'dark' : 'light'"
       :components="options.brandButton ? { Button: BrandButton } : undefined"
-      :toolbar-items="toolbarItems"
-      :key="toolbarItems.join()"
+      :toolbar="toolbar"
+      :key="visibleItems.join()"
       :ui="{ content: 'playground__content' }"
-    >
-      <template #toolbar-end>
-        <ClearFormattingButton />
-      </template>
-    </SimpleEditor>
+    />
 
     <details class="playground__output">
       <summary>v-model output</summary>

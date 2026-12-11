@@ -19,7 +19,7 @@ import 'tiptap-vue-ui/isolation.css' // only for hosts with global element CSS (
 <SimpleEditor v-model="html" color-scheme="light" :extensions="[MyExtension]" />
 ```
 
-`SimpleEditor` bundles StarterKit plus `TextStyle`, `Color`, `BackgroundColor`, `FontFamily` and `TextAlign` for headings and paragraphs (skipped when you pass your own). The image button appears once you add `@tiptap/extension-image`; files go through `upload-image` (defaults to a data URL, so configure `Image` with `allowBase64: true`):
+`SimpleEditor` loads StarterKit plus what its toolbar items need: `TextStyle`, `Color`, `BackgroundColor`, `FontFamily` and `TextAlign` for headings and paragraphs (skipped when you pass your own). The image button appears once you add `@tiptap/extension-image`; files go through `upload-image` (defaults to a data URL, so configure `Image` with `allowBase64: true`; outside `SimpleEditor` use `provideImageUpload` or the button's `upload` prop):
 
 ```vue
 <SimpleEditor v-model="html" :extensions="[Image]" :upload-image="(file) => api.upload(file)" />
@@ -27,15 +27,37 @@ import 'tiptap-vue-ui/isolation.css' // only for hosts with global element CSS (
 
 `NodeButton` toggles `blockquote`, `codeBlock`, `bulletList` and `orderedList`, and inserts `horizontalRule` and `hardBreak`. `LinkPopover` links the selection (a bare cursor inserts the URL as linked text), edits or removes the link under the cursor, and prefixes `https://` to URLs without a scheme.
 
-`LinkBubbleMenu` appears below a link while the cursor is in it: the URL opens the link in a new tab, Edit switches to the same form as `LinkPopover`, Remove unlinks it. `SimpleEditor` renders it whenever `link` is a toolbar item; it is not shown in a read-only editor. It needs the `@floating-ui/dom` peer and `@tiptap/extension-bubble-menu` (an optional dependency of `@tiptap/vue-3`, which npm and pnpm install by default). If you bring your own `Link` extension, configure it with `openOnClick: false` so clicking into a link does not open it.
+`LinkBubbleMenu` appears below a link while the cursor is in it: the URL opens the link in a new tab, Edit switches to the same form as `LinkPopover`, Remove unlinks it. `SimpleEditor` renders it whenever the `link` item is in its toolbar; it is not shown in a read-only editor. It needs the `@floating-ui/dom` peer and `@tiptap/extension-bubble-menu` (an optional dependency of `@tiptap/vue-3`, which npm and pnpm install by default). If you bring your own `Link` extension, configure it with `openOnClick: false` so clicking into a link does not open it.
 
-Pick which toolbar items are visible with `toolbar-items` (default: all of `TOOLBAR_ITEMS`). Items keep their default order and grouping; empty groups and their separators disappear, and an empty list hides the toolbar:
+### Toolbar
+
+`toolbar` sets the toolbar's layout (default: `DEFAULT_TOOLBAR`). A flat list of names picks from the default layout, keeping its order and grouping; an empty list hides the toolbar:
 
 ```vue
-<SimpleEditor v-model="html" :toolbar-items="['undo', 'redo', 'bold', 'italic', 'alignLeft', 'alignCenter']" />
+<SimpleEditor v-model="html" :toolbar="['undo', 'redo', 'bold', 'italic', 'alignLeft', 'alignCenter']" />
 ```
 
-Available items: `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `link`, `fontFamily`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image` (still only shown when the Image extension is loaded). Hidden items are disabled too: their bundled extension is left out (so shortcuts, input rules and existing formatting of that type disappear), and `TextAlign` only allows the visible alignments. `undo`/`redo` share one extension, and so do the two lists (`listItem`, `listKeymap`); a shared extension stays as long as one of its items is visible. Extensions you pass yourself are never removed. The list is read once when the editor is created; change it by remounting (e.g. with a `:key`).
+Groups give full control over order and grouping, and take your own items between the built-in ones: a `ToolbarItem` or a bare component.
+
+```ts
+const insertVariable: ToolbarItem = {
+  name: 'insertVariable',
+  component: InsertVariableButton,
+  props: { variables },
+  extensions: [Variable], // loaded while the item is in the layout
+  isAvailable: (editor) => !!editor.schema.nodes.variable, // optional: hide the item while false
+}
+
+const toolbar: ToolbarEntry[][] = [['undo', 'redo'], ['bold', 'italic', 'link'], [insertVariable, ClearFormattingButton]]
+```
+
+Built-in items (`TOOLBAR_ITEMS`): `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `link`, `fontFamily`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image`.
+
+- **Availability**: an item is hidden while its `isAvailable` is false (`image` until the Image extension is loaded); a group without available items disappears with its separator.
+- **Extensions follow the layout**: each item brings what it needs. StarterKit parts that no item in the layout names are left out (so shortcuts, input rules and existing formatting of that type disappear too); the two lists share `listItem` and `listKeymap`, `undo`/`redo` share `undoRedo`. `TextAlign` only allows the alignments in the layout. An extension of the same name loads once, and extensions you pass in `extensions` always win.
+- **Read once**: the layout is read when the editor is created; change it by remounting (e.g. with a `:key`).
+
+`getToolbarExtensions(resolveToolbar(spec))` gives the StarterKit options and extensions for a layout, for hosts that build their own editor.
 
 ## Layers
 
@@ -43,6 +65,7 @@ Available items: `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockq
 | --- | --- | --- |
 | Actions | `markAction`, `nodeAction`, `headingAction`, `alignAction`, `historyAction`, `colorAction`, `fontFamilyAction`, `linkAction`, `imageAction`, `defineAction`, plus `normalizeHref`, `getLinkRange`, `formatShortcut`, … | `@tiptap/core` |
 | Composables | `useEditorAction`, `useImageUpload`, `useTiptapEditor` | Vue |
+| Toolbar | `TOOLBAR_ITEMS`, `DEFAULT_TOOLBAR`, `resolveToolbar`, `getToolbarExtensions` | components |
 | Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `LinkPopover`, `LinkBubbleMenu`, `LinkForm`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
 | Theme | `style.css`, `isolation.css` | nothing |
 
@@ -62,7 +85,7 @@ Value actions take their value in `run`: `colorAction('color')`, `fontFamilyActi
 1. **Tokens**: override `--ttv-*` variables on `.ttv-root` (and `.ttv-portal` for menus).
 2. **Classes per part**: `:ui="{ root, toolbar, content }"`.
 3. **Swap primitives**: `:components="{ Button: MyButton, Separator: MySeparator }"` or `provideTtvComponents()` higher up. A `Button` receives an `active` prop, forwards attributes to its root `<button>` and renders its default slot.
-4. **Own buttons**: the `toolbar-end` slot plus `defineAction`, `useEditorAction` and `TtvToolbarButton` (see `playground/ClearFormattingButton.vue`); the `toolbar` slot replaces the whole toolbar.
+4. **Own buttons**: build them with `defineAction`, `useEditorAction` and `TtvToolbarButton` (see `playground/ClearFormattingButton.vue`) and place them in the `toolbar` layout, or after it with the `toolbar-end` slot; the `toolbar` slot replaces the whole toolbar.
 
 ## Cascade layers
 

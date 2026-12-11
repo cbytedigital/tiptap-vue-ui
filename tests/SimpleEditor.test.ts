@@ -1,3 +1,4 @@
+import { Extension } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -143,7 +144,7 @@ describe('SimpleEditor', () => {
   })
 
   it('renders only the requested toolbar items, in default order and without empty groups', async () => {
-    const wrapper = await mountEditor({ extensions: [Image], toolbarItems: ['italic', 'bold', 'alignCenter'] })
+    const wrapper = await mountEditor({ extensions: [Image], toolbar: ['italic', 'bold', 'alignCenter'] })
     const labels = wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))
 
     expect(labels).toEqual(['Bold', 'Italic', 'Align center'])
@@ -152,14 +153,14 @@ describe('SimpleEditor', () => {
   })
 
   it('hides the toolbar when no items are requested', async () => {
-    const wrapper = await mountEditor({ toolbarItems: [] })
+    const wrapper = await mountEditor({ toolbar: [] })
 
     expect(wrapper.find('.ttv-toolbar').exists()).toBe(false)
     wrapper.unmount()
   })
 
   it('drops the extensions of hidden items, so their shortcuts and formatting are gone too', async () => {
-    const wrapper = await mountEditor({ modelValue: '<p><strong>Hello</strong> world</p>', toolbarItems: ['italic', 'alignCenter'] })
+    const wrapper = await mountEditor({ modelValue: '<p><strong>Hello</strong> world</p>', toolbar: ['italic', 'alignCenter'] })
     const editor = wrapper.vm.editor!
     const loaded = (name: string) => editor.extensionManager.extensions.some((extension) => extension.name === name)
 
@@ -169,6 +170,26 @@ describe('SimpleEditor', () => {
     expect(loaded('italic')).toBe(true)
     expect(editor.commands.setTextAlign('right')).toBe(false)
     expect(editor.commands.setTextAlign('center')).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('renders a nested layout as given, with own items between the built-in ones', async () => {
+    const Shout = Extension.create({ name: 'shout' })
+    const ShoutButton = defineComponent({ setup: () => () => h('button', { type: 'button', 'aria-label': 'Shout' }) })
+    const wrapper = await mountEditor({ toolbar: [['italic', { name: 'shout', component: ShoutButton, extensions: [Shout] }], [OwnButton]] })
+    const labels = wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label') ?? button.classes()[0])
+
+    expect(labels).toEqual(['Italic', 'Shout', 'own-button'])
+    expect(wrapper.findAll('.ttv-toolbar .ttv-separator')).toHaveLength(1)
+    expect(wrapper.vm.editor!.extensionManager.extensions.some(({ name }) => name === 'shout')).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('drops a group whose items are all unavailable, with its separator', async () => {
+    const wrapper = await mountEditor({ toolbar: [['image'], ['bold']] })
+
+    expect(wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))).toEqual(['Bold'])
+    expect(wrapper.find('.ttv-toolbar .ttv-separator').exists()).toBe(false)
     wrapper.unmount()
   })
 })
@@ -226,7 +247,7 @@ describe('link bubble menu', () => {
     expect(withLink.findComponent(LinkBubbleMenu).exists()).toBe(true)
     withLink.unmount()
 
-    const withoutLink = await mountEditor({ toolbarItems: ['bold'] })
+    const withoutLink = await mountEditor({ toolbar: ['bold'] })
     expect(withoutLink.findComponent(LinkBubbleMenu).exists()).toBe(false)
     withoutLink.unmount()
   })

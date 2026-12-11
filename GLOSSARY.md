@@ -7,3 +7,11 @@ Editor controls for Tiptap 3 in Vue 3: the toolbar, its menus and the bubble men
 **Action**:
 Something a user can do to the editor content, such as making text bold or linking it, together with the rules for when it is available, allowed and active.
 _Avoid_: command (that is Tiptap's own lower-level concept), handler, control
+
+**Toolbar item**:
+A button or menu in the toolbar, together with the editor extensions it needs to work.
+_Avoid_: toolbar button (an item can also be a menu), toolbar element
+
+**Toolbar layout**:
+The toolbar's toolbar items in their groups and order; it decides which extensions the editor loads.
+_Avoid_: toolbar config, toolbar items (for the whole set)

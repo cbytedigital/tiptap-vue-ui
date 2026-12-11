@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/core'
+import type { ImageUpload } from './core/image'
 import { computed, inject, provide, toValue, type Component, type ComputedRef, type InjectionKey, type MaybeRefOrGetter } from 'vue'
 
 export type ColorScheme = 'light' | 'dark'
@@ -11,6 +12,7 @@ export interface TtvComponents {
 const EditorKey: InjectionKey<ComputedRef<Editor | undefined>> = Symbol('ttv-editor')
 const ComponentsKey: InjectionKey<ComputedRef<Partial<TtvComponents>>> = Symbol('ttv-components')
 const ColorSchemeKey: InjectionKey<ComputedRef<ColorScheme>> = Symbol('ttv-color-scheme')
+const ImageUploadKey: InjectionKey<ComputedRef<ImageUpload | undefined>> = Symbol('ttv-image-upload')
 
 export const provideTiptapEditor = (editor: MaybeRefOrGetter<Editor | undefined>) =>
   provide(EditorKey, computed(() => toValue(editor)))
@@ -33,3 +35,9 @@ export const provideColorScheme = (scheme: MaybeRefOrGetter<ColorScheme>) =>
   provide(ColorSchemeKey, computed(() => toValue(scheme)))
 
 export const useColorScheme = () => inject(ColorSchemeKey, computed(() => 'light' as const))
+
+/** The upload `ImageUploadButton` uses when it has no `upload` prop of its own. */
+export const provideImageUpload = (upload: MaybeRefOrGetter<ImageUpload | undefined>) =>
+  provide(ImageUploadKey, computed(() => toValue(upload)))
+
+export const useProvidedImageUpload = () => inject(ImageUploadKey, undefined)
