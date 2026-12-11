@@ -3,6 +3,7 @@ export { defineAction, type EditorAction, type EditorActionDefinition } from './
 export { colorAction, DEFAULT_COLORS, type ColorOption, type ColorType } from './core/colors'
 export { DEFAULT_FONT_FAMILIES, fontFamilyAction, type FontFamilyOption } from './core/fontFamily'
 export { DEFAULT_FONT_SIZES, fontSizeAction } from './core/fontSize'
+export { getEditorHTML, prepareHTML } from './core/html'
 export { headingAction, paragraphAction, type HeadingLevel } from './core/headings'
 export { historyAction, type HistoryStep } from './core/history'
 export { imageAction, readFileAsDataUrl, type ImageSource, type ImageUpload } from './core/image'
@@ -26,6 +27,7 @@ export {
   insertTableAction,
   mergeOrSplitCellsAction,
   shouldShowTableBubble,
+  TABLE_HTML_ATTRIBUTES,
   toggleHeaderRowAction,
   type CellVerticalAlign,
   type TableSize,

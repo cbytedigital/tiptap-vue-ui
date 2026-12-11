@@ -103,6 +103,37 @@ export const CELL_PROPERTY_ATTRIBUTES: Record<CellProperty, Attributes[string]> 
   verticalAlign: styleAttribute('verticalAlign', 'vertical-align', 'top'),
 }
 
+// Tiptap reads an attribute without parseHTML from the element's attribute of the same name, and writes it back.
+const kept = (...names: string[]): Attributes => Object.fromEntries(names.map((name) => [name, { default: null }]))
+
+// The inline style, without the properties an own attribute keeps, so clearing that attribute clears the property too.
+const styleWithout = (...properties: string[]): Attributes[string] => ({
+  default: null,
+  parseHTML: (element) => {
+    const { style } = element.cloneNode() as HTMLElement
+    properties.forEach((property) => style.removeProperty(property))
+    return style.cssText || null
+  },
+})
+
+/**
+ * The HTML attributes the table toolbar item keeps on its table, row and cell extensions, such as the borders and widths
+ * of an e-mail. A cell writes a column width set in the editor as its `width`.
+ */
+export const TABLE_HTML_ATTRIBUTES: Record<'table' | 'tableRow' | 'tableCell', Attributes> = {
+  table: { style: styleWithout(), ...kept('class', 'role', 'width', 'border', 'cellpadding', 'cellspacing', 'bgcolor', 'align') },
+  tableRow: { ...kept('class'), style: styleWithout() },
+  tableCell: {
+    width: {
+      default: null,
+      renderHTML: ({ width, colwidth }) => ({ width: colwidth?.every(Boolean) ? colwidth.reduce((sum: number, w: number) => sum + w) : width }),
+    },
+    ...kept('height', 'bgcolor', 'valign'),
+    style: styleWithout('background-color', 'vertical-align'),
+    ...kept('class'),
+  },
+}
+
 const hasCellProperty = (editor: Editor, name: CellProperty) =>
   isAvailable(editor) && ['tableCell', 'tableHeader'].every((type) => name in (editor.schema.nodes[type]?.spec.attrs ?? {}))
 
