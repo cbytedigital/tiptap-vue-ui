@@ -1,5 +1,6 @@
 import { Editor, type AnyExtension } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
+import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import TextAlign from '@tiptap/extension-text-align'
 import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
 import StarterKit from '@tiptap/starter-kit'
@@ -13,6 +14,7 @@ import { imageAction } from '../src/core/image'
 import { linkAction } from '../src/core/link'
 import { markAction } from '../src/core/marks'
 import { nodeAction } from '../src/core/nodes'
+import { insertTableAction } from '../src/core/table'
 import { alignAction } from '../src/core/textAlign'
 
 let editor: Editor
@@ -221,5 +223,19 @@ describe('linkAction', () => {
 
     expect(linkAction.run(editor, 'javascript:alert(1)')).toBe(false)
     expect(editor.getHTML()).toBe('<p>Hello world</p>')
+  })
+})
+
+describe('insertTableAction', () => {
+  it('refuses to insert a table inside a table, and is unavailable without the extension', () => {
+    createEditor([StarterKit, Table, TableRow, TableHeader, TableCell])
+
+    expect(insertTableAction.run(editor, { rows: 2, cols: 2 })).toBe(true)
+    expect(insertTableAction.canRun(editor)).toBe(false)
+    expect(insertTableAction.run(editor, { rows: 2, cols: 2 })).toBe(false)
+    expect(editor.$nodes('table')).toHaveLength(1)
+
+    editor.destroy()
+    expect(insertTableAction.isAvailable(createEditor([StarterKit]))).toBe(false)
   })
 })

@@ -25,6 +25,8 @@ const mountEditor = async (props: Record<string, unknown> = {}) => {
   return wrapper
 }
 
+type Wrapper = Awaited<ReturnType<typeof mountEditor>>
+
 afterEach(() => {
   document.body.innerHTML = ''
 })
@@ -223,6 +225,94 @@ describe('SimpleEditor', () => {
   })
 })
 
+describe('table toolbar item', () => {
+  const picker = () => document.querySelector<HTMLElement>('.ttv-table-picker')!
+  const cell = (row: number, col: number) => picker().querySelector<HTMLElement>(`[data-row="${row}"][data-col="${col}"]`)!
+  const sizeLabel = () => document.querySelector('.ttv-table-picker-label')?.textContent
+
+  const openPicker = async (wrapper: Wrapper) => {
+    await wrapper.get('button[aria-label="Insert table"]').trigger('click')
+    await nextFrames()
+  }
+
+  /** The rows of the table in the last `v-model` value, as cell tag names. */
+  const tableRows = (wrapper: Wrapper) => {
+    const html = wrapper.emitted('update:modelValue')?.at(-1)?.[0] as string
+    const rows = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('table tr')
+
+    return [...rows].map((row) => [...row.children].map((child) => child.tagName.toLowerCase()))
+  }
+
+  it('is in the default toolbar after horizontal rule, hard break and image', async () => {
+    const wrapper = await mountEditor()
+    const labels = wrapper.findAll('.ttv-toolbar-group').at(-1)!.findAll('button').map((button) => button.attributes('aria-label'))
+
+    expect(labels).toEqual(['Horizontal rule', 'Hard break', 'Insert image', 'Insert table'])
+    wrapper.unmount()
+  })
+
+  it('inserts a table of the size under the pointer, with a header row and the cursor in the first cell', async () => {
+    const wrapper = await mountEditor({ toolbar: ['table'] })
+
+    await openPicker(wrapper)
+    cell(3, 4).dispatchEvent(new Event('pointerenter'))
+    await nextFrames()
+    expect(sizeLabel()).toBe('3 × 4')
+
+    cell(3, 4).click()
+    await nextFrames()
+
+    expect(tableRows(wrapper)).toEqual([['th', 'th', 'th', 'th'], ...Array(2).fill(['td', 'td', 'td', 'td'])])
+    expect(picker()).toBeNull()
+    wrapper.vm.editor!.commands.insertContent('Name')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toMatch(/<table[^]*?<th[^>]*><p>Name<\/p><\/th>/)
+    wrapper.unmount()
+  })
+
+  it('inserts a table of the size chosen with the arrow keys and Enter', async () => {
+    const wrapper = await mountEditor({ toolbar: ['table'] })
+    const press = async (key: string) => {
+      picker().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      await nextFrames()
+    }
+
+    await openPicker(wrapper)
+    expect(sizeLabel()).toBe('1 × 1')
+    await press('ArrowDown')
+    await press('ArrowDown')
+    await press('ArrowRight')
+    await press('ArrowLeft')
+    await press('ArrowRight')
+    expect(sizeLabel()).toBe('3 × 2')
+    await press('Enter')
+
+    expect(tableRows(wrapper)).toEqual([['th', 'th'], ['td', 'td'], ['td', 'td']])
+    wrapper.unmount()
+  })
+
+  it('is disabled with the cursor inside a table', async () => {
+    const wrapper = await mountEditor({ modelValue: '<table><tr><th>a</th></tr><tr><td>b</td></tr></table>', toolbar: ['table'] })
+    const button = wrapper.get('button[aria-label="Insert table"]')
+
+    wrapper.vm.editor!.commands.setTextSelection(3)
+    await nextFrames()
+    expect(button.attributes('disabled')).toBeDefined()
+
+    wrapper.vm.editor!.commands.setTextSelection(wrapper.vm.editor!.state.doc.content.size)
+    await nextFrames()
+    expect(button.attributes('disabled')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('loads no table extensions without the table item', async () => {
+    const wrapper = await mountEditor({ modelValue: '<table><tr><td>Cell</td></tr></table>', toolbar: ['bold'] })
+
+    expect(wrapper.vm.editor!.getHTML()).toBe('<p>Cell</p>')
+    expect(wrapper.vm.editor!.extensionManager.extensions.some(({ name }) => name.startsWith('table'))).toBe(false)
+    wrapper.unmount()
+  })
+})
+
 describe('link bubble menu', () => {
   // jsdom has no layout: the plugin positions the bubble from the cursor's Range rects.
   Range.prototype.getClientRects = () => [] as unknown as DOMRectList
@@ -235,7 +325,7 @@ describe('link bubble menu', () => {
   const bubbleButton = (label: string) => bubble()!.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!
 
   /** Focuses the editor, then puts a collapsed cursor at `pos` (collapsed: the plugin debounces ranges by 250 ms). */
-  const placeCursor = async (wrapper: Awaited<ReturnType<typeof mountEditor>>, pos = 9) => {
+  const placeCursor = async (wrapper: Wrapper, pos = 9) => {
     const editor = wrapper.vm.editor!
     editor.view.focus()
     editor.commands.setTextSelection(pos)

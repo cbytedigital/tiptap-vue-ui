@@ -1,5 +1,6 @@
 import type { AnyExtension, Editor } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
+import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import TextAlign from '@tiptap/extension-text-align'
 import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
 import type { Component } from 'vue'
@@ -10,6 +11,7 @@ import ImageUploadButton from './components/ImageUploadButton.vue'
 import LinkPopover from './components/LinkPopover.vue'
 import MarkButton from './components/MarkButton.vue'
 import NodeButton from './components/NodeButton.vue'
+import TablePopover from './components/TablePopover.vue'
 import TextAlignButton from './components/TextAlignButton.vue'
 import UndoRedoButton from './components/UndoRedoButton.vue'
 import { colorAction, type ColorType } from './core/colors'
@@ -20,6 +22,7 @@ import { imageAction } from './core/image'
 import { linkAction } from './core/link'
 import { markAction, type Mark } from './core/marks'
 import { nodeAction, type NodeName } from './core/nodes'
+import { insertTableAction } from './core/table'
 import { alignAction, type TextAlignment } from './core/textAlign'
 
 /** A control placed in the toolbar, with the extensions it needs. */
@@ -119,6 +122,13 @@ export const TOOLBAR_ITEMS = {
     isAvailable: imageAction.isAvailable,
     extensions: [Image.configure({ allowBase64: true })],
   },
+  table: {
+    name: 'table',
+    component: TablePopover,
+    isAvailable: insertTableAction.isAvailable,
+    // Separately rather than TableKit, so an own extension of the same name replaces one.
+    extensions: [Table.configure({ resizable: true }), TableRow, TableHeader, TableCell],
+  },
 } satisfies Record<string, ToolbarItem>
 
 export type ToolbarItemName = keyof typeof TOOLBAR_ITEMS
@@ -135,7 +145,7 @@ export const DEFAULT_TOOLBAR: ToolbarItemName[][] = [
   ['bold', 'italic', 'underline', 'strike', 'code', 'link'],
   ['fontFamily', 'color', 'backgroundColor'],
   ['alignLeft', 'alignCenter', 'alignRight', 'alignJustify'],
-  ['horizontalRule', 'hardBreak', 'image'],
+  ['horizontalRule', 'hardBreak', 'image', 'table'],
 ]
 
 const STARTER_KIT_KEYS = [...new Set(Object.values(TOOLBAR_ITEMS).flatMap((item: ToolbarItem) => item.starterKit ?? []))]
