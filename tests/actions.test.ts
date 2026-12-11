@@ -15,8 +15,9 @@ import { linkAction } from '../src/core/link'
 import { markAction } from '../src/core/marks'
 import { nodeAction } from '../src/core/nodes'
 import { CellSelection } from '@tiptap/pm/tables'
-import { insertTableAction, mergeOrSplitCellsAction } from '../src/core/table'
+import { cellBackgroundColorAction, cellVerticalAlignAction, insertTableAction, mergeOrSplitCellsAction } from '../src/core/table'
 import { alignAction } from '../src/core/textAlign'
+import { TOOLBAR_ITEMS } from '../src/toolbar'
 
 let editor: Editor
 
@@ -277,5 +278,71 @@ describe('mergeOrSplitCellsAction', () => {
     expect(mergeOrSplitCellsAction.canRun(editor)).toBe(false)
     expect(mergeOrSplitCellsAction.run(editor)).toBe(false)
     expect(editor.$nodes('tableCell')).toHaveLength(4)
+  })
+})
+
+describe('cell property actions', () => {
+  // The cells' text: "a" 4, "b" 9, "c" 16, "d" 21.
+  const createTable = (extensions: AnyExtension[] = TOOLBAR_ITEMS.table.extensions) => {
+    editor = new Editor({
+      extensions: [StarterKit, ...extensions],
+      content: '<table><tr><th>a</th><th>b</th></tr><tr><td>c</td><td style="background-color: #fee2e2">d</td></tr></table>',
+    })
+
+    return editor
+  }
+  const selectCells = (anchor: number, head: number) => {
+    const { doc, tr } = editor.state
+    editor.view.dispatch(tr.setSelection(CellSelection.create(doc, doc.resolve(anchor).before(-1), doc.resolve(head).before(-1))))
+  }
+  // Read from the parsed HTML, as jsdom writes colors as rgb().
+  const cellStyles = (property: 'backgroundColor' | 'verticalAlign') =>
+    [...new DOMParser().parseFromString(editor.getHTML(), 'text/html').querySelectorAll<HTMLElement>('th, td')].map((cell) => cell.style[property])
+  const RED = 'rgb(254, 226, 226)'
+
+  it('sets a background color on every selected cell, also when the last one already has it', () => {
+    createTable()
+    selectCells(4, 21)
+
+    expect(cellBackgroundColorAction.run(editor, '#fee2e2')).toBe(true)
+    expect(cellStyles('backgroundColor')).toEqual([RED, RED, RED, RED])
+    expect(cellBackgroundColorAction.getValue(editor)).toBe('#fee2e2')
+  })
+
+  it('removes the background color with null', () => {
+    createTable().commands.setTextSelection(21)
+
+    expect(cellBackgroundColorAction.getValue(editor)).toBe('#fee2e2')
+    cellBackgroundColorAction.run(editor, null)
+    expect(cellStyles('backgroundColor')).toEqual(['', '', '', ''])
+    expect(cellBackgroundColorAction.getValue(editor)).toBeUndefined()
+  })
+
+  it('sets the vertical alignment of every selected cell, writing no style for top', () => {
+    createTable()
+    selectCells(4, 16)
+
+    expect(cellVerticalAlignAction('top').isActive(editor)).toBe(true)
+    cellVerticalAlignAction('bottom').run(editor)
+    expect(cellStyles('verticalAlign')).toEqual(['bottom', '', 'bottom', ''])
+    expect([cellVerticalAlignAction('top').isActive(editor), cellVerticalAlignAction('bottom').isActive(editor)]).toEqual([false, true])
+
+    cellVerticalAlignAction('top').run(editor)
+    expect(cellStyles('verticalAlign')).toEqual(['', '', '', ''])
+  })
+
+  it('cannot run outside a table', () => {
+    editor = new Editor({ extensions: [StarterKit, ...TOOLBAR_ITEMS.table.extensions], content: '<p>a</p><table><tr><td>b</td></tr></table>' })
+    editor.commands.setTextSelection(1)
+
+    expect(cellBackgroundColorAction.canRun(editor)).toBe(false)
+    expect(cellVerticalAlignAction('middle').canRun(editor)).toBe(false)
+  })
+
+  it('is unavailable with cell extensions that lack the attributes', () => {
+    createTable([Table, TableRow, TableHeader, TableCell])
+
+    expect(cellBackgroundColorAction.isAvailable(editor)).toBe(false)
+    expect(cellVerticalAlignAction('middle').isAvailable(editor)).toBe(false)
   })
 })

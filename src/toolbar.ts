@@ -22,7 +22,7 @@ import { imageAction } from './core/image'
 import { linkAction } from './core/link'
 import { markAction, type Mark } from './core/marks'
 import { nodeAction, type NodeName } from './core/nodes'
-import { insertTableAction } from './core/table'
+import { CELL_PROPERTY_ATTRIBUTES, insertTableAction } from './core/table'
 import { alignAction, type TextAlignment } from './core/textAlign'
 
 export interface ToolbarItem {
@@ -79,6 +79,13 @@ const align = (name: string): ToolbarItem => ({
   extensions: textAlign,
 })
 
+const withCellProperties = (extension: typeof TableCell) =>
+  extension.extend({
+    addAttributes() {
+      return { ...this.parent?.(), ...CELL_PROPERTY_ATTRIBUTES }
+    },
+  })
+
 const LIST_PARTS = ['listItem', 'listKeymap']
 
 export const TOOLBAR_ITEMS = {
@@ -120,7 +127,7 @@ export const TOOLBAR_ITEMS = {
     component: TablePopover,
     isAvailable: insertTableAction.isAvailable,
     // Separately rather than TableKit, so an own extension of the same name replaces one.
-    extensions: [Table.configure({ resizable: true }), TableRow, TableHeader, TableCell],
+    extensions: [Table.configure({ resizable: true }), TableRow, withCellProperties(TableHeader), withCellProperties(TableCell)],
   },
 } satisfies Record<string, ToolbarItem>
 

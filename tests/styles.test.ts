@@ -68,6 +68,25 @@ describe('table styles', () => {
     ])
   })
 
+  it("keeps a cell's own background over the header background and the selection highlight over both", () => {
+    const html = `<table><tr><th style="background-color: #fee2e2">a</th><td class="selectedCell" style="background-color: #fee2e2">b</td></tr></table>`
+
+    expect(backgrounds('dark', html, 'th, td')).toEqual(['rgb(254, 226, 226)', 'rgb(35, 48, 90)'])
+  })
+
+  it('gives text in a colored cell the light scheme text color, also in the dark scheme', () => {
+    const colors = (scheme: string) => {
+      backgrounds(scheme, '<table><tr><td style="background-color: #fee2e2">a</td><td>b</td><td class="selectedCell" style="background-color: #fee2e2">c</td></tr></table>', 'td')
+
+      return [...document.querySelectorAll('td')].map((cell) => getComputedStyle(cell).color)
+    }
+
+    expect([colors('light'), colors('dark')]).toEqual([
+      ['rgb(31, 35, 40)', 'rgb(31, 35, 40)', 'rgb(31, 35, 40)'],
+      ['rgb(31, 35, 40)', 'rgb(230, 231, 234)', 'rgb(230, 231, 234)'],
+    ])
+  })
+
   it('shows the column-resize cursor while a handle is active', () => {
     const style = render('<div class="ProseMirror resize-cursor"><table><tr><td>a</td></tr></table></div>')
 

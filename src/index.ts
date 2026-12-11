@@ -14,6 +14,9 @@ export {
   addColumnBeforeAction,
   addRowAfterAction,
   addRowBeforeAction,
+  CELL_PROPERTY_ATTRIBUTES,
+  cellBackgroundColorAction,
+  cellVerticalAlignAction,
   deleteColumnAction,
   deleteRowAction,
   deleteTableAction,
@@ -22,6 +25,7 @@ export {
   mergeOrSplitCellsAction,
   shouldShowTableBubble,
   toggleHeaderRowAction,
+  type CellVerticalAlign,
   type TableSize,
 } from './core/table'
 export { alignAction, type TextAlignment } from './core/textAlign'
@@ -41,6 +45,7 @@ export { default as MarkButton } from './components/MarkButton.vue'
 export { default as NodeButton } from './components/NodeButton.vue'
 export { default as SimpleEditor } from './components/SimpleEditor.vue'
 export { default as TableBubbleMenu } from './components/TableBubbleMenu.vue'
+export { default as TableCellPropertiesPopover } from './components/TableCellPropertiesPopover.vue'
 export { default as TablePopover } from './components/TablePopover.vue'
 export { default as TextAlignButton } from './components/TextAlignButton.vue'
 export { default as TtvButton } from './components/TtvButton.vue'

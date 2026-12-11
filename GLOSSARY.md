@@ -14,7 +14,7 @@ _Avoid_: toolbar button (an item can also be a menu), toolbar element
 
 **Bubble menu**:
 A menu that floats over the editor content and belongs to one piece of it, such as a link or a table; it offers the actions for that piece.
-_Avoid_: popover (that opens from a toolbar item), context menu
+_Avoid_: popover (that opens from a button, in the toolbar or in a bubble menu), context menu
 
 **Toolbar layout**:
 The toolbar's toolbar items in their groups and order; it decides which extensions the editor loads.

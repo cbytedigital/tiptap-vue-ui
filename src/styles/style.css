@@ -22,6 +22,8 @@
     --ttv-content-padding: 1rem 1.25rem;
     --ttv-content-min-height: 12rem;
     --ttv-table-header-bg: var(--ttv-hover-bg);
+    /* Not changed by the dark scheme: cell background colors are fixed, light values in the HTML. */
+    --ttv-table-colored-cell-fg: #1f2328;
 
     color-scheme: light;
   }
@@ -286,6 +288,34 @@
     white-space: nowrap;
   }
 
+  .ttv-cell-properties {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .ttv-cell-colors {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: var(--ttv-toolbar-gap);
+  }
+
+  .ttv-cell-alignments {
+    display: flex;
+    gap: var(--ttv-toolbar-gap);
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--ttv-border);
+  }
+
+  .ttv-cell-colors .ttv-color-preview {
+    margin: 0;
+  }
+
+  .ttv-cell-colors [data-active-state='on'] > .ttv-color-preview {
+    outline: 2px solid var(--ttv-focus-ring);
+    outline-offset: 2px;
+  }
+
   .ttv-table-menu {
     min-width: 0;
     padding: 0.5rem;
@@ -452,8 +482,14 @@
     background: var(--ttv-table-header-bg);
   }
 
+  .ttv-content :is(th, td)[style*='background-color'] {
+    color: var(--ttv-table-colored-cell-fg);
+  }
+
+  /* Important, to win over a cell's own background color in its style attribute. */
   .ttv-content :is(th, td).selectedCell {
-    background: var(--ttv-accent-bg);
+    color: var(--ttv-fg);
+    background: var(--ttv-accent-bg) !important;
   }
 
   .ttv-content :is(th, td) > p {

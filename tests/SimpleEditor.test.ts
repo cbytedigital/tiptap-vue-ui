@@ -1,6 +1,6 @@
 import { Extension } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
-import { Table } from '@tiptap/extension-table'
+import { Table, TableCell, TableHeader } from '@tiptap/extension-table'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
@@ -680,6 +680,89 @@ describe('table bubble menu', () => {
     wrapper.unmount()
   })
 
+  describe('cell properties', () => {
+    const popover = () => document.querySelector<HTMLElement>('.ttv-cell-properties')
+    const control = (label: string) => popover()!.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!
+    const pressed = (...labels: string[]) => labels.map((label) => control(label).getAttribute('aria-pressed'))
+    const openPopover = async () => {
+      bubbleButton('Cell properties').click()
+      await nextFrames()
+    }
+    const click = async (label: string) => {
+      control(label).click()
+      await nextFrames()
+    }
+    const styles = (wrapper: Wrapper) => tableRows(wrapper, (cell) => [(cell as HTMLElement).style.backgroundColor, (cell as HTMLElement).style.verticalAlign].join('|'))
+
+    it('sets and removes the background color of the current cell, and shows it as active', async () => {
+      const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
+      await placeCursor(wrapper, 16)
+      await openPopover()
+
+      expect(pressed('Blue', 'No color')).toEqual(['false', 'true'])
+      await click('Blue')
+      expect(styles(wrapper)).toEqual([['|', '|'], ['rgb(219, 234, 254)|', '|']])
+      expect(pressed('Blue', 'No color')).toEqual(['true', 'false'])
+
+      await click('No color')
+      expect(styles(wrapper)).toEqual([['|', '|'], ['|', '|']])
+      expect(popover()).not.toBeNull()
+      wrapper.unmount()
+    })
+
+    it('sets the vertical alignment of the current cell, writing no style for top', async () => {
+      const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
+      await placeCursor(wrapper, 16)
+      await openPopover()
+
+      expect(pressed('Align top', 'Align middle', 'Align bottom')).toEqual(['true', 'false', 'false'])
+      await click('Align middle')
+      expect(styles(wrapper)).toEqual([['|', '|'], ['|middle', '|']])
+      expect(pressed('Align top', 'Align middle', 'Align bottom')).toEqual(['false', 'true', 'false'])
+
+      await click('Align top')
+      expect(styles(wrapper)).toEqual([['|', '|'], ['|', '|']])
+      wrapper.unmount()
+    })
+
+    it("keeps loaded colors and alignment, header cells included, and shows the current cell's as active", async () => {
+      const modelValue = '<table><tr><th style="background-color: #fee2e2; vertical-align: bottom">a</th><th>b</th></tr></table>'
+      const wrapper = await mountEditor({ modelValue, toolbar: ['table'] })
+      await placeCursor(wrapper, 4)
+      await openPopover()
+
+      expect(pressed('Red', 'Align bottom')).toEqual(['true', 'true'])
+      await placeCursor(wrapper, 9)
+      await openPopover()
+      expect(pressed('Red', 'No color', 'Align top')).toEqual(['false', 'true', 'true'])
+      await click('Align middle')
+      expect(styles(wrapper)).toEqual([['rgb(254, 226, 226)|bottom', '|middle']])
+      wrapper.unmount()
+    })
+
+    it('moves focus into the popover, with labelled controls rendered with an own Button', async () => {
+      const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'], components: { Button: OwnButton } })
+      await placeCursor(wrapper, 16)
+      await openPopover()
+
+      const buttons = [...popover()!.querySelectorAll('button')]
+      expect(popover()!.contains(document.activeElement)).toBe(true)
+      expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+        'Gray', 'Brown', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'Red', 'No color', 'Align top', 'Align middle', 'Align bottom',
+      ])
+      expect(buttons.every((button) => button.title === button.getAttribute('aria-label') && button.classList.contains('own-button'))).toBe(true)
+      wrapper.unmount()
+    })
+
+    it('hides the button with own cell extensions that lack the properties', async () => {
+      const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'], extensions: [TableCell, TableHeader] })
+      await placeCursor(wrapper, 16)
+
+      expect(bubble()!.querySelector('button[aria-label="Cell properties"]')).toBeNull()
+      wrapper.unmount()
+    })
+  })
+
   it('gives every button a tooltip and an accessible name, rendered with an own Button', async () => {
     const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'], components: { Button: OwnButton } })
     await placeCursor(wrapper, 15)
@@ -694,6 +777,7 @@ describe('table bubble menu', () => {
       'Delete column',
       'Merge or split cells',
       'Header row',
+      'Cell properties',
       'Delete table',
     ])
     expect(buttons.every((button) => button.title === button.getAttribute('aria-label') && button.classList.contains('own-button'))).toBe(true)

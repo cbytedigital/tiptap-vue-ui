@@ -1,7 +1,8 @@
-import { findParentNode, type Editor } from '@tiptap/core'
+import { findParentNode, getStyleProperty, type Attributes, type Editor } from '@tiptap/core'
 import type {} from '@tiptap/extension-table'
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { EditorState } from '@tiptap/pm/state'
-import { isInTable, selectedRect } from '@tiptap/pm/tables'
+import { CellSelection, isInTable, selectedRect, selectionCell } from '@tiptap/pm/tables'
 import { defineAction } from './action'
 
 export interface TableSize {
@@ -47,15 +48,17 @@ const selectedRowCells = (state: EditorState) => {
   return map.cellsInRect({ left: 0, top, right: map.width, bottom }).map((pos) => ({ pos: tableStart + pos, cell: table.nodeAt(pos)! }))
 }
 
+const inTable = (editor: Editor) => isInTable(editor.state)
+
 const isHeaderRow = (editor: Editor) =>
-  isInTable(editor.state) && selectedRowCells(editor.state).every(({ cell }) => cell.type.name === 'tableHeader')
+  inTable(editor) && selectedRowCells(editor.state).every(({ cell }) => cell.type.name === 'tableHeader')
 
 // Not Tiptap's toggleHeaderRow, which only ever toggles the table's first row. Every cell is set from isHeaderRow, so a
 // row with only some header cells becomes a header row, as the inactive button suggests.
 export const toggleHeaderRowAction = defineAction({
   label: 'Header row',
   isAvailable,
-  can: (editor) => isInTable(editor.state),
+  can: inTable,
   isActive: isHeaderRow,
   run: (editor) => {
     const type = editor.schema.nodes[isHeaderRow(editor) ? 'tableCell' : 'tableHeader']
@@ -70,6 +73,67 @@ export const toggleHeaderRowAction = defineAction({
       .run()
   },
 })
+
+export type CellVerticalAlign = 'top' | 'middle' | 'bottom'
+
+type CellProperty = 'backgroundColor' | 'verticalAlign'
+
+// `defaultValue` is the stylesheet's default, stored as no value.
+const styleAttribute = (name: CellProperty, property: string, defaultValue?: string) => ({
+  default: null,
+  parseHTML: (element: HTMLElement) => {
+    const value = getStyleProperty(element, property)
+    return value && value !== defaultValue ? value : null
+  },
+  renderHTML: (attributes: Record<string, unknown>) => (attributes[name] ? { style: `${property}: ${attributes[name]}` } : {}),
+})
+
+/** The attributes the table toolbar item adds to its cell and header cell extensions. */
+export const CELL_PROPERTY_ATTRIBUTES: Record<CellProperty, Attributes[string]> = {
+  backgroundColor: styleAttribute('backgroundColor', 'background-color'),
+  verticalAlign: styleAttribute('verticalAlign', 'vertical-align', 'top'),
+}
+
+const hasCellProperty = (editor: Editor, name: CellProperty) =>
+  isAvailable(editor) && ['tableCell', 'tableHeader'].every((type) => name in (editor.schema.nodes[type]?.spec.attrs ?? {}))
+
+const currentCell = (state: EditorState) => (isInTable(state) ? selectionCell(state).nodeAfter : null)
+
+// Not Tiptap's setCellAttribute, which does nothing when the selection's last cell already has the value.
+const setCellProperty = (editor: Editor, name: CellProperty, value: string | null) =>
+  editor
+    .chain()
+    .command(({ state, tr }) => {
+      const { selection } = state
+      const $cell = selectionCell(state)
+      const set = (cell: ProseMirrorNode, pos: number) => cell.attrs[name] !== value && tr.setNodeAttribute(pos, name, value)
+
+      if (selection instanceof CellSelection) selection.forEachCell(set)
+      else set($cell.nodeAfter!, $cell.pos)
+
+      return true
+    })
+    .run()
+
+// These don't focus the editor, so a popover running them keeps focus and stays open.
+export const cellBackgroundColorAction = defineAction<string | null>({
+  label: 'Cell background color',
+  isAvailable: (editor) => hasCellProperty(editor, 'backgroundColor'),
+  can: inTable,
+  getValue: (editor) => currentCell(editor.state)?.attrs.backgroundColor ?? undefined,
+  run: (editor, value) => setCellProperty(editor, 'backgroundColor', value),
+})
+
+const VERTICAL_ALIGN_LABELS: Record<CellVerticalAlign, string> = { top: 'Align top', middle: 'Align middle', bottom: 'Align bottom' }
+
+export const cellVerticalAlignAction = (align: CellVerticalAlign) =>
+  defineAction({
+    label: VERTICAL_ALIGN_LABELS[align],
+    isAvailable: (editor) => hasCellProperty(editor, 'verticalAlign'),
+    can: inTable,
+    isActive: (editor) => inTable(editor) && (currentCell(editor.state)?.attrs.verticalAlign ?? 'top') === align,
+    run: (editor) => setCellProperty(editor, 'verticalAlign', align === 'top' ? null : align),
+  })
 
 export const findTable = (editor: Editor) => findParentNode(({ type }) => type.name === 'table')(editor.state.selection)
 

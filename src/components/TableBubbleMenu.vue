@@ -21,6 +21,7 @@ import {
   toggleHeaderRowAction,
 } from '../core/table'
 import { Columns2X, Rows2X } from './icons'
+import TableCellPropertiesPopover from './TableCellPropertiesPopover.vue'
 import { useTtvComponents } from './registry'
 
 const props = defineProps<{ editor?: Editor }>()
@@ -32,7 +33,7 @@ const { editor, isVisible } = useEditorAction(deleteTableAction, { editor: () =>
 // Split while the cursor is in a merged cell, merge otherwise.
 const MergeOrSplitIcon = () => h(editor.value?.can().splitCell() ? TableCellsSplit : TableCellsMerge)
 
-const GROUPS: { action: EditorAction; icon: Component; toggle?: boolean }[][] = [
+const GROUPS: ({ action: EditorAction; icon: Component; toggle?: boolean } | Component)[][] = [
   [
     { action: addRowBeforeAction, icon: Rows2PlusTop },
     { action: addRowAfterAction, icon: Rows2PlusBottom },
@@ -46,6 +47,7 @@ const GROUPS: { action: EditorAction; icon: Component; toggle?: boolean }[][] = 
   [
     { action: mergeOrSplitCellsAction, icon: MergeOrSplitIcon },
     { action: toggleHeaderRowAction, icon: PanelTop, toggle: true },
+    TableCellPropertiesPopover,
   ],
   [{ action: deleteTableAction, icon: Trash2 }],
 ]
@@ -79,20 +81,22 @@ const getTableElement = () => {
   >
     <template v-for="(group, index) in GROUPS" :key="index">
       <component :is="components.Separator" v-if="index" />
-      <component
-        :is="components.Button"
-        v-for="{ action, icon, toggle } in group"
-        :key="action.label"
-        :disabled="!action.canRun(editor)"
-        :active="action.isActive(editor)"
-        :data-active-state="action.isActive(editor) ? 'on' : 'off'"
-        :aria-pressed="toggle ? action.isActive(editor) : undefined"
-        :aria-label="action.label"
-        :title="action.label"
-        @click="action.run(editor)"
-      >
-        <component :is="icon" class="ttv-icon" aria-hidden="true" />
-      </component>
+      <template v-for="(item, itemIndex) in group" :key="itemIndex">
+        <component :is="item" v-if="!('action' in item)" :editor="editor" />
+        <component
+          :is="components.Button"
+          v-else
+          :disabled="!item.action.canRun(editor)"
+          :active="item.action.isActive(editor)"
+          :data-active-state="item.action.isActive(editor) ? 'on' : 'off'"
+          :aria-pressed="item.toggle ? item.action.isActive(editor) : undefined"
+          :aria-label="item.action.label"
+          :title="item.action.label"
+          @click="item.action.run(editor)"
+        >
+          <component :is="item.icon" class="ttv-icon" aria-hidden="true" />
+        </component>
+      </template>
     </template>
   </BubbleMenu>
 </template>
