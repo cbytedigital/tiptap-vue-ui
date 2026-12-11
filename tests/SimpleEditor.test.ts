@@ -588,6 +588,43 @@ describe('table bubble menu', () => {
     wrapper.unmount()
   })
 
+  it('toggles the current row into a header row and back, and shows it as active', async () => {
+    const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
+    await placeCursor(wrapper, 15)
+    const toggle = () => bubbleButton('Header row')
+
+    expect(toggle().getAttribute('aria-pressed')).toBe('false')
+    toggle().click()
+    await nextFrames()
+    expect(tableRows(wrapper)).toEqual([['th', 'th'], ['th', 'th']])
+    expect(toggle().getAttribute('aria-pressed')).toBe('true')
+
+    toggle().click()
+    await nextFrames()
+    expect(tableRows(wrapper)).toEqual([['th', 'th'], ['td', 'td']])
+    expect(toggle().getAttribute('aria-pressed')).toBe('false')
+    wrapper.unmount()
+  })
+
+  it('turns a row with only some header cells into a header row', async () => {
+    const wrapper = await mountEditor({ modelValue: '<table><tr><th>a</th><td>b</td></tr></table>', toolbar: ['table'] })
+    await placeCursor(wrapper, 9)
+
+    bubbleButton('Header row').click()
+    await nextFrames()
+
+    expect(tableRows(wrapper)).toEqual([['th', 'th']])
+    wrapper.unmount()
+  })
+
+  it('disables merge or split in a single, unmerged cell', async () => {
+    const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
+    await placeCursor(wrapper, 15)
+
+    expect(bubbleButton('Merge or split cells').disabled).toBe(true)
+    wrapper.unmount()
+  })
+
   it('is anchored to the top centre of the table, not to the cursor', async () => {
     const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
     const { dom } = wrapper.vm.editor!.view
@@ -655,6 +692,8 @@ describe('table bubble menu', () => {
       'Add column left',
       'Add column right',
       'Delete column',
+      'Merge or split cells',
+      'Header row',
       'Delete table',
     ])
     expect(buttons.every((button) => button.title === button.getAttribute('aria-label') && button.classList.contains('own-button'))).toBe(true)

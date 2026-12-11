@@ -19,7 +19,9 @@ export {
   deleteTableAction,
   findTable,
   insertTableAction,
+  mergeOrSplitCellsAction,
   shouldShowTableBubble,
+  toggleHeaderRowAction,
   type TableSize,
 } from './core/table'
 export { alignAction, type TextAlignment } from './core/textAlign'

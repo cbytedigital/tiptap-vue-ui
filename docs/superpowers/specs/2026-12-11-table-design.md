@@ -35,7 +35,7 @@ The table item loads the extensions it needs itself, like the other toolbar item
 19. As a writer, I want to merge the cells I selected into one, so that a cell can span several rows or columns.
 20. As a writer, I want to split a merged cell again, so that I can undo a merge without undoing everything after it.
 21. As a writer, I want one merge/split button that does what fits my selection and is disabled when neither applies, so that the menu stays small and never offers something that cannot work.
-22. As a writer, I want to turn the header row on or off, so that I decide whether the first row holds titles.
+22. As a writer, I want to turn the header row on or off, so that I decide whether the current row holds titles.
 23. As a writer, I want to delete the whole table with one action, so that I do not have to delete it row by row.
 24. As a writer, I want every button in the table bubble menu to have a tooltip and an accessible name, so that icon-only buttons are still clear.
 25. As a writer, I want to resize a column by dragging its border, so that the table fits its content.

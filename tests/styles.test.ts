@@ -43,16 +43,29 @@ describe('list styles', () => {
 })
 
 describe('table styles', () => {
-  it('colors the column resize handle with the focus ring in both color schemes', () => {
-    const handleColor = (scheme: string) => {
-      document.head.innerHTML = `<style>${css}</style>`
-      document.body.innerHTML = `<div class="ttv-root" data-color-scheme="${scheme}"><div class="ttv-content">
-        <table><tr><td><p>a</p><div class="column-resize-handle"></div></td></tr></table></div></div>`
+  /** The background colors of the elements matching `selector` in `html`, in the given color scheme. */
+  const backgrounds = (scheme: string, html: string, selector: string) => {
+    document.head.innerHTML = `<style>${css}</style>`
+    document.body.innerHTML = `<div class="ttv-root" data-color-scheme="${scheme}"><div class="ttv-content">${html}</div></div>`
 
-      return getComputedStyle(document.querySelector('.column-resize-handle')!).backgroundColor
-    }
+    return [...document.querySelectorAll(selector)].map((element) => getComputedStyle(element).backgroundColor)
+  }
+
+  it('colors the column resize handle with the focus ring in both color schemes', () => {
+    const handleColor = (scheme: string) =>
+      backgrounds(scheme, '<table><tr><td><p>a</p><div class="column-resize-handle"></div></td></tr></table>', '.column-resize-handle')[0]
 
     expect([handleColor('light'), handleColor('dark')]).toEqual(['rgb(41, 82, 204)', 'rgb(127, 156, 255)'])
+  })
+
+  it('highlights selected cells, header cells included, with the accent in both color schemes', () => {
+    const selected = (scheme: string) =>
+      backgrounds(scheme, '<table><tr><th class="selectedCell">a</th><td class="selectedCell">b</td></tr></table>', '.selectedCell')
+
+    expect([selected('light'), selected('dark')]).toEqual([
+      ['rgb(234, 240, 255)', 'rgb(234, 240, 255)'],
+      ['rgb(35, 48, 90)', 'rgb(35, 48, 90)'],
+    ])
   })
 
   it('shows the column-resize cursor while a handle is active', () => {

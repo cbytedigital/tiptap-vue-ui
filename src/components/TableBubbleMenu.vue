@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { Editor } from '@tiptap/core'
-import { Columns2PlusLeft, Columns2PlusRight, Rows2PlusBottom, Rows2PlusTop, Trash2 } from '@lucide/vue'
+import { Columns2PlusLeft, Columns2PlusRight, PanelTop, Rows2PlusBottom, Rows2PlusTop, TableCellsMerge, TableCellsSplit, Trash2 } from '@lucide/vue'
 import { BubbleMenu } from '@tiptap/vue-3/menus'
+import { h, type Component } from 'vue'
 import { useBubbleMenu } from '../composables/useBubbleMenu'
 import { useEditorAction } from '../composables/useEditorAction'
+import type { EditorAction } from '../core/action'
 import { useColorScheme } from '../context'
 import {
   addColumnAfterAction,
@@ -14,14 +16,23 @@ import {
   deleteRowAction,
   deleteTableAction,
   findTable,
+  mergeOrSplitCellsAction,
   shouldShowTableBubble,
+  toggleHeaderRowAction,
 } from '../core/table'
 import { Columns2X, Rows2X } from './icons'
 import { useTtvComponents } from './registry'
 
 const props = defineProps<{ editor?: Editor }>()
 
-const GROUPS = [
+const components = useTtvComponents()
+const colorScheme = useColorScheme()
+const { editor, isVisible } = useEditorAction(deleteTableAction, { editor: () => props.editor })
+
+// Split while the cursor is in a merged cell, merge otherwise.
+const MergeOrSplitIcon = () => h(editor.value?.can().splitCell() ? TableCellsSplit : TableCellsMerge)
+
+const GROUPS: { action: EditorAction; icon: Component; toggle?: boolean }[][] = [
   [
     { action: addRowBeforeAction, icon: Rows2PlusTop },
     { action: addRowAfterAction, icon: Rows2PlusBottom },
@@ -32,12 +43,12 @@ const GROUPS = [
     { action: addColumnAfterAction, icon: Columns2PlusRight },
     { action: deleteColumnAction, icon: Columns2X },
   ],
+  [
+    { action: mergeOrSplitCellsAction, icon: MergeOrSplitIcon },
+    { action: toggleHeaderRowAction, icon: PanelTop, toggle: true },
+  ],
   [{ action: deleteTableAction, icon: Trash2 }],
 ]
-
-const components = useTtvComponents()
-const colorScheme = useColorScheme()
-const { editor, isVisible } = useEditorAction(deleteTableAction, { editor: () => props.editor })
 const { bubble, pluginKey, shouldShow, appendTo, options, hideIfFocusLeft } = useBubbleMenu(editor, 'ttvTableBubble', shouldShowTableBubble, {
   placement: 'top',
 })
@@ -70,8 +81,12 @@ const getTableElement = () => {
       <component :is="components.Separator" v-if="index" />
       <component
         :is="components.Button"
-        v-for="{ action, icon } in group"
+        v-for="{ action, icon, toggle } in group"
         :key="action.label"
+        :disabled="!action.canRun(editor)"
+        :active="action.isActive(editor)"
+        :data-active-state="action.isActive(editor) ? 'on' : 'off'"
+        :aria-pressed="toggle ? action.isActive(editor) : undefined"
         :aria-label="action.label"
         :title="action.label"
         @click="action.run(editor)"

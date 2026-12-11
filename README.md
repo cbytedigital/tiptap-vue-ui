@@ -31,7 +31,7 @@ import 'tiptap-vue-ui/isolation.css' // only for hosts with global element CSS (
 <SimpleEditor v-model="html" :upload-image="(file) => api.upload(file)" />
 ```
 
-`NodeButton` toggles `blockquote`, `codeBlock`, `bulletList` and `orderedList`, and inserts `horizontalRule` and `hardBreak`. `LinkPopover` links the selection (a bare cursor inserts the URL as linked text), edits or removes the link under the cursor, and prefixes `https://` to URLs without a scheme. `TablePopover` inserts a table with a header row, sized on an 8 × 8 grid with the pointer or the arrow keys and Enter; it is disabled inside a table. Tab moves between cells, and adds a row in the last one.
+`NodeButton` toggles `blockquote`, `codeBlock`, `bulletList` and `orderedList`, and inserts `horizontalRule` and `hardBreak`. `LinkPopover` links the selection (a bare cursor inserts the URL as linked text), edits or removes the link under the cursor, and prefixes `https://` to URLs without a scheme. `TablePopover` inserts a table with a header row, sized on an 8 × 8 grid with the pointer or the arrow keys and Enter; it is disabled inside a table. Tab moves between cells, and adds a row in the last one. `TableBubbleMenu` sits at the top of the table with the cursor: it adds and deletes rows and columns, merges the selected cells or splits a merged one, turns the current row into a header row and back, and deletes the table.
 
 `LinkBubbleMenu` appears below a link while the cursor is in it: the URL opens the link in a new tab, Edit switches to the same form as `LinkPopover`, Remove unlinks it. `SimpleEditor` renders it whenever the `link` item is in its toolbar; it is not shown in a read-only editor. It needs the `@floating-ui/dom` peer and `@tiptap/extension-bubble-menu` (an optional dependency of `@tiptap/vue-3`, which npm and pnpm install by default). If you bring your own `Link` extension, configure it with `openOnClick: false` so clicking into a link does not open it.
 
@@ -72,7 +72,7 @@ Built-in items (`TOOLBAR_ITEMS`): `undo`, `redo`, `heading`, `bulletList`, `orde
 | Actions | `markAction`, `nodeAction`, `headingAction`, `alignAction`, `historyAction`, `colorAction`, `fontFamilyAction`, `linkAction`, `imageAction`, `insertTableAction`, `defineAction`, plus `normalizeHref`, `getLinkRange`, `formatShortcut`, … | `@tiptap/core` |
 | Composables | `useEditorAction`, `useImageUpload`, `useTiptapEditor` | Vue |
 | Toolbar | `TOOLBAR_ITEMS`, `DEFAULT_TOOLBAR`, `resolveToolbar`, `getToolbarExtensions` | components |
-| Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `LinkPopover`, `LinkBubbleMenu`, `LinkForm`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `TablePopover`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
+| Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `LinkPopover`, `LinkBubbleMenu`, `LinkForm`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `TablePopover`, `TableBubbleMenu`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
 | Theme | `style.css`, `isolation.css` | nothing |
 
 An action (`EditorAction`) is one thing a user can do, with its rules: `isAvailable` (the extension is loaded), `canRun` (editable, available and allowed at the selection), `isActive`, `getValue`, `run`, `label` and `shortcut`. Use it directly on an editor (`markAction('bold').run(editor)`) or reactively in a control:

@@ -14,7 +14,8 @@ import { imageAction } from '../src/core/image'
 import { linkAction } from '../src/core/link'
 import { markAction } from '../src/core/marks'
 import { nodeAction } from '../src/core/nodes'
-import { insertTableAction } from '../src/core/table'
+import { CellSelection } from '@tiptap/pm/tables'
+import { insertTableAction, mergeOrSplitCellsAction } from '../src/core/table'
 import { alignAction } from '../src/core/textAlign'
 
 let editor: Editor
@@ -237,5 +238,44 @@ describe('insertTableAction', () => {
 
     editor.destroy()
     expect(insertTableAction.isAvailable(createEditor([StarterKit]))).toBe(false)
+  })
+})
+
+describe('mergeOrSplitCellsAction', () => {
+  // The cells' text: "a" 4, "b" 9, "c" 15, "d" 20.
+  const createTable = (table = '<tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr>') => {
+    editor = new Editor({ extensions: [StarterKit, Table, TableRow, TableHeader, TableCell], content: `<table>${table}</table>` })
+
+    return editor
+  }
+  const selectCells = (anchor: number, head: number) => {
+    const { doc, tr } = editor.state
+    editor.view.dispatch(tr.setSelection(CellSelection.create(doc, doc.resolve(anchor).before(-1), doc.resolve(head).before(-1))))
+  }
+  const firstCell = () => editor.$node('tableCell')!.attributes
+
+  it('merges the selected cells into one', () => {
+    createTable()
+    selectCells(4, 9)
+
+    expect(mergeOrSplitCellsAction.run(editor)).toBe(true)
+    expect(editor.$nodes('tableCell')).toHaveLength(3)
+    expect(firstCell()).toMatchObject({ colspan: 2, rowspan: 1 })
+  })
+
+  it('splits a merged cell again', () => {
+    createTable('<tr><td colspan="2">ab</td></tr><tr><td>c</td><td>d</td></tr>').commands.setTextSelection(4)
+
+    expect(mergeOrSplitCellsAction.run(editor)).toBe(true)
+    expect(editor.$nodes('tableCell')).toHaveLength(4)
+    expect(firstCell()).toMatchObject({ colspan: 1, rowspan: 1 })
+  })
+
+  it('cannot run with the cursor in a single, unmerged cell', () => {
+    createTable().commands.setTextSelection(4)
+
+    expect(mergeOrSplitCellsAction.canRun(editor)).toBe(false)
+    expect(mergeOrSplitCellsAction.run(editor)).toBe(false)
+    expect(editor.$nodes('tableCell')).toHaveLength(4)
   })
 })
