@@ -23,8 +23,9 @@ const props = withDefaults(
     ui?: Partial<Record<RichTextEditorPart, string>>
     uploadImage?: ImageUpload
     toolbar?: ToolbarSpec
+    label?: string
   }>(),
-  { extensions: () => [], editable: true, colorScheme: 'light', toolbar: () => DEFAULT_TOOLBAR },
+  { extensions: () => [], editable: true, colorScheme: 'light', toolbar: () => DEFAULT_TOOLBAR, label: 'Rich text editor' },
 )
 
 const model = defineModel<string>({ default: '' })
@@ -36,6 +37,7 @@ const own = props.extensions.map(({ name }) => name)
 const editor = useEditor({
   content: model.value,
   editable: props.editable,
+  editorProps: { attributes: () => ({ 'aria-label': props.label }) },
   extensions: [
     StarterKit.configure({ link: { openOnClick: false }, ...loaded.starterKit }),
     ...loaded.extensions.filter(({ name }) => !own.includes(name)),
@@ -51,6 +53,11 @@ watch(model, (value) => {
     editor.value.commands.setContent(value, { emitUpdate: false })
   }
 })
+
+watch(
+  () => props.label,
+  () => editor.value?.view.updateState(editor.value.state),
+)
 
 watch(
   () => props.editable,

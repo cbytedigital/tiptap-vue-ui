@@ -48,6 +48,15 @@ afterEach(() => {
 })
 
 describe('RichTextEditor', () => {
+  it('names the editing area with label, and follows a new label', async () => {
+    const wrapper = await mountEditor()
+    const textbox = () => wrapper.get('[role="textbox"]').attributes('aria-label')
+    expect(textbox()).toBe('Rich text editor')
+
+    await wrapper.setProps({ label: 'Description' })
+    expect(textbox()).toBe('Description')
+  })
+
   it('toggles bold from the toolbar and reflects the active state', async () => {
     const wrapper = await mountEditor()
     const bold = wrapper.get('button[aria-label="Bold"]')
