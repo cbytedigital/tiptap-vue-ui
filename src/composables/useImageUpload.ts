@@ -16,6 +16,11 @@ export const useImageUpload = ({ upload = readFileAsDataUrl, ...options }: UseIm
       return false
     }
 
+    // accept="image/*" is only a hint: the file dialog can still pick any file.
+    if (!file.type.startsWith('image/')) {
+      throw new TypeError(`${file.name} is not an image`)
+    }
+
     isUploading.value = true
 
     try {
