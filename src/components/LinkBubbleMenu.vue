@@ -3,7 +3,7 @@ import type { Editor } from '@tiptap/core'
 import { Pencil, Unlink } from '@lucide/vue'
 import { PluginKey } from '@tiptap/pm/state'
 import { BubbleMenu } from '@tiptap/vue-3/menus'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useLink } from '../composables/useLink'
 import { useColorScheme } from '../context'
 import { getLinkRange, shouldShowLinkBubble } from '../core/link'
@@ -66,11 +66,41 @@ const cancel = () => {
 }
 
 const href = computed(() => activeLink.value ?? '')
+
+const bubble = useTemplateRef<{ $el: HTMLElement }>('bubble')
+let unmounted = false
+
+/**
+ * Hides the bubble once focus has settled outside both menu and editor. Checked a frame later instead of from
+ * `relatedTarget`, which is null when a focused button is removed (Edit → form, form → preview).
+ */
+const hideIfFocusLeft = () =>
+  requestAnimationFrame(() => {
+    const current = editor.value
+
+    if (unmounted || !current || current.isDestroyed || bubble.value?.$el.contains(document.activeElement) || current.view.hasFocus()) {
+      return
+    }
+
+    current.view.dispatch(current.state.tr.setMeta(pluginKey, 'hide'))
+  })
+
+watch(
+  editor,
+  (current, _, onCleanup) => {
+    current?.on('blur', hideIfFocusLeft)
+    onCleanup(() => current?.off('blur', hideIfFocusLeft))
+  },
+  { immediate: true },
+)
+
+onBeforeUnmount(() => (unmounted = true))
 </script>
 
 <template>
   <BubbleMenu
     v-if="editor && isVisible"
+    ref="bubble"
     :editor="editor"
     :plugin-key="pluginKey"
     :should-show="shouldShow"
@@ -78,6 +108,7 @@ const href = computed(() => activeLink.value ?? '')
     :options="options"
     class="ttv-portal ttv-menu ttv-link-bubble"
     :data-color-scheme="colorScheme"
+    @focusout="hideIfFocusLeft"
   >
     <LinkForm v-if="editing" :href="href" autofocus @apply="apply" @cancel="cancel" />
     <template v-else>

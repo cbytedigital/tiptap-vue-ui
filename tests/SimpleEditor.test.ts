@@ -286,4 +286,44 @@ describe('link bubble menu', () => {
     expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['<p>Visit Tiptap today</p>'])
     wrapper.unmount()
   })
+
+  it('hides when focus moves from the menu to outside the editor', async () => {
+    const wrapper = await mountEditor({ modelValue: LINKED })
+    await placeCursor(wrapper)
+
+    bubbleButton('Edit link').focus()
+    await nextFrames()
+    expect(bubble()).not.toBeNull()
+
+    document.body.appendChild(document.createElement('button')).focus()
+    await nextFrames()
+
+    expect(bubble()).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('hides when focus moves from the editor to a toolbar button', async () => {
+    const wrapper = await mountEditor({ modelValue: LINKED })
+    await placeCursor(wrapper)
+    expect(bubble()).not.toBeNull()
+
+    wrapper.get<HTMLButtonElement>('button[aria-label="Bold"]').element.focus()
+    await nextFrames()
+
+    expect(bubble()).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('stays open in edit mode after clicking Edit', async () => {
+    const wrapper = await mountEditor({ modelValue: LINKED })
+    await placeCursor(wrapper)
+
+    const edit = bubbleButton('Edit link')
+    edit.focus()
+    edit.click()
+    await nextFrames()
+
+    expect(document.activeElement).toBe(bubble()?.querySelector('.ttv-link-input'))
+    wrapper.unmount()
+  })
 })
