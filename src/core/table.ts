@@ -29,15 +29,24 @@ type TableCommand =
   | 'mergeOrSplit'
   | 'deleteTable'
 
-const tableAction = (label: string, command: TableCommand) =>
-  defineAction({ label, isAvailable, can: (editor) => editor.can()[command](), run: (editor) => editor.chain().focus()[command]().run() })
+const tableAction = (label: string, command: TableCommand, can = (editor: Editor) => editor.can()[command]()) =>
+  defineAction({ label, isAvailable, can, run: (editor) => editor.chain().focus()[command]().run() })
+
+// Tiptap's can() allows deleting every row or column, which then does nothing.
+const leavesSome = (command: 'deleteRow' | 'deleteColumn') => (editor: Editor) => {
+  if (!editor.can()[command]()) return false
+
+  const { map, top, bottom, left, right } = selectedRect(editor.state)
+
+  return command === 'deleteRow' ? bottom - top < map.height : right - left < map.width
+}
 
 export const addRowBeforeAction = tableAction('Add row above', 'addRowBefore')
 export const addRowAfterAction = tableAction('Add row below', 'addRowAfter')
-export const deleteRowAction = tableAction('Delete row', 'deleteRow')
+export const deleteRowAction = tableAction('Delete row', 'deleteRow', leavesSome('deleteRow'))
 export const addColumnBeforeAction = tableAction('Add column left', 'addColumnBefore')
 export const addColumnAfterAction = tableAction('Add column right', 'addColumnAfter')
-export const deleteColumnAction = tableAction('Delete column', 'deleteColumn')
+export const deleteColumnAction = tableAction('Delete column', 'deleteColumn', leavesSome('deleteColumn'))
 export const mergeOrSplitCellsAction = tableAction('Merge or split cells', 'mergeOrSplit')
 export const deleteTableAction = tableAction('Delete table', 'deleteTable')
 
