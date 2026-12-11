@@ -101,6 +101,16 @@ Standaard slaat de editor afbeeldingen op als data-URL in de HTML. Upload ze lie
 
 De functie krijgt een `File` en geeft een Promise met de URL terug. Bestanden die geen afbeelding zijn, worden geweigerd.
 
+### HTML uit e-mails en andere editors
+
+De editor laadt ook HTML die hij niet zelf maakte, zoals de body van een e-mailtemplate:
+
+- **Tabellen** houden hun HTML-attributen: `style`, `class`, `width`, `border`, `cellpadding`, `cellspacing`, `bgcolor`, `align` en `role` op de tabel, `style` en `class` op rijen, en `style`, `class`, `width`, `height`, `bgcolor` en `valign` op cellen. Versleep je een kolom, dan krijgen de cellen die breedte als `width`.
+- **Een cel met één gewone alinea** wordt opgeslagen als `<td>tekst</td>`, net als in CKEditor.
+- **Opmaak van de bron** telt niet mee: inspringing en regeleinden tussen tags en commentaar worden genegeerd. Een spatie of `&nbsp;` in de tekst blijft staan, net als alles in `<pre>`.
+
+`style` en `class` op alinea's, koppen en lijsten verdwijnen nog wel.
+
 ### Eigen extensies
 
 Voeg Tiptap-extensies toe via `extensions`. Een extensie met dezelfde naam als een ingebouwde vervangt die.
