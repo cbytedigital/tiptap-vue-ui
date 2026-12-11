@@ -131,13 +131,17 @@ const OrderedListWithNumbers = OrderedList.extend({
 })
 
 // `<ul type>` is deprecated, so the style goes in inline CSS, which also beats the stylesheet's per-level markers.
+// Google Docs puts the style on the first `<li>` instead of the `<ul>`.
+const toBulletStyle = (element: HTMLElement | null) =>
+  LIST_STYLES.bulletList.find(({ value }) => value === element?.style.listStyleType)?.value
+
 const BulletListWithStyles = BulletList.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
       listStyleType: {
         default: null,
-        parseHTML: (element) => LIST_STYLES.bulletList.find(({ value }) => value === element.style.listStyleType)?.value ?? null,
+        parseHTML: (element) => toBulletStyle(element) ?? toBulletStyle(element.querySelector('li')) ?? null,
         renderHTML: ({ listStyleType }) => (listStyleType ? { style: `list-style-type: ${listStyleType}` } : {}),
       },
     }

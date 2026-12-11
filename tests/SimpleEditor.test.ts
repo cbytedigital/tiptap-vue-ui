@@ -394,6 +394,16 @@ describe('ordered list styles', () => {
       wrapper.unmount()
     })
 
+    it('keeps a style Google Docs puts on the first list item', async () => {
+      const wrapper = await mountEditor({
+        modelValue: '<ul><li style="list-style-type: square"><p>a</p></li><li style="list-style-type: square"><p>b</p></li></ul>',
+        toolbar: ['bulletList'],
+      })
+
+      expect(wrapper.vm.editor!.getHTML()).toBe('<ul style="list-style-type: square;"><li><p>a</p></li><li><p>b</p></li></ul><p></p>')
+      wrapper.unmount()
+    })
+
     it('hides the chevron with an own bullet list that lacks the style attribute', async () => {
       const wrapper = await mountEditor({ toolbar: ['bulletList'], extensions: [BulletList] })
 
