@@ -3,7 +3,7 @@ export { defineAction, type EditorAction, type EditorActionDefinition } from './
 export { colorAction, DEFAULT_COLORS, type ColorOption, type ColorType } from './core/colors'
 export { DEFAULT_FONT_FAMILIES, fontFamilyAction, type FontFamilyOption } from './core/fontFamily'
 export { DEFAULT_FONT_SIZES, fontSizeAction } from './core/fontSize'
-export { headingAction, type HeadingLevel } from './core/headings'
+export { headingAction, paragraphAction, type HeadingLevel } from './core/headings'
 export { historyAction, type HistoryStep } from './core/history'
 export { imageAction, readFileAsDataUrl, type ImageSource, type ImageUpload } from './core/image'
 export { getLinkRange, linkAction, normalizeHref, shouldShowLinkBubble } from './core/link'
