@@ -1,5 +1,7 @@
 import type { AnyExtension, Editor } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
+import Subscript from '@tiptap/extension-subscript'
+import Superscript from '@tiptap/extension-superscript'
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import TextAlign from '@tiptap/extension-text-align'
 import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
@@ -61,7 +63,27 @@ const node = (type: NodeName, starterKit: string[] = [type]): ToolbarItem => ({
   starterKit,
 })
 
-const mark = (type: Mark): ToolbarItem => ({ name: type, component: MarkButton, props: { type }, isAvailable: markAction(type).isAvailable, starterKit: [type] })
+const mark = (type: Mark, own?: Partial<ToolbarItem>): ToolbarItem => ({
+  name: type,
+  component: MarkButton,
+  props: { type },
+  isAvailable: markAction(type).isAvailable,
+  ...(own ?? { starterKit: [type] }),
+})
+
+// Tiptap lets text be both: a shared group keeps them apart (also with only one loaded), and the shortcuts use the action, which swaps one for the other.
+const script = (type: 'subscript' | 'superscript', extension: typeof Subscript) =>
+  mark(type, {
+    extensions: [
+      extension.extend({
+        group: 'script',
+        excludes: 'script',
+        addKeyboardShortcuts() {
+          return { [markAction(type).shortcut!]: () => markAction(type).run(this.editor) }
+        },
+      }),
+    ],
+  })
 
 const color = (type: ColorType): ToolbarItem => ({
   name: type,
@@ -101,6 +123,8 @@ export const TOOLBAR_ITEMS = {
   underline: mark('underline'),
   strike: mark('strike'),
   code: mark('code'),
+  subscript: script('subscript', Subscript),
+  superscript: script('superscript', Superscript),
   link: { name: 'link', component: LinkPopover, isAvailable: linkAction.isAvailable, starterKit: ['link'] },
   fontFamily: {
     name: 'fontFamily',
@@ -140,7 +164,7 @@ export type ToolbarSpec = ToolbarItemName[] | ToolbarEntry[][]
 export const DEFAULT_TOOLBAR: ToolbarItemName[][] = [
   ['undo', 'redo'],
   ['heading', 'bulletList', 'orderedList', 'blockquote', 'codeBlock'],
-  ['bold', 'italic', 'underline', 'strike', 'code', 'link'],
+  ['bold', 'italic', 'underline', 'strike', 'code', 'subscript', 'superscript', 'link'],
   ['fontFamily', 'color', 'backgroundColor'],
   ['alignLeft', 'alignCenter', 'alignRight', 'alignJustify'],
   ['horizontalRule', 'hardBreak', 'image', 'table'],

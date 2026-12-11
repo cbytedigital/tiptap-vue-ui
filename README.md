@@ -14,7 +14,7 @@ npm run build      # dist/ with JS, types, style.css and isolation.css
 npm install tiptap-vue-ui @tiptap/core @tiptap/pm @tiptap/vue-3 @tiptap/starter-kit @floating-ui/dom vue
 ```
 
-The extension packages the toolbar items need (text align, text style, image, table) come with the library as regular dependencies; the editor core, ProseMirror, the Vue binding, StarterKit, Floating UI and Vue are peer dependencies, shared with your app.
+The extension packages the toolbar items need (text align, text style, subscript, superscript, image, table) come with the library as regular dependencies; the editor core, ProseMirror, the Vue binding, StarterKit, Floating UI and Vue are peer dependencies, shared with your app.
 
 ```ts
 import 'tiptap-vue-ui/style.css'
@@ -25,7 +25,7 @@ import 'tiptap-vue-ui/isolation.css' // only for hosts with global element CSS (
 <SimpleEditor v-model="html" color-scheme="light" :extensions="[MyExtension]" />
 ```
 
-`SimpleEditor` loads StarterKit plus what its toolbar items need: `TextStyle`, `Color`, `BackgroundColor`, `FontFamily`, `TextAlign` for headings and paragraphs, `Image` with `allowBase64: true`, and `Table` (resizable), `TableRow`, `TableHeader` and `TableCell`, the cells with a background color and vertical alignment. An extension you pass with the same name replaces the item's one; add `CELL_PROPERTY_ATTRIBUTES` to your own cells' attributes to keep the cell properties. Image files go through `upload-image` (defaults to a data URL; outside `SimpleEditor` use `provideImageUpload` or the button's `upload` prop):
+`SimpleEditor` loads StarterKit plus what its toolbar items need: `TextStyle`, `Color`, `BackgroundColor`, `FontFamily`, `TextAlign` for headings and paragraphs, `Subscript` and `Superscript` (which exclude each other), `Image` with `allowBase64: true`, and `Table` (resizable), `TableRow`, `TableHeader` and `TableCell`, the cells with a background color and vertical alignment. An extension you pass with the same name replaces the item's one; add `CELL_PROPERTY_ATTRIBUTES` to your own cells' attributes to keep the cell properties. Image files go through `upload-image` (defaults to a data URL; outside `SimpleEditor` use `provideImageUpload` or the button's `upload` prop):
 
 ```vue
 <SimpleEditor v-model="html" :upload-image="(file) => api.upload(file)" />
@@ -57,7 +57,7 @@ const insertVariable: ToolbarItem = {
 const toolbar: ToolbarEntry[][] = [['undo', 'redo'], ['bold', 'italic', 'link'], [insertVariable, ClearFormattingButton]]
 ```
 
-Built-in items (`TOOLBAR_ITEMS`): `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `link`, `fontFamily`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image`, `table`.
+Built-in items (`TOOLBAR_ITEMS`): `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `subscript`, `superscript`, `link`, `fontFamily`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image`, `table`.
 
 - **Availability**: an item is hidden while its `isAvailable` is false; a group without available items disappears with its separator.
 - **Extensions follow the layout**: each item brings what it needs. StarterKit parts that no item in the layout names are left out (so shortcuts, input rules and existing formatting of that type disappear too); the two lists share `listItem` and `listKeymap`, `undo`/`redo` share `undoRedo`. `TextAlign` only allows the alignments in the layout. An extension of the same name loads once, and extensions you pass in `extensions` always win.

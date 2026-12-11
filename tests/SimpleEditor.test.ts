@@ -806,3 +806,90 @@ describe('table bubble menu', () => {
     wrapper.unmount()
   })
 })
+
+describe('subscript and superscript', () => {
+  const lastHtml = (wrapper: Wrapper) => wrapper.emitted('update:modelValue')?.at(-1)?.[0]
+
+  it.each([
+    ['Subscript', 'sub', '⌘,'],
+    ['Superscript', 'sup', '⌘.'],
+  ])('toggles %s from its button, shows it as active and shows its shortcut', async (label, tag, shortcut) => {
+    const wrapper = await mountEditor({ components: { Button: OwnButton } })
+    const button = wrapper.get(`button[aria-label="${label}"]`)
+
+    await button.trigger('click')
+    await nextFrames()
+
+    expect(lastHtml(wrapper)).toBe(`<p><${tag}>Hello world</${tag}></p>`)
+    expect(button.classes()).toContain('own-button--active')
+    expect(button.attributes('title')).toMatch(new RegExp(`^${label} \\((${shortcut}|Ctrl\\+${shortcut.at(-1)})\\)$`))
+
+    await button.trigger('click')
+    await nextFrames()
+
+    expect(lastHtml(wrapper)).toBe('<p>Hello world</p>')
+    wrapper.unmount()
+  })
+
+  it('toggles subscript with Mod-, and superscript with Mod-.', async () => {
+    const wrapper = await mountEditor()
+    const press = async (key: string) => {
+      wrapper.vm.editor!.view.dom.dispatchEvent(new KeyboardEvent('keydown', { key, ctrlKey: true, bubbles: true }))
+      await nextFrames()
+    }
+
+    await press(',')
+    expect(lastHtml(wrapper)).toBe('<p><sub>Hello world</sub></p>')
+
+    await press('.')
+    expect(lastHtml(wrapper)).toBe('<p><sup>Hello world</sup></p>')
+    wrapper.unmount()
+  })
+
+  it('turns the other off when turning one on', async () => {
+    const wrapper = await mountEditor()
+    const subscript = wrapper.get('button[aria-label="Subscript"]')
+    const superscript = wrapper.get('button[aria-label="Superscript"]')
+
+    await subscript.trigger('click')
+    await superscript.trigger('click')
+    await nextFrames()
+
+    expect(lastHtml(wrapper)).toBe('<p><sup>Hello world</sup></p>')
+    expect(subscript.attributes('aria-pressed')).toBe('false')
+    expect(superscript.attributes('aria-pressed')).toBe('true')
+
+    await subscript.trigger('click')
+    await nextFrames()
+
+    expect(lastHtml(wrapper)).toBe('<p><sub>Hello world</sub></p>')
+    wrapper.unmount()
+  })
+
+  it('sits in the default marks group after code and before link', async () => {
+    const wrapper = await mountEditor()
+    const labels = wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))
+
+    expect(labels.slice(labels.indexOf('Bold'), labels.indexOf('Bold') + 7)).toEqual([
+      'Bold',
+      'Italic',
+      'Underline',
+      'Strike',
+      'Code',
+      'Subscript',
+      'Superscript',
+    ])
+    expect(labels[labels.indexOf('Superscript') + 1]).toMatch(/link/i)
+    wrapper.unmount()
+  })
+
+  it('loads neither extension without its item, dropping its formatting', async () => {
+    const wrapper = await mountEditor({ modelValue: '<p>H<sub>2</sub>O m<sup>2</sup></p>', toolbar: ['bold', 'superscript'] })
+    const loaded = (name: string) => wrapper.vm.editor!.extensionManager.extensions.some((extension) => extension.name === name)
+
+    expect(loaded('subscript')).toBe(false)
+    expect(loaded('superscript')).toBe(true)
+    expect(wrapper.vm.editor!.getHTML()).toBe('<p>H2O m<sup>2</sup></p>')
+    wrapper.unmount()
+  })
+})
