@@ -269,7 +269,8 @@
     outline-offset: -1px;
   }
 
-  .ttv-link-bubble {
+  .ttv-link-bubble,
+  .ttv-table-bubble {
     display: flex;
     align-items: center;
     gap: var(--ttv-toolbar-gap);

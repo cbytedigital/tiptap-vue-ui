@@ -9,7 +9,19 @@ export { getLinkRange, linkAction, normalizeHref, shouldShowLinkBubble } from '.
 export { markAction, type Mark } from './core/marks'
 export { nodeAction, type NodeName } from './core/nodes'
 export { formatShortcut } from './core/shortcuts'
-export { insertTableAction, type TableSize } from './core/table'
+export {
+  addColumnAfterAction,
+  addColumnBeforeAction,
+  addRowAfterAction,
+  addRowBeforeAction,
+  deleteColumnAction,
+  deleteRowAction,
+  deleteTableAction,
+  findTable,
+  insertTableAction,
+  shouldShowTableBubble,
+  type TableSize,
+} from './core/table'
 export { alignAction, type TextAlignment } from './core/textAlign'
 export type { TextStyleAttribute, TextStyleOption } from './core/textStyle'
 export * from './composables/useEditorAction'
@@ -26,6 +38,7 @@ export { default as LinkPopover } from './components/LinkPopover.vue'
 export { default as MarkButton } from './components/MarkButton.vue'
 export { default as NodeButton } from './components/NodeButton.vue'
 export { default as SimpleEditor } from './components/SimpleEditor.vue'
+export { default as TableBubbleMenu } from './components/TableBubbleMenu.vue'
 export { default as TablePopover } from './components/TablePopover.vue'
 export { default as TextAlignButton } from './components/TextAlignButton.vue'
 export { default as TtvButton } from './components/TtvButton.vue'

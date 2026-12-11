@@ -7,6 +7,7 @@ import { provideColorScheme, provideImageUpload, provideTiptapEditor, provideTtv
 import type { ImageUpload } from '../core/image'
 import { DEFAULT_TOOLBAR, getToolbarExtensions, resolveToolbar, TOOLBAR_ITEMS, type ToolbarSpec } from '../toolbar'
 import LinkBubbleMenu from './LinkBubbleMenu.vue'
+import TableBubbleMenu from './TableBubbleMenu.vue'
 import TtvToolbar from './TtvToolbar.vue'
 import TtvToolbarGroup from './TtvToolbarGroup.vue'
 import TtvToolbarSeparator from './TtvToolbarSeparator.vue'
@@ -62,7 +63,9 @@ const groups = computed(() =>
     .filter((group) => group.length),
 )
 
-const hasLinkBubble = layout.flat().includes(TOOLBAR_ITEMS.link)
+const items = layout.flat()
+const hasLinkBubble = items.includes(TOOLBAR_ITEMS.link)
+const hasTableBubble = items.includes(TOOLBAR_ITEMS.table)
 
 provideTiptapEditor(editor)
 provideTtvComponents(() => props.components)
@@ -87,5 +90,6 @@ defineExpose({ editor })
     </slot>
     <EditorContent :editor="editor" class="ttv-content" :class="ui?.content" />
     <LinkBubbleMenu v-if="hasLinkBubble" />
+    <TableBubbleMenu v-if="hasTableBubble" />
   </div>
 </template>

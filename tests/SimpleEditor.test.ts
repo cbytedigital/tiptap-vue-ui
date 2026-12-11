@@ -2,10 +2,11 @@ import { Extension } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
 import { Table } from '@tiptap/extension-table'
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import SimpleEditor from '../src/components/SimpleEditor.vue'
 import LinkBubbleMenu from '../src/components/LinkBubbleMenu.vue'
+import TableBubbleMenu from '../src/components/TableBubbleMenu.vue'
 
 const nextFrames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 
@@ -27,6 +28,18 @@ const mountEditor = async (props: Record<string, unknown> = {}) => {
 }
 
 type Wrapper = Awaited<ReturnType<typeof mountEditor>>
+
+/** The rows of the table in the last `v-model` value, as cell tag names or `read` of each cell; `[]` without a table. */
+const tableRows = (wrapper: Wrapper, read = (cell: Element) => cell.tagName.toLowerCase()) => {
+  const html = wrapper.emitted('update:modelValue')?.at(-1)?.[0] as string
+  const rows = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('table tr')
+
+  return [...rows].map((row) => [...row.children].map(read))
+}
+
+// jsdom has no layout: the bubble menus position themselves from the cursor's Range rects.
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList
+Range.prototype.getBoundingClientRect = () => new DOMRect()
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -236,14 +249,6 @@ describe('table toolbar item', () => {
     await nextFrames()
   }
 
-  /** The rows of the table in the last `v-model` value, as cell tag names. */
-  const tableRows = (wrapper: Wrapper) => {
-    const html = wrapper.emitted('update:modelValue')?.at(-1)?.[0] as string
-    const rows = new DOMParser().parseFromString(html, 'text/html').querySelectorAll('table tr')
-
-    return [...rows].map((row) => [...row.children].map((child) => child.tagName.toLowerCase()))
-  }
-
   it('is in the default toolbar after horizontal rule, hard break and image', async () => {
     const wrapper = await mountEditor()
     const labels = wrapper.findAll('.ttv-toolbar-group').at(-1)!.findAll('button').map((button) => button.attributes('aria-label'))
@@ -376,9 +381,6 @@ describe('column resizing', () => {
 })
 
 describe('link bubble menu', () => {
-  // jsdom has no layout: the plugin positions the bubble from the cursor's Range rects.
-  Range.prototype.getClientRects = () => [] as unknown as DOMRectList
-  Range.prototype.getBoundingClientRect = () => new DOMRect()
 
   // "Visit " = 1–7, "Tiptap" (linked) = 7–13
   const LINKED = '<p>Visit <a href="https://tiptap.dev">Tiptap</a> today</p>'
@@ -526,6 +528,135 @@ describe('link bubble menu', () => {
     await nextFrames()
 
     expect(document.activeElement).toBe(bubble()?.querySelector('.ttv-link-input'))
+    wrapper.unmount()
+  })
+})
+
+describe('table bubble menu', () => {
+
+  // The cells' text: "a" 4, "b" 9, "c" 15, "d" 20; "after" from 25.
+  const TABLE = '<table><tr><th>a</th><th>b</th></tr><tr><td>c</td><td>d</td></tr></table><p>after</p>'
+
+  const bubble = () => document.querySelector<HTMLElement>('.ttv-table-bubble')
+  const bubbleButton = (label: string) => bubble()!.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!
+
+  const placeCursor = async (wrapper: Wrapper, pos: number) => {
+    const editor = wrapper.vm.editor!
+    editor.view.focus()
+    editor.commands.setTextSelection(pos)
+    await nextFrames()
+  }
+
+  it('shows with the cursor inside a table and hides once it leaves', async () => {
+    const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
+
+    await placeCursor(wrapper, 15)
+    expect(bubble()).not.toBeNull()
+
+    await placeCursor(wrapper, 26)
+    expect(bubble()).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('is not rendered without the table item and never shows in a read-only editor', async () => {
+    const withoutTable = await mountEditor({ modelValue: TABLE, toolbar: ['bold'] })
+    expect(withoutTable.findComponent(TableBubbleMenu).exists()).toBe(false)
+    withoutTable.unmount()
+
+    const readOnly = await mountEditor({ modelValue: TABLE, toolbar: ['table'], editable: false })
+    await placeCursor(readOnly, 15)
+    expect(bubble()).toBeNull()
+    readOnly.unmount()
+  })
+
+  it.each([
+    ['Add row above', [['a', 'b'], ['', ''], ['c', 'd']]],
+    ['Add row below', [['a', 'b'], ['c', 'd'], ['', '']]],
+    ['Delete row', [['a', 'b']]],
+    ['Add column left', [['', 'a', 'b'], ['', 'c', 'd']]],
+    ['Add column right', [['a', '', 'b'], ['c', '', 'd']]],
+    ['Delete column', [['b'], ['d']]],
+    ['Delete table', []],
+  ])('%s at the cursor and updates the v-model', async (label, rows) => {
+    const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
+    await placeCursor(wrapper, 15)
+
+    bubbleButton(label).click()
+    await nextFrames()
+
+    expect(tableRows(wrapper, (cell) => cell.textContent!)).toEqual(rows)
+    wrapper.unmount()
+  })
+
+  it('is anchored to the top of the table, not to the cursor', async () => {
+    const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
+    const { dom } = wrapper.vm.editor!.view
+    // Boxes for jsdom, which has no layout: the table, and the scroll container and viewport that would otherwise hide the menu.
+    dom.querySelector('.tableWrapper')!.getBoundingClientRect = () => new DOMRect(40, 200, 300, 80)
+    dom.parentElement!.getBoundingClientRect = () => new DOMRect(0, 0, 1000, 1000)
+    const size = { clientWidth: { value: 1000, configurable: true }, clientHeight: { value: 1000, configurable: true } }
+    Object.defineProperties(dom.parentElement, size)
+    Object.defineProperties(document.documentElement, size)
+    onTestFinished(() => Object.keys(size).forEach((key) => delete (document.documentElement as unknown as Record<string, unknown>)[key]))
+    const position = () => [bubble()!.style.left, bubble()!.style.top]
+
+    await placeCursor(wrapper, 4)
+    const first = position()
+    await placeCursor(wrapper, 20)
+
+    expect(first).toEqual(['40px', '194px'])
+    expect(position()).toEqual(first)
+    wrapper.unmount()
+  })
+
+  it('stays open after clicking one of its buttons', async () => {
+    const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
+    await placeCursor(wrapper, 15)
+
+    const button = bubbleButton('Add row below')
+    button.focus()
+    button.click()
+    await nextFrames()
+
+    expect(bubble()).not.toBeNull()
+    wrapper.unmount()
+  })
+
+  it('hides when focus moves outside the editor and the menu', async () => {
+    const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
+    await placeCursor(wrapper, 15)
+
+    document.body.appendChild(document.createElement('button')).focus()
+    await nextFrames()
+
+    expect(bubble()).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('shows together with the link bubble menu on a link inside a table', async () => {
+    const wrapper = await mountEditor({ modelValue: '<table><tr><td><a href="https://tiptap.dev">Tiptap</a></td></tr></table>', toolbar: ['link', 'table'] })
+    await placeCursor(wrapper, 6)
+
+    expect(document.querySelector('.ttv-link-bubble')).not.toBeNull()
+    expect(bubble()).not.toBeNull()
+    wrapper.unmount()
+  })
+
+  it('gives every button a tooltip and an accessible name, rendered with an own Button', async () => {
+    const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'], components: { Button: OwnButton } })
+    await placeCursor(wrapper, 15)
+
+    const buttons = [...bubble()!.querySelectorAll('button')]
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Add row above',
+      'Add row below',
+      'Delete row',
+      'Add column left',
+      'Add column right',
+      'Delete column',
+      'Delete table',
+    ])
+    expect(buttons.every((button) => button.title === button.getAttribute('aria-label') && button.classList.contains('own-button'))).toBe(true)
     wrapper.unmount()
   })
 })
