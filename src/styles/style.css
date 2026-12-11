@@ -284,6 +284,18 @@
     padding-left: 1.5em;
   }
 
+  .ttv-content :is(ul, ol) :is(ul, ol) {
+    margin: 0;
+  }
+
+  /* Set explicitly so resets like Tailwind's preflight (`list-style: none`) don't hide the markers. */
+  .ttv-content ul { list-style: disc; }
+  .ttv-content ul ul { list-style: circle; }
+  .ttv-content ul ul ul { list-style: square; }
+  .ttv-content ol { list-style: decimal; }
+  .ttv-content ol ol { list-style: lower-alpha; }
+  .ttv-content ol ol ol { list-style: lower-roman; }
+
   .ttv-content li > p {
     margin: 0.125em 0;
   }
