@@ -33,10 +33,13 @@ const model = defineModel<string>({ default: '' })
 const layout = resolveToolbar(props.toolbar)
 const loaded = getToolbarExtensions(layout)
 const own = props.extensions.map(({ name }) => name)
+// Keeps whitespace, such as a trailing space, so saved HTML loads back unchanged.
+const parseOptions = { preserveWhitespace: 'full' } as const
 
 const editor = useEditor({
   content: model.value,
   editable: props.editable,
+  parseOptions,
   editorProps: { attributes: () => ({ 'aria-label': props.label }) },
   extensions: [
     StarterKit.configure({ link: { openOnClick: false }, ...loaded.starterKit }),
@@ -50,7 +53,8 @@ const editor = useEditor({
 
 watch(model, (value) => {
   if (editor.value && value !== editor.value.getHTML()) {
-    editor.value.commands.setContent(value, { emitUpdate: false })
+    // Out of the history: undo must not bring back the document the host replaced.
+    editor.value.chain().setMeta('addToHistory', false).setContent(value, { emitUpdate: false, parseOptions }).run()
   }
 })
 
