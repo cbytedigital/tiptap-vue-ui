@@ -459,10 +459,15 @@
     position: absolute;
     top: 0;
     right: -2px;
-    bottom: -2px;
+    bottom: 0;
     width: 4px;
     pointer-events: none;
     background: var(--ttv-focus-ring);
+  }
+
+  /* Inside the table's scroll container, so the last column's handle may not stick out of it. */
+  .ttv-content :is(th, td):last-child > .column-resize-handle {
+    right: 0;
   }
 
   .ttv-content .resize-cursor {
