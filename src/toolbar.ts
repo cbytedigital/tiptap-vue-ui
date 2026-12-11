@@ -5,10 +5,11 @@ import Subscript from '@tiptap/extension-subscript'
 import Superscript from '@tiptap/extension-superscript'
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import TextAlign from '@tiptap/extension-text-align'
-import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
+import { BackgroundColor, Color, FontFamily, FontSize, TextStyle } from '@tiptap/extension-text-style'
 import type { Component } from 'vue'
 import ColorDropdownMenu from './components/ColorDropdownMenu.vue'
 import FontFamilyDropdownMenu from './components/FontFamilyDropdownMenu.vue'
+import FontSizeDropdownMenu from './components/FontSizeDropdownMenu.vue'
 import HeadingDropdownMenu from './components/HeadingDropdownMenu.vue'
 import ImageUploadButton from './components/ImageUploadButton.vue'
 import LinkPopover from './components/LinkPopover.vue'
@@ -20,6 +21,7 @@ import TextAlignButton from './components/TextAlignButton.vue'
 import UndoRedoButton from './components/UndoRedoButton.vue'
 import { colorAction, type ColorType } from './core/colors'
 import { fontFamilyAction } from './core/fontFamily'
+import { fontSizeAction } from './core/fontSize'
 import { headingAction } from './core/headings'
 import { historyAction, type HistoryStep } from './core/history'
 import { imageAction } from './core/image'
@@ -150,6 +152,7 @@ export const TOOLBAR_ITEMS = {
     isAvailable: fontFamilyAction.isAvailable,
     extensions: [TextStyle, FontFamily],
   },
+  fontSize: { name: 'fontSize', component: FontSizeDropdownMenu, isAvailable: fontSizeAction.isAvailable, extensions: [TextStyle, FontSize] },
   color: color('color'),
   backgroundColor: color('backgroundColor'),
   alignLeft: align('alignLeft'),
@@ -183,7 +186,7 @@ export const DEFAULT_TOOLBAR: ToolbarItemName[][] = [
   ['undo', 'redo'],
   ['heading', 'bulletList', 'orderedList', 'blockquote', 'codeBlock'],
   ['bold', 'italic', 'underline', 'strike', 'code', 'subscript', 'superscript', 'link'],
-  ['fontFamily', 'color', 'backgroundColor'],
+  ['fontFamily', 'fontSize', 'color', 'backgroundColor'],
   ['alignLeft', 'alignCenter', 'alignRight', 'alignJustify'],
   ['horizontalRule', 'hardBreak', 'image', 'table'],
 ]

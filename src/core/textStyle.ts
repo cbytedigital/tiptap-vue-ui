@@ -1,7 +1,7 @@
 import type {} from '@tiptap/extension-text-style'
 import { defineAction } from './action'
 
-export type TextStyleAttribute = 'color' | 'backgroundColor' | 'fontFamily'
+export type TextStyleAttribute = 'color' | 'backgroundColor' | 'fontFamily' | 'fontSize'
 
 export interface TextStyleOption {
   label: string
