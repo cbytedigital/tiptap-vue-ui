@@ -1,16 +1,15 @@
 import { createLucideIcon } from '@lucide/vue'
 
-// Lucide has no icons for deleting a row or a column: a table split in two, with a cross in the second half.
-const deleteIcon = (name: string, divider: string, cross: [string, string]) =>
-  createLucideIcon({
-    name,
-    size: 24,
-    node: [
-      ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', key: 'frame' }],
-      ['path', { d: divider, key: 'divider' }],
-      ...cross.map((d, i): [string, Record<string, string>] => ['path', { d, key: `cross-${i}` }]),
-    ],
-  })
+// Lucide has no icons for deleting a row or a column: its add-row-below and add-column-right icons, with a cross for the plus.
+const deleteIcon = (name: string, frame: string, divider: string, cross: [string, string]) =>
+  createLucideIcon({ name, size: 24, node: [frame, divider, ...cross].map((d, i) => ['path', { d, key: `${name}-${i}` }]) })
 
-export const Rows2X = deleteIcon('rows-2-x', 'M3 12h18', ['m10 14.5 4 4', 'm14 14.5-4 4'])
-export const Columns2X = deleteIcon('columns-2-x', 'M12 3v18', ['m14.5 10 4 4', 'm18.5 10-4 4'])
+export const Rows2X = deleteIcon('rows-2-x', 'M18.464 21H19a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h.535', 'M21 12H3', [
+  'm9 16 6 6',
+  'm15 16-6 6',
+])
+
+export const Columns2X = deleteIcon('columns-2-x', 'M21 5.536V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-.535', 'M12 3v18', [
+  'm16 9 6 6',
+  'm22 9-6 6',
+])
