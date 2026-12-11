@@ -10,5 +10,4 @@ export const DEFAULT_FONT_FAMILIES: FontFamilyOption[] = [
   { label: 'Trebuchet', value: 'Trebuchet MS, sans-serif' },
 ]
 
-/** Applies a font family to the selection, or restores the default font for `null`. */
 export const fontFamilyAction = textStyleAction('fontFamily', 'Font family')

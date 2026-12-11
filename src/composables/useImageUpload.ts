@@ -6,7 +6,6 @@ export interface UseImageUploadOptions extends UseEditorActionOptions {
   upload?: ImageUpload
 }
 
-/** `imageAction` plus an upload step: the file goes through `upload`, the returned url is inserted. */
 export const useImageUpload = ({ upload = readFileAsDataUrl, ...options }: UseImageUploadOptions = {}) => {
   const { canRun, run, ...action } = useEditorAction(imageAction, options)
   const isUploading = ref(false)

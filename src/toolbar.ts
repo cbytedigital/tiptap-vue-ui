@@ -25,26 +25,19 @@ import { nodeAction, type NodeName } from './core/nodes'
 import { insertTableAction } from './core/table'
 import { alignAction, type TextAlignment } from './core/textAlign'
 
-/** A control placed in the toolbar, with the extensions it needs. */
 export interface ToolbarItem {
-  /** Identifies built-in items; optional for your own. */
   name?: string
   component: Component
   props?: Record<string, unknown>
-  /** Hides the item while false; a group without available items disappears with its separator. */
   isAvailable?: (editor: Editor) => boolean
-  /** Loaded while the item is in the layout; as a function it receives the layout, to configure them for it. */
   extensions?: AnyExtension[] | ((layout: ToolbarLayout) => AnyExtension[])
-  /** StarterKit options behind the item: built-in ones that no item in the layout names are left out. */
   starterKit?: string[]
 }
 
-/** The toolbar's groups of items, in order. */
 export type ToolbarLayout = ToolbarItem[][]
 
 const ALIGNMENTS: Record<string, TextAlignment> = { alignLeft: 'left', alignCenter: 'center', alignRight: 'right', alignJustify: 'justify' }
 
-/** One `TextAlign` for all align items, allowing only the alignments in the layout. */
 const textAlign = (layout: ToolbarLayout) => [
   TextAlign.configure({
     types: ['heading', 'paragraph'],
@@ -133,10 +126,8 @@ export const TOOLBAR_ITEMS = {
 
 export type ToolbarItemName = keyof typeof TOOLBAR_ITEMS
 
-/** A built-in item by name, your own item, or a bare component (an item that is always available). */
 export type ToolbarEntry = ToolbarItemName | ToolbarItem | Component
 
-/** Groups of entries, or a flat list of built-in names that picks from the default layout. */
 export type ToolbarSpec = ToolbarItemName[] | ToolbarEntry[][]
 
 export const DEFAULT_TOOLBAR: ToolbarItemName[][] = [
@@ -155,14 +146,12 @@ const isNameList = (spec: ToolbarSpec): spec is ToolbarItemName[] => spec.every(
 const toItem = (entry: ToolbarEntry): ToolbarItem =>
   typeof entry === 'string' ? TOOLBAR_ITEMS[entry] : 'component' in entry ? (entry as ToolbarItem) : { component: entry }
 
-/** The layout for a spec: a flat list of names keeps the default order and grouping; empty groups are dropped. */
 export const resolveToolbar = (spec: ToolbarSpec): ToolbarLayout => {
   const groups: ToolbarEntry[][] = isNameList(spec) ? DEFAULT_TOOLBAR.map((group) => group.filter((name) => spec.includes(name))) : spec
 
   return groups.map((group) => group.map(toItem)).filter((group) => group.length)
 }
 
-/** What a layout loads: StarterKit options that leave out unused built-in parts, and the items' extensions (first of a name wins). */
 export const getToolbarExtensions = (layout: ToolbarLayout) => {
   const items = layout.flat()
   const used = new Set(items.flatMap((item) => item.starterKit ?? []))

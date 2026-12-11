@@ -8,7 +8,6 @@ export interface ImageSource {
   alt?: string
 }
 
-/** Inserts an image at the selection. */
 export const imageAction = defineAction<ImageSource>({
   label: 'Insert image',
   isAvailable: (editor) => !!editor.schema.nodes.image,
@@ -16,7 +15,6 @@ export const imageAction = defineAction<ImageSource>({
   run: (editor, { src, alt }) => editor.chain().focus().setImage({ src, alt }).run(),
 })
 
-/** Default upload: inlines the file as a data URL (configure `Image` with `allowBase64: true` to keep it on reload). */
 export const readFileAsDataUrl: ImageUpload = (file) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader()

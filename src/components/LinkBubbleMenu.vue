@@ -20,7 +20,6 @@ const { editor, isVisible, value: activeLink, run: setLink } = useEditorAction(l
 const pluginKey = new PluginKey('ttvLinkBubble')
 const editing = ref(false)
 
-// Back to the preview whenever the cursor moves into a different link.
 watch(
   () => editor.value && getLinkRange(editor.value)?.from,
   () => (editing.value = false),
@@ -30,7 +29,6 @@ watch(
 const shouldShow = ({ editor, element }: { editor: Editor; element: HTMLElement }) =>
   element.contains(document.activeElement) || shouldShowLinkBubble(editor)
 
-// Inside SimpleEditor: in .ttv-root (tokens, colour scheme) but outside .ttv-content (no content typography).
 const appendTo = () => {
   const dom = editor.value!.view.dom
 
@@ -40,13 +38,10 @@ const appendTo = () => {
 const options = {
   placement: 'bottom-start' as const,
   offset: 6,
-  // Getters: the plugin copies these when it registers, after EditorContent has moved view.dom into its container.
-  // Hide while the link is scrolled out of the content container, instead of floating over the sticky toolbar
-  // (without a boundary floating-ui only checks the viewport: the plugin's virtual reference has no context element).
+  // Getters: the plugin reads them after EditorContent has moved view.dom into its scroll container.
   get hide() {
     return { boundary: editor.value?.view.dom.parentElement ?? ('clippingAncestors' as const) }
   },
-  // The bubble sits outside the content's scroll container, so follow that container's scrolling.
   get scrollTarget() {
     return editor.value?.view.dom.parentElement ?? window
   },
@@ -54,7 +49,6 @@ const options = {
 }
 
 const apply = (value: string | null) => {
-  // setLink focuses the editor before we leave edit mode; a refused url keeps the form open.
   if (setLink(value)) {
     editing.value = false
   }
@@ -70,10 +64,7 @@ const href = computed(() => activeLink.value ?? '')
 const bubble = useTemplateRef<{ $el: HTMLElement }>('bubble')
 let unmounted = false
 
-/**
- * Hides the bubble once focus has settled outside both menu and editor. Checked a frame later instead of from
- * `relatedTarget`, which is null when a focused button is removed (Edit → form, form → preview).
- */
+// A frame later instead of relatedTarget, which is null when a focused button is removed (Edit → form).
 const hideIfFocusLeft = () =>
   requestAnimationFrame(() => {
     const current = editor.value

@@ -1,7 +1,6 @@
 import type {} from '@tiptap/extension-text-style'
 import { defineAction } from './action'
 
-/** `textStyle` attributes added by the text-style extension of the same name (`Color`, `BackgroundColor`, `FontFamily`). */
 export type TextStyleAttribute = 'color' | 'backgroundColor' | 'fontFamily'
 
 export interface TextStyleOption {
@@ -9,7 +8,6 @@ export interface TextStyleOption {
   value: string
 }
 
-/** Applies a value to the selection, or removes the attribute for `null`. */
 export const textStyleAction = (attribute: TextStyleAttribute, label: string) =>
   defineAction<string | null>({
     label,

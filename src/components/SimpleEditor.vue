@@ -21,7 +21,6 @@ const props = withDefaults(
     components?: Partial<TtvComponents>
     ui?: Partial<Record<SimpleEditorPart, string>>
     uploadImage?: ImageUpload
-    /** Read once, when the editor is created. */
     toolbar?: ToolbarSpec
   }>(),
   { extensions: () => [], editable: true, colorScheme: 'light', toolbar: () => DEFAULT_TOOLBAR },

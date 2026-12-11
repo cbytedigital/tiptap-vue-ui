@@ -23,7 +23,6 @@ const createEditor = (extensions = [StarterKit, TextStyle, Color, BackgroundColo
   return editor
 }
 
-/** Runs `fn` in a control's setup, below a parent that provides `provided` as the editor. */
 const withSetup = <T>(fn: () => T, provided?: Editor) => {
   let result!: T
   const Control = defineComponent({ setup: () => ((result = fn()), () => null) })

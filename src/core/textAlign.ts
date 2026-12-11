@@ -12,7 +12,6 @@ const SHORTCUTS: Record<TextAlignment, string> = {
 
 const LABELS: Record<TextAlignment, string> = { left: 'Align left', center: 'Align center', right: 'Align right', justify: 'Justify' }
 
-/** Aligns the selected blocks. */
 export const alignAction = (alignment: TextAlignment) =>
   defineAction({
     label: LABELS[alignment],

@@ -5,13 +5,10 @@ import type { EditorAction } from '../core/action'
 import { formatShortcut } from '../core/shortcuts'
 
 export interface UseEditorActionOptions {
-  /** Defaults to the editor provided by `SimpleEditor` or `provideTiptapEditor`. */
   editor?: MaybeRefOrGetter<Editor | undefined>
-  /** Also hides the control while the action cannot run, instead of only when it is unavailable. */
   hideWhenUnavailable?: MaybeRefOrGetter<boolean | undefined>
 }
 
-/** Reactive state of an action in the current editor; everything is inert until the editor exists. */
 export const useEditorAction = <T = void>(action: MaybeRefOrGetter<EditorAction<T>>, { editor, hideWhenUnavailable }: UseEditorActionOptions = {}) => {
   const current = useTiptapEditor(editor)
   const resolved = computed(() => toValue(action))

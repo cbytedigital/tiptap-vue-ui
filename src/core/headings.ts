@@ -2,7 +2,6 @@ import { defineAction } from './action'
 
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 
-/** Toggles between a heading of this level and a paragraph. */
 export const headingAction = (level: HeadingLevel) =>
   defineAction({
     label: `Heading ${level}`,

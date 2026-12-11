@@ -14,5 +14,4 @@ export const DEFAULT_COLORS: Record<ColorType, ColorOption[]> = {
   backgroundColor: palette(['#f3f4f6', '#f5e6d3', '#ffedd5', '#fef9c3', '#dcfce7', '#dbeafe', '#f3e8ff', '#fce7f3', '#fee2e2']),
 }
 
-/** Applies a color to the selection, or removes it for `null`. */
 export const colorAction = (type: ColorType) => textStyleAction(type, LABELS[type])

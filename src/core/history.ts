@@ -6,7 +6,7 @@ const SHORTCUTS: Record<HistoryStep, string> = { undo: 'Mod-z', redo: 'Mod-Shift
 
 const LABELS: Record<HistoryStep, string> = { undo: 'Undo', redo: 'Redo' }
 
-/** Undoes or redoes a step; available with any extension that adds the command (`UndoRedo`, collaboration). */
+// By command rather than extension name, so collaboration's undo counts too.
 export const historyAction = (step: HistoryStep) =>
   defineAction({
     label: LABELS[step],

@@ -28,10 +28,8 @@ const LABELS: Record<NodeName, string> = {
   hardBreak: 'Hard break',
 }
 
-/** Toggle nodes wrap the selection and can be switched off again; the others are inserted. */
 export const isToggleNode = (type: NodeName) => COMMANDS[type].startsWith('toggle')
 
-/** Toggles a toggle node, inserts the others (which are never active). */
 export const nodeAction = (type: NodeName) =>
   defineAction({
     label: LABELS[type],

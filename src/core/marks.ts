@@ -12,7 +12,6 @@ const SHORTCUTS: Record<Mark, string> = {
 
 const LABELS: Record<Mark, string> = { bold: 'Bold', italic: 'Italic', underline: 'Underline', strike: 'Strike', code: 'Code' }
 
-/** Toggles the mark on the selection. */
 export const markAction = (type: Mark) =>
   defineAction({
     label: LABELS[type],

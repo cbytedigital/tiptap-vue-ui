@@ -36,7 +36,6 @@ export const provideColorScheme = (scheme: MaybeRefOrGetter<ColorScheme>) =>
 
 export const useColorScheme = () => inject(ColorSchemeKey, computed(() => 'light' as const))
 
-/** The upload `ImageUploadButton` uses when it has no `upload` prop of its own. */
 export const provideImageUpload = (upload: MaybeRefOrGetter<ImageUpload | undefined>) =>
   provide(ImageUploadKey, computed(() => toValue(upload)))
 

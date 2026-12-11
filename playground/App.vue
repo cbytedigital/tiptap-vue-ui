@@ -11,7 +11,6 @@ const HOST_ID_CSS = '#app h1, #app h2, #app p { color: crimson; margin: 2rem 0; 
 const ITEM_NAMES = DEFAULT_TOOLBAR.flat()
 const visibleItems = ref([...ITEM_NAMES])
 
-// The default layout minus the unchecked items, plus an own item in a group of its own.
 const toolbar = computed<ToolbarEntry[][]>(() => [
   ...DEFAULT_TOOLBAR.map((group) => group.filter((name) => visibleItems.value.includes(name))),
   [ClearFormattingButton],
