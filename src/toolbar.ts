@@ -69,29 +69,28 @@ const node = (type: NodeName, starterKit: string[] = [type]): ToolbarItem => ({
   starterKit,
 })
 
-const mark = (type: Mark, own?: Partial<ToolbarItem>): ToolbarItem => ({
+// A mark comes from the StarterKit, unless the item brings its own extensions for it.
+const mark = (type: Mark, extensions?: AnyExtension[]): ToolbarItem => ({
   name: type,
   component: MarkButton,
   props: { type },
   isAvailable: markAction(type).isAvailable,
-  ...(own ?? { starterKit: [type] }),
+  ...(extensions ? { extensions } : { starterKit: [type] }),
 })
 
 // Tiptap lets text be both: a shared group keeps them apart (also with only one loaded), and the shortcuts use the action, which swaps one for the other.
 const script = (type: 'subscript' | 'superscript', extension: typeof Subscript) => {
   const action = markAction(type)
 
-  return mark(type, {
-    extensions: [
-      extension.extend({
-        group: 'script',
-        excludes: 'script',
-        addKeyboardShortcuts() {
-          return { [action.shortcut]: () => action.run(this.editor) }
-        },
-      }),
-    ],
-  })
+  return mark(type, [
+    extension.extend({
+      group: 'script',
+      excludes: 'script',
+      addKeyboardShortcuts() {
+        return { [action.shortcut]: () => action.run(this.editor) }
+      },
+    }),
+  ])
 }
 
 const color = (type: ColorType): ToolbarItem => ({

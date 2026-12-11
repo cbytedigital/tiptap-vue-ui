@@ -35,25 +35,26 @@ const isList = (node: ProseMirrorNode) => !!node.type.spec.group?.split(' ').inc
 
 export const listStyleAction = (list: ListName) => {
   const { attribute, label, toggle } = LISTS[list]
-  const findOwn = (selection: Selection) => findParentNode((node) => node.type.name === list)(selection)
-  const isInOwn = (editor: Editor) => findParentNode(isList)(editor.state.selection)?.node.type.name === list
+  // The closest list of this kind may sit around another kind of list; the style menu only edits it in place when it is the closest list of all.
+  const findClosest = (selection: Selection) => findParentNode((node) => node.type.name === list)(selection)
+  const isClosestList = (editor: Editor) => findParentNode(isList)(editor.state.selection)?.node.type.name === list
   const setStyle =
     (value: string | null) =>
     ({ tr }: CommandProps) => {
-      const own = findOwn(tr.selection)
+      const target = findClosest(tr.selection)
 
-      return !!own && !!tr.setNodeAttribute(own.pos, attribute, value)
+      return !!target && !!tr.setNodeAttribute(target.pos, attribute, value)
     }
 
   return defineAction<string | null>({
     label,
     isAvailable: (editor) => attribute in (editor.schema.nodes[list]?.spec.attrs ?? {}),
-    can: (editor) => isInOwn(editor) || editor.can()[toggle](),
-    getValue: (editor) => findOwn(editor.state.selection)?.node.attrs[attribute] ?? undefined,
+    can: (editor) => isClosestList(editor) || editor.can()[toggle](),
+    getValue: (editor) => findClosest(editor.state.selection)?.node.attrs[attribute] ?? undefined,
     run: (editor, value) => {
       const chain = editor.chain().focus()
 
-      return (isInOwn(editor) ? chain : chain[toggle]()).command(setStyle(value)).run()
+      return (isClosestList(editor) ? chain : chain[toggle]()).command(setStyle(value)).run()
     },
   })
 }
