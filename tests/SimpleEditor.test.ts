@@ -7,6 +7,7 @@ import { defineComponent, h } from 'vue'
 import SimpleEditor from '../src/components/SimpleEditor.vue'
 import LinkBubbleMenu from '../src/components/LinkBubbleMenu.vue'
 import TableBubbleMenu from '../src/components/TableBubbleMenu.vue'
+import { TOOLBAR_ITEMS } from '../src/toolbar'
 
 const nextFrames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 
@@ -235,6 +236,74 @@ describe('SimpleEditor', () => {
 
     expect(wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))).toEqual(['Bold'])
     expect(wrapper.find('.ttv-toolbar .ttv-separator').exists()).toBe(false)
+    wrapper.unmount()
+  })
+})
+
+describe('font size toolbar item', () => {
+  const trigger = (wrapper: Wrapper) => wrapper.get('button[aria-label^="Font size:"]')
+  const html = (wrapper: Wrapper) => wrapper.emitted('update:modelValue')?.at(-1)?.[0]
+
+  const choose = async (wrapper: Wrapper, label: string) => {
+    await trigger(wrapper).trigger('keydown', { key: 'Enter' })
+    await nextFrames()
+    const items = [...document.querySelectorAll<HTMLElement>('.ttv-menu-item')]
+    items.find((item) => item.textContent?.trim() === label)!.click()
+    await nextFrames()
+
+    return items.map((item) => item.textContent?.trim())
+  }
+
+  it('is in the default toolbar right after the font family dropdown', async () => {
+    const wrapper = await mountEditor()
+    const labels = wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))
+
+    expect(labels[labels.indexOf('Font family: Default') + 1]).toBe('Font size: Default')
+    wrapper.unmount()
+  })
+
+  it('sets a preset size on the selection and removes it with Default', async () => {
+    const wrapper = await mountEditor({ toolbar: ['fontSize'] })
+
+    await choose(wrapper, '24')
+    expect(html(wrapper)).toBe('<p><span style="font-size: 24px;">Hello world</span></p>')
+    expect(trigger(wrapper).text()).toBe('24')
+
+    await choose(wrapper, 'Default')
+    expect(html(wrapper)).toBe('<p>Hello world</p>')
+    expect(trigger(wrapper).attributes('aria-label')).toBe('Font size: Default')
+    wrapper.unmount()
+  })
+
+  it('shows the raw value of a size that is not a preset', async () => {
+    const wrapper = await mountEditor({ modelValue: '<p><span style="font-size: 13px">Hello world</span></p>', toolbar: ['fontSize'] })
+
+    expect(trigger(wrapper).attributes('aria-label')).toBe('Font size: 13px')
+    wrapper.unmount()
+  })
+
+  it('offers own sizes in any CSS unit', async () => {
+    const sizes = [{ label: 'Small', value: '0.8rem' }, { label: 'Large', value: '14pt' }]
+    const wrapper = await mountEditor({ toolbar: [[{ ...TOOLBAR_ITEMS.fontSize, props: { sizes } }]] })
+
+    expect(await choose(wrapper, 'Large')).toEqual(['Default', 'Small', 'Large'])
+    expect(html(wrapper)).toBe('<p><span style="font-size: 14pt;">Hello world</span></p>')
+    expect(trigger(wrapper).text()).toBe('Large')
+    wrapper.unmount()
+  })
+
+  it('renders with an overriding Button component', async () => {
+    const wrapper = await mountEditor({ toolbar: ['fontSize'], components: { Button: OwnButton } })
+
+    expect(trigger(wrapper).classes()).toContain('own-button')
+    wrapper.unmount()
+  })
+
+  it('loads no font size extension without the font size item', async () => {
+    const wrapper = await mountEditor({ modelValue: '<p><span style="font-size: 13px">Hello</span></p>', toolbar: ['fontFamily'] })
+
+    expect(wrapper.vm.editor!.extensionManager.extensions.some(({ name }) => name === 'fontSize')).toBe(false)
+    expect(wrapper.vm.editor!.getHTML()).not.toContain('font-size')
     wrapper.unmount()
   })
 })

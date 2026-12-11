@@ -25,7 +25,7 @@ import 'tiptap-vue-ui/isolation.css' // only for hosts with global element CSS (
 <SimpleEditor v-model="html" color-scheme="light" :extensions="[MyExtension]" />
 ```
 
-`SimpleEditor` loads StarterKit plus what its toolbar items need: `TextStyle`, `Color`, `BackgroundColor`, `FontFamily`, `TextAlign` for headings and paragraphs, `Image` with `allowBase64: true`, and `Table` (resizable), `TableRow`, `TableHeader` and `TableCell`, the cells with a background color and vertical alignment. An extension you pass with the same name replaces the item's one; add `CELL_PROPERTY_ATTRIBUTES` to your own cells' attributes to keep the cell properties. Image files go through `upload-image` (defaults to a data URL; outside `SimpleEditor` use `provideImageUpload` or the button's `upload` prop):
+`SimpleEditor` loads StarterKit plus what its toolbar items need: `TextStyle`, `Color`, `BackgroundColor`, `FontFamily`, `FontSize`, `TextAlign` for headings and paragraphs, `Image` with `allowBase64: true`, and `Table` (resizable), `TableRow`, `TableHeader` and `TableCell`, the cells with a background color and vertical alignment. An extension you pass with the same name replaces the item's one; add `CELL_PROPERTY_ATTRIBUTES` to your own cells' attributes to keep the cell properties. Image files go through `upload-image` (defaults to a data URL; outside `SimpleEditor` use `provideImageUpload` or the button's `upload` prop):
 
 ```vue
 <SimpleEditor v-model="html" :upload-image="(file) => api.upload(file)" />
@@ -57,7 +57,7 @@ const insertVariable: ToolbarItem = {
 const toolbar: ToolbarEntry[][] = [['undo', 'redo'], ['bold', 'italic', 'link'], [insertVariable, ClearFormattingButton]]
 ```
 
-Built-in items (`TOOLBAR_ITEMS`): `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `link`, `fontFamily`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image`, `table`.
+Built-in items (`TOOLBAR_ITEMS`): `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `link`, `fontFamily`, `fontSize`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image`, `table`.
 
 - **Availability**: an item is hidden while its `isAvailable` is false; a group without available items disappears with its separator.
 - **Extensions follow the layout**: each item brings what it needs. StarterKit parts that no item in the layout names are left out (so shortcuts, input rules and existing formatting of that type disappear too); the two lists share `listItem` and `listKeymap`, `undo`/`redo` share `undoRedo`. `TextAlign` only allows the alignments in the layout. An extension of the same name loads once, and extensions you pass in `extensions` always win.
@@ -69,10 +69,10 @@ Built-in items (`TOOLBAR_ITEMS`): `undo`, `redo`, `heading`, `bulletList`, `orde
 
 | Layer | Exports | Depends on |
 | --- | --- | --- |
-| Actions | `markAction`, `nodeAction`, `headingAction`, `alignAction`, `historyAction`, `colorAction`, `fontFamilyAction`, `linkAction`, `imageAction`, `insertTableAction`, the table bubble menu's actions, `cellBackgroundColorAction`, `cellVerticalAlignAction`, `defineAction`, plus `normalizeHref`, `getLinkRange`, `formatShortcut`, … | `@tiptap/core` |
+| Actions | `markAction`, `nodeAction`, `headingAction`, `alignAction`, `historyAction`, `colorAction`, `fontFamilyAction`, `fontSizeAction`, `linkAction`, `imageAction`, `insertTableAction`, the table bubble menu's actions, `cellBackgroundColorAction`, `cellVerticalAlignAction`, `defineAction`, plus `normalizeHref`, `getLinkRange`, `formatShortcut`, … | `@tiptap/core` |
 | Composables | `useEditorAction`, `useImageUpload`, `useTiptapEditor` | Vue |
 | Toolbar | `TOOLBAR_ITEMS`, `DEFAULT_TOOLBAR`, `resolveToolbar`, `getToolbarExtensions` | components |
-| Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `LinkPopover`, `LinkBubbleMenu`, `LinkForm`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `TablePopover`, `TableBubbleMenu`, `TableCellPropertiesPopover`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
+| Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `LinkPopover`, `LinkBubbleMenu`, `LinkForm`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `FontSizeDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `TablePopover`, `TableBubbleMenu`, `TableCellPropertiesPopover`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
 | Theme | `style.css`, `isolation.css` | nothing |
 
 An action (`EditorAction`) is one thing a user can do, with its rules: `isAvailable` (the extension is loaded), `canRun` (editable, available and allowed at the selection), `isActive`, `getValue`, `run`, `label` and `shortcut`. Use it directly on an editor (`markAction('bold').run(editor)`) or reactively in a control:
@@ -84,7 +84,7 @@ const { isVisible, canRun, isActive, value, label, shortcut, run } = useEditorAc
 })
 ```
 
-Value actions take their value in `run`: `colorAction('color')`, `fontFamilyAction`, `linkAction` and `cellBackgroundColorAction` accept a string, or `null` to remove it. Define your own with `defineAction` (see `playground/ClearFormattingButton.vue`); it checks `editable` and `isAvailable` before your `can`, and only calls `run` when `canRun` holds. Unlike Tiptap's React UI there is no `useMark`, `useHeading`, …: `useEditorAction` covers all of them.
+Value actions take their value in `run`: `colorAction('color')`, `fontFamilyAction`, `fontSizeAction`, `linkAction` and `cellBackgroundColorAction` accept a string, or `null` to remove it. Define your own with `defineAction` (see `playground/ClearFormattingButton.vue`); it checks `editable` and `isAvailable` before your `can`, and only calls `run` when `canRun` holds. Unlike Tiptap's React UI there is no `useMark`, `useHeading`, …: `useEditorAction` covers all of them.
 
 ## Customising
 
