@@ -455,6 +455,20 @@
     margin: 0;
   }
 
+  .ttv-content .column-resize-handle {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    bottom: -2px;
+    width: 4px;
+    pointer-events: none;
+    background: var(--ttv-focus-ring);
+  }
+
+  .ttv-content .resize-cursor {
+    cursor: col-resize;
+  }
+
   .ttv-content hr {
     margin: 1.5em 0;
     border: 0;

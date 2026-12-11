@@ -41,3 +41,23 @@ describe('list styles', () => {
     expect(style('#inner').marginBottom).toBe('0px')
   })
 })
+
+describe('table styles', () => {
+  it('colors the column resize handle with the focus ring in both color schemes', () => {
+    const handleColor = (scheme: string) => {
+      document.head.innerHTML = `<style>${css}</style>`
+      document.body.innerHTML = `<div class="ttv-root" data-color-scheme="${scheme}"><div class="ttv-content">
+        <table><tr><td><p>a</p><div class="column-resize-handle"></div></td></tr></table></div></div>`
+
+      return getComputedStyle(document.querySelector('.column-resize-handle')!).backgroundColor
+    }
+
+    expect([handleColor('light'), handleColor('dark')]).toEqual(['rgb(41, 82, 204)', 'rgb(127, 156, 255)'])
+  })
+
+  it('shows the column-resize cursor while a handle is active', () => {
+    const style = render('<div class="ProseMirror resize-cursor"><table><tr><td>a</td></tr></table></div>')
+
+    expect(style('.resize-cursor').cursor).toBe('col-resize')
+  })
+})

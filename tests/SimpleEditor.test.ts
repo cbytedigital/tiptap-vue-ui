@@ -1,5 +1,6 @@
 import { Extension } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
+import { Table } from '@tiptap/extension-table'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
@@ -309,6 +310,67 @@ describe('table toolbar item', () => {
 
     expect(wrapper.vm.editor!.getHTML()).toBe('<p>Cell</p>')
     expect(wrapper.vm.editor!.extensionManager.extensions.some(({ name }) => name.startsWith('table'))).toBe(false)
+    wrapper.unmount()
+  })
+})
+
+describe('column resizing', () => {
+  const TABLE = '<table><tr><th>a</th><th>b</th></tr><tr><td>c</td><td>d</td></tr></table>'
+  const handle = () => document.querySelector('.column-resize-handle')
+
+  /** Moves the pointer onto the right border of the first header cell. jsdom has no layout, so the cell gets a box. */
+  const hoverBorder = async (wrapper: Wrapper) => {
+    const { view } = wrapper.vm.editor!
+    const th = view.dom.querySelector('th')!
+
+    th.getBoundingClientRect = () => new DOMRect(0, 0, 100, 20)
+    view.posAtCoords = () => ({ pos: 3, inside: 2, affinity: 1 })
+    th.dispatchEvent(new MouseEvent('mousemove', { clientX: 98, clientY: 10, bubbles: true }))
+    await nextFrames()
+  }
+
+  it('shows a resize handle and cursor on a column border, and keeps the dragged width in the v-model', async () => {
+    const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
+
+    await hoverBorder(wrapper)
+    expect(handle()).not.toBeNull()
+    expect(wrapper.vm.editor!.view.dom.classList).toContain('resize-cursor')
+
+    handle()!.parentElement!.dispatchEvent(new MouseEvent('mousedown', { clientX: 98, bubbles: true }))
+    window.dispatchEvent(new MouseEvent('mousemove', { clientX: 248, buttons: 1 }))
+    window.dispatchEvent(new MouseEvent('mouseup', { clientX: 248 }))
+    await nextFrames()
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toMatch(/<th colwidth="150"><p>a<\/p><\/th>[^]*<td colwidth="150"><p>c<\/p><\/td>/)
+    wrapper.unmount()
+  })
+
+  it('keeps column widths through a round trip of the v-model HTML', async () => {
+    const html = '<table><tr><td colwidth="120"><p>a</p></td><td colwidth="80"><p>b</p></td></tr></table>'
+    const first = await mountEditor({ modelValue: html, toolbar: ['table'] })
+    const saved = first.vm.editor!.getHTML()
+    first.unmount()
+
+    const second = await mountEditor({ modelValue: saved, toolbar: ['table'] })
+
+    expect(saved).toContain('<col style="width: 120px;"><col style="width: 80px;">')
+    expect(second.vm.editor!.getHTML()).toBe(saved)
+    second.unmount()
+  })
+
+  it('shows no resize handle with an own Table extension that turns resizing off', async () => {
+    const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'], extensions: [Table.configure({ resizable: false })] })
+
+    await hoverBorder(wrapper)
+    expect(handle()).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('shows no resize handle in a read-only editor', async () => {
+    const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'], editable: false })
+
+    await hoverBorder(wrapper)
+    expect(handle()).toBeNull()
     wrapper.unmount()
   })
 })
