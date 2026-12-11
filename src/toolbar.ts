@@ -19,6 +19,7 @@ import NodeButton from './components/NodeButton.vue'
 import TablePopover from './components/TablePopover.vue'
 import TextAlignButton from './components/TextAlignButton.vue'
 import UndoRedoButton from './components/UndoRedoButton.vue'
+import type { EditorAction } from './core/action'
 import { colorAction, type ColorType } from './core/colors'
 import { fontFamilyAction } from './core/fontFamily'
 import { fontSizeAction } from './core/fontSize'
@@ -68,27 +69,29 @@ const node = (type: NodeName, starterKit: string[] = [type]): ToolbarItem => ({
   starterKit,
 })
 
-const mark = (type: Mark, own?: Partial<ToolbarItem>): ToolbarItem => ({
+// A mark comes from the StarterKit, unless the item brings its own extensions for it.
+const mark = (type: Mark, extensions?: AnyExtension[]): ToolbarItem => ({
   name: type,
   component: MarkButton,
   props: { type },
   isAvailable: markAction(type).isAvailable,
-  ...(own ?? { starterKit: [type] }),
+  ...(extensions ? { extensions } : { starterKit: [type] }),
 })
 
 // Tiptap lets text be both: a shared group keeps them apart (also with only one loaded), and the shortcuts use the action, which swaps one for the other.
-const script = (type: 'subscript' | 'superscript', extension: typeof Subscript) =>
-  mark(type, {
-    extensions: [
-      extension.extend({
-        group: 'script',
-        excludes: 'script',
-        addKeyboardShortcuts() {
-          return { [markAction(type).shortcut!]: () => markAction(type).run(this.editor) }
-        },
-      }),
-    ],
-  })
+const script = (type: 'subscript' | 'superscript', extension: typeof Subscript) => {
+  const action = markAction(type)
+
+  return mark(type, [
+    extension.extend({
+      group: 'script',
+      excludes: 'script',
+      addKeyboardShortcuts() {
+        return { [action.shortcut]: () => action.run(this.editor) }
+      },
+    }),
+  ])
+}
 
 const color = (type: ColorType): ToolbarItem => ({
   name: type,
@@ -96,6 +99,13 @@ const color = (type: ColorType): ToolbarItem => ({
   props: { type },
   isAvailable: colorAction(type).isAvailable,
   extensions: [TextStyle, type === 'color' ? Color : BackgroundColor],
+})
+
+const font = (name: string, component: Component, action: EditorAction<string | null>, extension: AnyExtension): ToolbarItem => ({
+  name,
+  component,
+  isAvailable: action.isAvailable,
+  extensions: [TextStyle, extension],
 })
 
 const align = (name: string): ToolbarItem => ({
@@ -131,13 +141,17 @@ const OrderedListWithNumbers = OrderedList.extend({
 })
 
 // `<ul type>` is deprecated, so the style goes in inline CSS, which also beats the stylesheet's per-level markers.
+// Google Docs puts the style on the first `<li>` instead of the `<ul>`.
+const toBulletStyle = (element: HTMLElement | null) =>
+  LIST_STYLES.bulletList.find(({ value }) => value === element?.style.listStyleType)?.value
+
 const BulletListWithStyles = BulletList.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
       listStyleType: {
         default: null,
-        parseHTML: (element) => LIST_STYLES.bulletList.find(({ value }) => value === element.style.listStyleType)?.value ?? null,
+        parseHTML: (element) => toBulletStyle(element) ?? toBulletStyle(element.querySelector('li')) ?? null,
         renderHTML: ({ listStyleType }) => (listStyleType ? { style: `list-style-type: ${listStyleType}` } : {}),
       },
     }
@@ -160,13 +174,8 @@ export const TOOLBAR_ITEMS = {
   subscript: script('subscript', Subscript),
   superscript: script('superscript', Superscript),
   link: { name: 'link', component: LinkPopover, isAvailable: linkAction.isAvailable, starterKit: ['link'] },
-  fontFamily: {
-    name: 'fontFamily',
-    component: FontFamilyDropdownMenu,
-    isAvailable: fontFamilyAction.isAvailable,
-    extensions: [TextStyle, FontFamily],
-  },
-  fontSize: { name: 'fontSize', component: FontSizeDropdownMenu, isAvailable: fontSizeAction.isAvailable, extensions: [TextStyle, FontSize] },
+  fontFamily: font('fontFamily', FontFamilyDropdownMenu, fontFamilyAction, FontFamily),
+  fontSize: font('fontSize', FontSizeDropdownMenu, fontSizeAction, FontSize),
   color: color('color'),
   backgroundColor: color('backgroundColor'),
   alignLeft: align('alignLeft'),

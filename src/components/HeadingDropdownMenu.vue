@@ -19,9 +19,9 @@ const icons = { 1: Heading1, 2: Heading2, 3: Heading3, 4: Heading4, 5: Heading5,
 
 const components = useTtvComponents()
 const colorScheme = useColorScheme()
-const use = (action: EditorAction) => useEditorAction(action, { editor: () => props.editor })
-const headings = props.levels.map((level) => ({ key: level, icon: icons[level], ...use(headingAction(level)) }))
-const paragraph = { key: 0, icon: Pilcrow, ...use(paragraphAction) }
+const useMenuAction = (action: EditorAction) => useEditorAction(action, { editor: () => props.editor })
+const headings = props.levels.map((level) => ({ key: level, icon: icons[level], ...useMenuAction(headingAction(level)) }))
+const paragraph = { key: 'paragraph', icon: Pilcrow, ...useMenuAction(paragraphAction) }
 const items = props.paragraph ? [paragraph, ...headings] : headings
 const activeHeading = computed(() => headings.find((item) => item.isActive.value))
 const triggerIcon = computed(() => activeHeading.value?.icon ?? (paragraph.isActive.value ? Pilcrow : Heading))
