@@ -38,6 +38,7 @@ describe('getToolbarExtensions', () => {
     expect(starterKit).toMatchObject({ orderedList: false, bulletList: false })
     expect(Object.keys(starterKit)).not.toContain('listItem')
     expect(names(extensions)).toEqual(['orderedList'])
+    expect(names(getToolbarExtensions(resolveToolbar(['bulletList', 'orderedList'])).extensions)).toEqual(['bulletList', 'orderedList'])
   })
 
   it('loads each extension once, the first of a name winning', () => {

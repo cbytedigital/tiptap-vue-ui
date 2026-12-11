@@ -149,6 +149,50 @@ describe('listStyleAction', () => {
     expect(listStyleAction('orderedList').isAvailable(editor)).toBe(false)
     expect(listStyleAction('orderedList').run(editor, 'a')).toBe(false)
   })
+
+  describe('bullet list', () => {
+    const createBullets = (content: string) => createList(content, [StarterKit.configure({ bulletList: false }), ...TOOLBAR_ITEMS.bulletList.extensions])
+
+    it('sets and removes the style of the innermost bullet list only', () => {
+      createBullets('<ul style="list-style-type: square"><li><p>one</p><ul><li><p>two</p></li></ul></li></ul>').commands.setTextSelection(11)
+
+      expect(listStyleAction('bulletList').getValue(editor)).toBeUndefined()
+      expect(listStyleAction('bulletList').run(editor, 'disc')).toBe(true)
+      expect(editor.getHTML()).toBe(
+        '<ul style="list-style-type: square;"><li><p>one</p><ul style="list-style-type: disc;"><li><p>two</p></li></ul></li></ul><p></p>',
+      )
+      expect(listStyleAction('bulletList').getValue(editor)).toBe('disc')
+
+      editor.commands.setTextSelection(4)
+      expect(listStyleAction('bulletList').getValue(editor)).toBe('square')
+      listStyleAction('bulletList').run(editor, null)
+      expect(editor.getHTML()).toBe('<ul><li><p>one</p><ul style="list-style-type: disc;"><li><p>two</p></li></ul></li></ul><p></p>')
+    })
+
+    it.each([
+      ['outside a list', '<p>Hello</p>'],
+      ['in an ordered list', '<ol type="i"><li><p>Hello</p></li></ol>'],
+    ])('creates a bullet list in the style %s', (_, content) => {
+      createBullets(content).commands.setTextSelection(3)
+
+      expect(listStyleAction('bulletList').run(editor, 'circle')).toBe(true)
+      expect(editor.getHTML()).toMatch(/^<ul style="list-style-type: circle;"><li><p>Hello<\/p><\/li><\/ul>/)
+    })
+
+    it('drops the style when switching a styled list to the other kind', () => {
+      createBullets('<ul style="list-style-type: square"><li><p>a</p></li></ul><ol type="I"><li><p>b</p></li></ol>')
+
+      editor.chain().setTextSelection(3).toggleOrderedList().setTextSelection(10).toggleBulletList().run()
+      expect(editor.getHTML()).toBe('<ol><li><p>a</p></li></ol><ul><li><p>b</p></li></ul><p></p>')
+    })
+
+    it('is unavailable when the bullet list lacks the attribute', () => {
+      createList('<ul><li><p>Hello</p></li></ul>').commands.setTextSelection(3)
+
+      expect(listStyleAction('bulletList').isAvailable(editor)).toBe(false)
+      expect(listStyleAction('bulletList').run(editor, 'disc')).toBe(false)
+    })
+  })
 })
 
 describe('headingAction', () => {

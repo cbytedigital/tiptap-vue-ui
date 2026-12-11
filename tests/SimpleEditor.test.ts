@@ -1,6 +1,6 @@
 import { Extension } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
-import { OrderedList } from '@tiptap/extension-list'
+import { BulletList, OrderedList } from '@tiptap/extension-list'
 import { Table, TableCell, TableHeader } from '@tiptap/extension-table'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
@@ -245,10 +245,10 @@ describe('ordered list styles', () => {
   // Without the paragraph StarterKit's TrailingNode adds after a list at the end.
   const html = (wrapper: Wrapper) => (wrapper.emitted('update:modelValue')?.at(-1)?.[0] as string).replace(/<p><\/p>$/, '')
   const items = () => [...document.querySelectorAll<HTMLElement>('.ttv-menu-item')]
-  const openStyles = async (wrapper: Wrapper, cursor = 3) => {
+  const openStyles = async (wrapper: Wrapper, cursor = 3, label = 'Ordered list style') => {
     wrapper.vm.editor!.commands.setTextSelection(cursor)
     await nextFrames()
-    await wrapper.get('button[aria-label="Ordered list style"]').trigger('keydown', { key: 'Enter' })
+    await wrapper.get(`button[aria-label="${label}"]`).trigger('keydown', { key: 'Enter' })
     await nextFrames()
   }
   const choose = async (label: string) => {
@@ -331,6 +331,75 @@ describe('ordered list styles', () => {
 
     expect(wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))).toEqual(['Ordered list'])
     wrapper.unmount()
+  })
+
+  describe('bullet list', () => {
+    const openBulletStyles = (wrapper: Wrapper) => openStyles(wrapper, 3, 'Bullet list style')
+
+    it('lists disc, circle and square with a marker preview, marking the current one', async () => {
+      const wrapper = await mountEditor({ modelValue: '<ul style="list-style-type: circle"><li><p>Hello</p></li></ul>', toolbar: ['bulletList'] })
+      await openBulletStyles(wrapper)
+
+      expect(items().map((item) => [item.querySelector('.ttv-list-style-marker')?.textContent, item.textContent, item.dataset.activeState])).toEqual([
+        ['•', '•Disc', 'off'],
+        ['◦', '◦Circle', 'on'],
+        ['▪', '▪Square', 'off'],
+      ])
+      wrapper.unmount()
+    })
+
+    it('still toggles a bullet list with one click on the button', async () => {
+      const wrapper = await mountEditor({ toolbar: ['bulletList'] })
+
+      await wrapper.get('button[aria-label="Bullet list"]').trigger('click')
+      await nextFrames()
+
+      expect(html(wrapper)).toBe('<ul><li><p>Hello world</p></li></ul>')
+      wrapper.unmount()
+    })
+
+    it.each([
+      ['in a bullet list', '<ul><li><p>Hello</p></li></ul>'],
+      ['outside a list', '<p>Hello</p>'],
+      ['in an ordered list', '<ol type="a"><li><p>Hello</p></li></ol>'],
+    ])('sets the chosen style %s', async (_, modelValue) => {
+      const wrapper = await mountEditor({ modelValue, toolbar: ['bulletList', 'orderedList'] })
+      await openBulletStyles(wrapper)
+      await choose('Square')
+
+      expect(html(wrapper)).toBe('<ul style="list-style-type: square;"><li><p>Hello</p></li></ul>')
+      wrapper.unmount()
+    })
+
+    it('drops the style when switching a styled bullet list to an ordered list', async () => {
+      const wrapper = await mountEditor({ modelValue: '<ul style="list-style-type: square"><li><p>Hello</p></li></ul>', toolbar: ['bulletList', 'orderedList'] })
+      wrapper.vm.editor!.commands.setTextSelection(3)
+      await nextFrames()
+      await wrapper.get('button[aria-label="Ordered list"]').trigger('click')
+      await nextFrames()
+
+      expect(html(wrapper)).toBe('<ol><li><p>Hello</p></li></ol>')
+      wrapper.unmount()
+    })
+
+    it('keeps loaded list styles', async () => {
+      const wrapper = await mountEditor({
+        modelValue: '<ul style="list-style-type: square"><li><p>a</p></li></ul><ul style="list-style-type: disc"><li><p>b</p></li></ul>',
+        toolbar: ['bulletList'],
+      })
+
+      expect(wrapper.vm.editor!.getHTML()).toBe(
+        '<ul style="list-style-type: square;"><li><p>a</p></li></ul><ul style="list-style-type: disc;"><li><p>b</p></li></ul><p></p>',
+      )
+      wrapper.unmount()
+    })
+
+    it('hides the chevron with an own bullet list that lacks the style attribute', async () => {
+      const wrapper = await mountEditor({ toolbar: ['bulletList'], extensions: [BulletList] })
+
+      expect(wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))).toEqual(['Bullet list'])
+      wrapper.unmount()
+    })
   })
 })
 
