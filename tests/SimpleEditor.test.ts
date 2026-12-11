@@ -588,7 +588,7 @@ describe('table bubble menu', () => {
     wrapper.unmount()
   })
 
-  it('is anchored to the top of the table, not to the cursor', async () => {
+  it('is anchored to the top centre of the table, not to the cursor', async () => {
     const wrapper = await mountEditor({ modelValue: TABLE, toolbar: ['table'] })
     const { dom } = wrapper.vm.editor!.view
     // Boxes for jsdom, which has no layout: the table, and the scroll container and viewport that would otherwise hide the menu.
@@ -604,7 +604,8 @@ describe('table bubble menu', () => {
     const first = position()
     await placeCursor(wrapper, 20)
 
-    expect(first).toEqual(['40px', '194px'])
+    // Centred over the table (40 + 300 / 2), minus half the menu's width, which is 0 in jsdom.
+    expect(first).toEqual(['190px', '194px'])
     expect(position()).toEqual(first)
     wrapper.unmount()
   })

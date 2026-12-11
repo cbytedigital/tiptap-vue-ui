@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Editor } from '@tiptap/core'
-import { Columns2, Columns2PlusLeft, Columns2PlusRight, Rows2, Rows2PlusBottom, Rows2PlusTop, Trash2 } from '@lucide/vue'
+import { Columns2PlusLeft, Columns2PlusRight, Rows2PlusBottom, Rows2PlusTop, Trash2 } from '@lucide/vue'
 import { BubbleMenu } from '@tiptap/vue-3/menus'
 import { useBubbleMenu } from '../composables/useBubbleMenu'
 import { useEditorAction } from '../composables/useEditorAction'
@@ -16,6 +16,7 @@ import {
   findTable,
   shouldShowTableBubble,
 } from '../core/table'
+import { Columns2X, Rows2X } from './icons'
 import { useTtvComponents } from './registry'
 
 const props = defineProps<{ editor?: Editor }>()
@@ -24,12 +25,12 @@ const GROUPS = [
   [
     { action: addRowBeforeAction, icon: Rows2PlusTop },
     { action: addRowAfterAction, icon: Rows2PlusBottom },
-    { action: deleteRowAction, icon: Rows2 },
+    { action: deleteRowAction, icon: Rows2X },
   ],
   [
     { action: addColumnBeforeAction, icon: Columns2PlusLeft },
     { action: addColumnAfterAction, icon: Columns2PlusRight },
-    { action: deleteColumnAction, icon: Columns2 },
+    { action: deleteColumnAction, icon: Columns2X },
   ],
   [{ action: deleteTableAction, icon: Trash2 }],
 ]
@@ -38,10 +39,10 @@ const components = useTtvComponents()
 const colorScheme = useColorScheme()
 const { editor, isVisible } = useEditorAction(deleteTableAction, { editor: () => props.editor })
 const { bubble, pluginKey, shouldShow, appendTo, options, hideIfFocusLeft } = useBubbleMenu(editor, 'ttvTableBubble', shouldShowTableBubble, {
-  placement: 'top-start',
+  placement: 'top',
 })
 
-// The table's top instead of the selection, so the menu stays put while the cursor moves between cells.
+// The table's top centre instead of the selection, so the menu stays put while the cursor moves between cells.
 const getTableElement = () => {
   const current = editor.value!
   const table = findTable(current)
