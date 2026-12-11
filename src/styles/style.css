@@ -21,6 +21,9 @@
     --ttv-button-radius: calc(var(--ttv-radius) - 0.125rem);
     --ttv-content-padding: 1rem 1.25rem;
     --ttv-content-min-height: 12rem;
+    --ttv-table-header-bg: var(--ttv-hover-bg);
+    /* Not changed by the dark scheme: background colors of cells and text are fixed, light values in the HTML. */
+    --ttv-colored-bg-fg: #1f2328;
 
     color-scheme: light;
   }
@@ -172,6 +175,199 @@
     cursor: default;
   }
 
+  .ttv-list-style-marker {
+    min-width: 1.5em;
+    color: var(--ttv-muted);
+  }
+
+  .ttv-font-label {
+    min-width: 4.5rem;
+    max-width: 7rem;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ttv-color-indicator {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+
+  .ttv-color-indicator::after {
+    content: '';
+    width: 1rem;
+    height: 3px;
+    background: var(--ttv-active-color, transparent);
+    border-radius: 1px;
+  }
+
+  .ttv-color-menu {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .ttv-color-swatch {
+    justify-content: center;
+    width: var(--ttv-button-size);
+    height: var(--ttv-button-size);
+    padding: 0;
+  }
+
+  .ttv-color-swatch::before,
+  .ttv-color-preview {
+    content: '';
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    background: var(--ttv-swatch-color);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
+
+  .ttv-color-swatch[data-active-state='on']::before {
+    outline: 2px solid var(--ttv-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .ttv-color-wide {
+    grid-column: 1 / -1;
+  }
+
+  .ttv-color-preview {
+    margin-left: auto;
+  }
+
+  .ttv-color-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ttv-link-form {
+    display: flex;
+    align-items: center;
+    gap: var(--ttv-toolbar-gap);
+    margin: 0;
+  }
+
+  .ttv-link-input {
+    width: 14rem;
+    height: var(--ttv-button-size);
+    margin: 0 0.25rem 0 0;
+    padding: 0 0.5rem;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--ttv-border);
+    border-radius: var(--ttv-button-radius);
+  }
+
+  .ttv-link-input:focus-visible {
+    outline: 2px solid var(--ttv-focus-ring);
+    outline-offset: -1px;
+  }
+
+  .ttv-link-bubble,
+  .ttv-table-bubble {
+    display: flex;
+    align-items: center;
+    gap: var(--ttv-toolbar-gap);
+    min-width: 0;
+  }
+
+  .ttv-link-href {
+    max-width: 16rem;
+    padding: 0 0.5rem;
+    overflow: hidden;
+    color: var(--ttv-accent-fg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ttv-cell-properties {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .ttv-cell-colors {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: var(--ttv-toolbar-gap);
+  }
+
+  .ttv-cell-alignments {
+    display: flex;
+    gap: var(--ttv-toolbar-gap);
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--ttv-border);
+  }
+
+  .ttv-cell-colors .ttv-color-preview {
+    margin: 0;
+  }
+
+  .ttv-cell-colors > .ttv-cell-custom {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+
+  .ttv-cell-custom > .ttv-color-preview {
+    margin-left: auto;
+  }
+
+  .ttv-cell-colors [data-active-state='on'] > .ttv-color-preview {
+    outline: 2px solid var(--ttv-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .ttv-table-menu {
+    min-width: 0;
+    padding: 0.5rem;
+  }
+
+  .ttv-table-picker {
+    display: grid;
+    grid-template-columns: repeat(var(--ttv-table-picker-size), 1rem);
+    gap: 0.1875rem;
+    border-radius: 0.125rem;
+    outline: none;
+  }
+
+  .ttv-table-picker:focus-visible {
+    outline: 2px solid var(--ttv-focus-ring);
+    outline-offset: 3px;
+  }
+
+  .ttv-table-picker-cell {
+    height: 1rem;
+    border: 1px solid var(--ttv-border);
+    border-radius: 0.125rem;
+    cursor: pointer;
+  }
+
+  .ttv-table-picker-cell[data-highlighted] {
+    background: var(--ttv-accent-bg);
+    border-color: var(--ttv-accent-fg);
+  }
+
+  .ttv-table-picker-label {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    color: var(--ttv-muted);
+    text-align: center;
+  }
+
   .ttv-shortcut {
     margin-left: auto;
     font-family: inherit;
@@ -211,6 +407,19 @@
     margin: 0 0 0.75em;
     padding-left: 1.5em;
   }
+
+  .ttv-content :is(ul, ol) :is(ul, ol) {
+    margin: 0;
+  }
+
+  /* Set explicitly so resets like Tailwind's preflight (`list-style: none`) don't hide the markers. */
+  .ttv-content ul { list-style: disc; }
+  .ttv-content ul ul { list-style: circle; }
+  .ttv-content ul ul ul { list-style: square; }
+  /* Not over an own `type`, which the browser shows case-sensitively, unlike an `ol[type]` selector can. */
+  .ttv-content ol:not([type]) { list-style: decimal; }
+  .ttv-content ol ol:not([type]) { list-style: lower-alpha; }
+  .ttv-content ol ol ol:not([type]) { list-style: lower-roman; }
 
   .ttv-content li > p {
     margin: 0.125em 0;
@@ -261,6 +470,71 @@
   .ttv-content img.ProseMirror-selectednode {
     outline: 2px solid var(--ttv-focus-ring);
     outline-offset: 2px;
+  }
+
+  .ttv-content .tableWrapper {
+    margin: 1em 0;
+    overflow-x: auto;
+  }
+
+  .ttv-content table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .ttv-content :is(th, td) {
+    position: relative;
+    min-width: 1em;
+    padding: 0.375em 0.5em;
+    text-align: start;
+    vertical-align: top;
+    border: 1px solid var(--ttv-border);
+  }
+
+  .ttv-content th {
+    font-weight: 600;
+    background: var(--ttv-table-header-bg);
+  }
+
+  /* A text color of its own, in the style attribute, still wins. */
+  .ttv-content :is(th, td, span)[style*='background-color'] {
+    color: var(--ttv-colored-bg-fg);
+  }
+
+  /* Text colors are light-scheme values: the dark scheme lifts their lightness to keep them readable. */
+  .ttv-root[data-color-scheme='dark'] .ttv-content .ttv-text-color {
+    color: oklch(from var(--ttv-text-color) max(l, 0.75) c h);
+  }
+
+  /* Important, to win over a cell's own background color in its style attribute. */
+  .ttv-content :is(th, td).selectedCell {
+    color: var(--ttv-fg);
+    background: var(--ttv-accent-bg) !important;
+  }
+
+  .ttv-content :is(th, td) > p {
+    margin: 0;
+  }
+
+  .ttv-content .column-resize-handle {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    bottom: 0;
+    width: 4px;
+    pointer-events: none;
+    background: var(--ttv-focus-ring);
+  }
+
+  /* Inside the table's scroll container, so the last column's handle may not stick out of it. */
+  .ttv-content :is(th, td):last-child > .column-resize-handle {
+    right: 0;
+  }
+
+  .ttv-content .resize-cursor {
+    cursor: col-resize;
   }
 
   .ttv-content hr {

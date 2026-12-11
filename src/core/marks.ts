@@ -1,29 +1,39 @@
 import type { Editor } from '@tiptap/core'
+import { defineAction } from './action'
 
-export type Mark = 'bold' | 'italic' | 'underline' | 'strike' | 'code'
+export type Mark = 'bold' | 'italic' | 'underline' | 'strike' | 'code' | 'subscript' | 'superscript'
 
-export const MARK_SHORTCUTS: Record<Mark, string> = {
-  bold: 'Mod-b',
-  italic: 'Mod-i',
-  underline: 'Mod-u',
-  strike: 'Mod-Shift-s',
-  code: 'Mod-e',
+// The script marks exclude each other, so Tiptap refuses to toggle one on over the other: `opposite` is removed first.
+const MARKS: Record<Mark, { label: string; shortcut: string; opposite?: Mark }> = {
+  bold: { label: 'Bold', shortcut: 'Mod-b' },
+  italic: { label: 'Italic', shortcut: 'Mod-i' },
+  underline: { label: 'Underline', shortcut: 'Mod-u' },
+  strike: { label: 'Strike', shortcut: 'Mod-Shift-s' },
+  code: { label: 'Code', shortcut: 'Mod-e' },
+  subscript: { label: 'Subscript', shortcut: 'Mod-,', opposite: 'superscript' },
+  superscript: { label: 'Superscript', shortcut: 'Mod-.', opposite: 'subscript' },
 }
 
-export const MARK_LABELS: Record<Mark, string> = {
-  bold: 'Bold',
-  italic: 'Italic',
-  underline: 'Underline',
-  strike: 'Strike',
-  code: 'Code',
+const activeOpposite = (editor: Editor, type: Mark) => {
+  const { opposite } = MARKS[type]
+
+  return opposite && editor.isActive(opposite) ? opposite : undefined
 }
 
-export const isMarkInSchema = (editor: Editor, type: Mark) => !!editor.schema.marks[type]
+export const markAction = (type: Mark) => {
+  const { label, shortcut } = MARKS[type]
+  const action = defineAction({
+    label,
+    isAvailable: (editor) => !!editor.schema.marks[type],
+    can: (editor) => !!activeOpposite(editor, type) || editor.can().toggleMark(type),
+    isActive: (editor) => editor.isActive(type),
+    run: (editor) => {
+      const other = activeOpposite(editor, type)
+      const chain = editor.chain().focus()
 
-export const canToggleMark = (editor: Editor, type: Mark) =>
-  editor.isEditable && isMarkInSchema(editor, type) && editor.can().toggleMark(type)
+      return (other ? chain.unsetMark(other) : chain).toggleMark(type).run()
+    },
+  })
 
-export const isMarkActive = (editor: Editor, type: Mark) => editor.isActive(type)
-
-export const toggleMark = (editor: Editor, type: Mark) =>
-  canToggleMark(editor, type) && editor.chain().focus().toggleMark(type).run()
+  return { ...action, shortcut }
+}

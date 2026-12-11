@@ -1,12 +1,17 @@
-import type { Editor } from '@tiptap/core'
+import { defineAction } from './action'
 
-export type HistoryAction = 'undo' | 'redo'
+export type HistoryStep = 'undo' | 'redo'
 
-export const HISTORY_SHORTCUTS: Record<HistoryAction, string> = { undo: 'Mod-z', redo: 'Mod-Shift-z' }
+const SHORTCUTS: Record<HistoryStep, string> = { undo: 'Mod-z', redo: 'Mod-Shift-z' }
 
-export const HISTORY_LABELS: Record<HistoryAction, string> = { undo: 'Undo', redo: 'Redo' }
+const LABELS: Record<HistoryStep, string> = { undo: 'Undo', redo: 'Redo' }
 
-export const canRunHistory = (editor: Editor, action: HistoryAction) => editor.isEditable && editor.can()[action]()
-
-export const runHistory = (editor: Editor, action: HistoryAction) =>
-  canRunHistory(editor, action) && editor.chain().focus()[action]().run()
+// By command rather than extension name, so collaboration's undo counts too.
+export const historyAction = (step: HistoryStep) =>
+  defineAction({
+    label: LABELS[step],
+    shortcut: SHORTCUTS[step],
+    isAvailable: (editor) => step in editor.commands,
+    can: (editor) => editor.can()[step](),
+    run: (editor) => editor.chain().focus()[step]().run(),
+  })

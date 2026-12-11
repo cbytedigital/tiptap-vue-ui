@@ -1,24 +1,25 @@
 <script setup lang="ts">
 import type { Editor } from '@tiptap/core'
 import { Redo2, Undo2 } from '@lucide/vue'
-import { useUndoRedo } from '../composables/useUndoRedo'
-import type { HistoryAction } from '../core/history'
+import { useEditorAction } from '../composables/useEditorAction'
+import { historyAction, type HistoryStep } from '../core/history'
 import TtvToolbarButton from './TtvToolbarButton.vue'
 
-const props = defineProps<{ action: HistoryAction; editor?: Editor; label?: string }>()
+const props = defineProps<{ type: HistoryStep; editor?: Editor; label?: string }>()
 
-const { canRun, label, shortcut, run } = useUndoRedo({ action: () => props.action, editor: () => props.editor })
+const { isVisible, canRun, label, shortcut, run } = useEditorAction(() => historyAction(props.type), { editor: () => props.editor })
 </script>
 
 <template>
   <TtvToolbarButton
+    v-if="isVisible"
     :disabled="!canRun"
     :aria-label="props.label ?? label"
     :title="`${props.label ?? label} (${shortcut})`"
-    @click="run"
+    @click="run()"
   >
     <slot>
-      <component :is="action === 'undo' ? Undo2 : Redo2" class="ttv-icon" aria-hidden="true" />
+      <component :is="type === 'undo' ? Undo2 : Redo2" class="ttv-icon" aria-hidden="true" />
     </slot>
   </TtvToolbarButton>
 </template>
