@@ -19,3 +19,15 @@ _Avoid_: popover (that opens from a button, in the toolbar or in a bubble menu),
 **Toolbar layout**:
 The toolbar's toolbar items in their groups and order; it decides which extensions the editor loads.
 _Avoid_: toolbar config, toolbar items (for the whole set)
+
+**Bullet list**:
+A list whose items are marked with a symbol rather than a number.
+_Avoid_: unordered list, opsomming
+
+**Ordered list**:
+A list whose items are numbered, with digits, letters or Roman numerals.
+_Avoid_: numbered list, nummer list (the same thing, not a second kind of list)
+
+**List style**:
+The marker a bullet list or ordered list uses for its items, such as a circle or lowercase letters; it belongs to one list, not to the editor.
+_Avoid_: list type (Tiptap's node types are something else)
