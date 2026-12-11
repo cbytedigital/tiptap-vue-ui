@@ -1,0 +1,109 @@
+/* A site theme as a CMS or agency would write it: ID selectors on the app root, global element styles. */
+#app {
+  font-family: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+  color: #33302e;
+}
+
+#app h1,
+#app h2,
+#app h3 {
+  margin: 2.5rem 0 1rem;
+  font-family: 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #0f3d3e;
+}
+
+#app h2 {
+  font-size: 2rem;
+  border-bottom: 3px solid #e07a5f;
+  padding-bottom: 0.25rem;
+}
+
+#app p {
+  margin: 0 0 1.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+
+#app a {
+  color: #c2410c;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+#app ul,
+#app ol {
+  margin: 0 0 1.5rem;
+  padding-left: 2.5rem;
+}
+
+#app ul li {
+  list-style: square;
+}
+
+#app li {
+  margin-bottom: 0.5rem;
+}
+
+#app li::marker {
+  color: #e07a5f;
+}
+
+#app blockquote {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  font-size: 1.25rem;
+  font-style: italic;
+  background: #fdf6ec;
+  border-left: 5px solid #e07a5f;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+
+#app code,
+#app pre {
+  font-family: 'Fira Code', Menlo, monospace;
+  color: #f8fafc;
+  background: #1e293b;
+  border-radius: 0.25rem;
+}
+
+#app code {
+  padding: 0.125rem 0.375rem;
+}
+
+#app pre {
+  padding: 1.25rem;
+}
+
+#app hr {
+  height: 4px;
+  margin: 3rem auto;
+  border: 0;
+  background: repeating-linear-gradient(90deg, #e07a5f 0 12px, transparent 12px 20px);
+}
+
+#app table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#app th,
+#app td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #e7e0d6;
+}
+
+#app th {
+  color: #fff;
+  background: #0f3d3e;
+}
+
+#app img {
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.2);
+}
