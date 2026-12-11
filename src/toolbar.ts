@@ -1,4 +1,4 @@
-import type { AnyExtension, Editor } from '@tiptap/core'
+import { mergeAttributes, type AnyExtension, type Editor } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
 import { BulletList, OrderedList } from '@tiptap/extension-list'
 import Subscript from '@tiptap/extension-subscript'
@@ -13,7 +13,7 @@ import FontSizeDropdownMenu from './components/FontSizeDropdownMenu.vue'
 import HeadingDropdownMenu from './components/HeadingDropdownMenu.vue'
 import ImageUploadButton from './components/ImageUploadButton.vue'
 import LinkPopover from './components/LinkPopover.vue'
-import ListSplitButton from './components/ListSplitButton.vue'
+import ListDropdownMenu from './components/ListDropdownMenu.vue'
 import MarkButton from './components/MarkButton.vue'
 import NodeButton from './components/NodeButton.vue'
 import TablePopover from './components/TablePopover.vue'
@@ -127,16 +127,21 @@ const LIST_PARTS = ['listItem', 'listKeymap']
 
 const list = (type: ListName, extension: AnyExtension) => ({
   ...node(type, [type, ...LIST_PARTS]),
-  component: ListSplitButton,
+  component: ListDropdownMenu,
   extensions: [extension],
 })
 
+const ORDERED_LIST_STYLE_TYPES: Record<string, string> = { '1': 'decimal', a: 'lower-alpha', A: 'upper-alpha', i: 'lower-roman', I: 'upper-roman' }
+
 // Tiptap leaves out type="1", which a nested list needs to count 1. 2. 3. instead of using its level's default.
+// The style goes inline too: CSS matches `type` case-insensitively, so `ol[type='a']` can't tell a. from A.
 const OrderedListWithNumbers = OrderedList.extend({
   renderHTML({ node, HTMLAttributes }) {
     const [tag, attributes, hole] = this.parent!({ node, HTMLAttributes }) as [string, Record<string, unknown>, 0]
+    const { type } = node.attrs
+    const styleType = ORDERED_LIST_STYLE_TYPES[type]
 
-    return [tag, { ...attributes, type: node.attrs.type }, hole]
+    return [tag, mergeAttributes(attributes, { type }, styleType ? { style: `list-style-type: ${styleType}` } : {}), hole]
   },
 })
 

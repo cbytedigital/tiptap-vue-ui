@@ -34,25 +34,17 @@ describe('list styles', () => {
     ])
   })
 
-  it("shows an ordered list's own style over its level's, telling lowercase from uppercase", () => {
+  it("shows a list's own inline style over its level's", () => {
     const style = render(`
-      <ol id="o1" type="A"><li><ol id="o2" type="1"><li><ol id="o3" type="a"><li>
-        <ol id="o4" type="I"><li><ol id="o5" type="i"><li>c</li></ol></li></ol>
-      </li></ol></li></ol></li></ol>`)
+      <ul id="u1" style="list-style-type: square"><li><ul id="u2" style="list-style-type: disc"><li>c</li></ul></li></ul>
+      <ol id="o1" style="list-style-type: upper-alpha"><li><ol id="o2" style="list-style-type: decimal"><li>c</li></ol></li></ol>`)
 
-    expect(['#o1', '#o2', '#o3', '#o4', '#o5'].map((id) => style(id).listStyleType)).toEqual([
-      'upper-alpha',
-      'decimal',
-      'lower-alpha',
-      'upper-roman',
-      'lower-roman',
-    ])
+    expect(['#u1', '#u2', '#o1', '#o2'].map((id) => style(id).listStyleType)).toEqual(['square', 'disc', 'upper-alpha', 'decimal'])
   })
 
-  it("shows a bullet list's own style over its level's", () => {
-    const style = render('<ul id="u1" style="list-style-type: square"><li><ul id="u2" style="list-style-type: disc"><li>c</li></ul></li></ul>')
-
-    expect(['#u1', '#u2'].map((id) => style(id).listStyleType)).toEqual(['square', 'disc'])
+  // Chromium drops a rule with the `s` flag (`ol[type='a' s]`) that jsdom accepts, so the ordered list styles live inline.
+  it('uses no case-sensitive attribute selectors', () => {
+    expect(css).not.toMatch(/\[[^\]]*\ss\]/)
   })
 
   it('adds no extra spacing below nested lists', () => {

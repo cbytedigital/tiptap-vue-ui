@@ -13,7 +13,7 @@ Writers miss a few common controls in the toolbar:
 
 - The heading menu gets a **Paragraph** option at the top.
 - A new `fontSize` toolbar item is a dropdown of preset sizes, like the font family dropdown.
-- The `bulletList` and `orderedList` toolbar items become **split buttons**. The button toggles the list as it does now, and a chevron next to it opens a menu with the **list styles** for that kind of list.
+- The `bulletList` and `orderedList` toolbar items each become **one dropdown button** that opens a menu with the **list styles** for that kind of list. Choosing the list's current style again takes the list away. (First built as split buttons, a toggle plus a chevron; changed on review to one button that always opens the menu.)
 - Two new mark buttons, `subscript` and `superscript`, join the marks group.
 
 Every item loads the extensions it needs itself, following ADR 0001.
@@ -46,7 +46,7 @@ Every item loads the extensions it needs itself, following ADR 0001.
 24. As a developer, I want `fontSize`, `subscript` and `superscript` in the default toolbar, so that they work without configuration.
 25. As a developer, I want no extensions loaded for these items when they are not in the toolbar layout.
 26. As a developer, I want the new actions and components exported like the existing ones, so that I can build my own controls.
-27. As a developer, I want the button component override to apply to the new items and to both halves of the split buttons.
+27. As a developer, I want the button component override to apply to the new items and to the list dropdown buttons.
 
 ## Implementation Decisions
 
@@ -63,14 +63,14 @@ Every item loads the extensions it needs itself, following ADR 0001.
   - The trigger shows the label of the active size, the raw value when the size is not in the list, or "Default".
   - The `fontSize` toolbar item loads `TextStyle` and `FontSize` from `@tiptap/extension-text-style`, which is already a dependency. It sits right after `fontFamily` in the default layout.
 - **List styles:**
-  - The ordered list uses Tiptap's existing `type` attribute (`<ol type="a">`) with the values `1`, `a`, `A`, `i` and `I`.
+  - The ordered list uses Tiptap's existing `type` attribute (`<ol type="a">`) with the values `1`, `a`, `A`, `i` and `I`, rendered with the matching `style="list-style-type: …"` too: CSS matches `type` case-insensitively, and Chromium drops `ol[type='a' s]`.
   - The bullet list gets a `listStyleType` attribute with the values `disc`, `circle` and `square`, rendered as `style="list-style-type: …"` on the `<ul>` and parsed back from it. The `bulletList` toolbar item loads `BulletList` extended with that attribute in place of the Starter Kit's, in the same way the table item extends its cell extensions.
-  - A `listStyleAction(list)` per kind of list, built with `defineAction<string | null>`. Its value is the style of the innermost list of that kind around the cursor. Running it with a style:
+  - A `listStyleAction(list)` per kind of list, built with `defineAction<string | null>`. Its value is the style of the innermost list around the cursor when that list is of this kind, or its level's default when it has none. Running it with a style:
     - in a list of that kind, sets the attribute on that innermost list;
     - outside a list, or in the other kind of list, toggles a list of that kind first and then sets the attribute.
     It is unavailable when the list node lacks the attribute, for example in a consumer's own replacement.
   - Switching kinds via the existing toggle creates a new node, so the style is dropped with no extra code.
-  - `NodeButton` stays as it is. A new `ListSplitButton` renders the existing toggle button plus a chevron `DropdownMenuTrigger`, both through the overridable Button component. The menu items show a small preview of the marker and the style name.
+  - `NodeButton` stays as it is. A new `ListDropdownMenu` renders one `DropdownMenuTrigger` with the list icon and a chevron through the overridable Button component, and falls back to `NodeButton` when the list lacks the attribute. The menu items show a small preview of the marker and the style name.
 - **Subscript and superscript:**
   - `Mark` gains `'subscript'` and `'superscript'`, with the shortcuts `Mod-,` and `Mod-.` and the labels "Subscript" and "Superscript".
   - The toolbar items load `@tiptap/extension-subscript` and `@tiptap/extension-superscript` (3.35.1). These become regular `dependencies` following ADR 0001.
@@ -79,7 +79,7 @@ Every item loads the extensions it needs itself, following ADR 0001.
 - **Default toolbar layout:**
   - `['bold', 'italic', 'underline', 'strike', 'code', 'subscript', 'superscript', 'link']`
   - `['fontFamily', 'fontSize', 'color', 'backgroundColor']`
-- **Public API:** `paragraphAction`, `fontSizeAction`, `DEFAULT_FONT_SIZES`, `listStyleAction`, `FontSizeDropdownMenu` and `ListSplitButton` are exported from the package entry.
+- **Public API:** `paragraphAction`, `fontSizeAction`, `DEFAULT_FONT_SIZES`, `listStyleAction`, `FontSizeDropdownMenu` and `ListDropdownMenu` are exported from the package entry.
 - **Commits:** one per part: paragraph, font size, list styles, subscript and superscript.
 
 ## Testing Decisions

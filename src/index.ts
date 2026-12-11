@@ -44,7 +44,7 @@ export { default as ImageUploadButton } from './components/ImageUploadButton.vue
 export { default as LinkBubbleMenu } from './components/LinkBubbleMenu.vue'
 export { default as LinkForm } from './components/LinkForm.vue'
 export { default as LinkPopover } from './components/LinkPopover.vue'
-export { default as ListSplitButton } from './components/ListSplitButton.vue'
+export { default as ListDropdownMenu } from './components/ListDropdownMenu.vue'
 export { default as MarkButton } from './components/MarkButton.vue'
 export { default as NodeButton } from './components/NodeButton.vue'
 export { default as SimpleEditor } from './components/SimpleEditor.vue'

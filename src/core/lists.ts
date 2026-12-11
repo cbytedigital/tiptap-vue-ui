@@ -31,6 +31,13 @@ export const LIST_STYLES: Record<ListName, ListStyleOption[]> = {
   ],
 }
 
+// The stylesheet's defaults per nesting level of the same kind; deeper levels keep the last.
+const LEVEL_STYLES: Record<ListName, string[]> = { bulletList: ['disc', 'circle', 'square'], orderedList: ['1', 'a', 'i'] }
+
+// How many lists of this kind, down to the one at `depth`, sit around the selection.
+const nestingLevel = (list: ListName, { $from }: Selection, depth: number) =>
+  Array.from({ length: depth }, (_, index) => $from.node(index + 1)).filter((node) => node.type.name === list).length
+
 const isList = (node: ProseMirrorNode) => !!node.type.spec.group?.split(' ').includes('list')
 
 export const listStyleAction = (list: ListName) => {
@@ -50,7 +57,18 @@ export const listStyleAction = (list: ListName) => {
     label,
     isAvailable: (editor) => attribute in (editor.schema.nodes[list]?.spec.attrs ?? {}),
     can: (editor) => isClosestList(editor) || editor.can()[toggle](),
-    getValue: (editor) => findClosest(editor.state.selection)?.node.attrs[attribute] ?? undefined,
+    // Only for the closest list of all, which a style edits in place; one without its own style shows its level's default.
+    getValue: (editor) => {
+      const target = findClosest(editor.state.selection)
+
+      if (!target || !isClosestList(editor)) {
+        return undefined
+      }
+
+      const defaults = LEVEL_STYLES[list]
+
+      return target.node.attrs[attribute] ?? defaults[Math.min(nestingLevel(list, editor.state.selection, target.depth), defaults.length) - 1]
+    },
     run: (editor, value) => {
       const chain = editor.chain().focus()
 

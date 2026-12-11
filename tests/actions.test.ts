@@ -120,7 +120,7 @@ describe('listStyleAction', () => {
   it('sets and removes the style of the innermost ordered list only', () => {
     createList(NESTED).commands.setTextSelection(11)
 
-    expect(listStyleAction('orderedList').getValue(editor)).toBeUndefined()
+    expect(listStyleAction('orderedList').getValue(editor)).toBe('a') // The second level's default
     expect(listStyleAction('orderedList').run(editor, 'I')).toBe(true)
     expect(editor.getHTML()).toBe('<ol type="a"><li><p>one</p><ol type="I"><li><p>two</p></li></ol></li></ol><p></p>') // StarterKit's TrailingNode
     expect(listStyleAction('orderedList').getValue(editor)).toBe('I')
@@ -129,6 +129,7 @@ describe('listStyleAction', () => {
     expect(listStyleAction('orderedList').getValue(editor)).toBe('a')
     listStyleAction('orderedList').run(editor, null)
     expect(editor.getHTML()).toBe('<ol><li><p>one</p><ol type="I"><li><p>two</p></li></ol></li></ol><p></p>')
+    expect(listStyleAction('orderedList').getValue(editor)).toBe('1')
   })
 
   it.each([
@@ -156,7 +157,7 @@ describe('listStyleAction', () => {
     it('sets and removes the style of the innermost bullet list only', () => {
       createBullets('<ul style="list-style-type: square"><li><p>one</p><ul><li><p>two</p></li></ul></li></ul>').commands.setTextSelection(11)
 
-      expect(listStyleAction('bulletList').getValue(editor)).toBeUndefined()
+      expect(listStyleAction('bulletList').getValue(editor)).toBe('circle')
       expect(listStyleAction('bulletList').run(editor, 'disc')).toBe(true)
       expect(editor.getHTML()).toBe(
         '<ul style="list-style-type: square;"><li><p>one</p><ul style="list-style-type: disc;"><li><p>two</p></li></ul></li></ul><p></p>',

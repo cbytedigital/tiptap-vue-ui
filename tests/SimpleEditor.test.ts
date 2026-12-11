@@ -85,12 +85,12 @@ describe('SimpleEditor', () => {
     wrapper.unmount()
   })
 
-  it('toggles lists and inserts a horizontal rule from the toolbar', async () => {
+  it('toggles a blockquote and inserts a horizontal rule from the toolbar', async () => {
     const wrapper = await mountEditor()
 
-    await wrapper.get('button[aria-label="Ordered list"]').trigger('click')
+    await wrapper.get('button[aria-label="Blockquote"]').trigger('click')
     await nextFrames()
-    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toContain('<ol><li><p>Hello world</p></li></ol>')
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toContain('<blockquote><p>Hello world</p></blockquote>')
 
     await wrapper.get('button[aria-label="Horizontal rule"]').trigger('click')
     await nextFrames()
@@ -241,11 +241,11 @@ describe('SimpleEditor', () => {
   })
 })
 
-describe('ordered list styles', () => {
+describe('list menus', () => {
   // Without the paragraph StarterKit's TrailingNode adds after a list at the end.
   const html = (wrapper: Wrapper) => (wrapper.emitted('update:modelValue')?.at(-1)?.[0] as string).replace(/<p><\/p>$/, '')
   const items = () => [...document.querySelectorAll<HTMLElement>('.ttv-menu-item')]
-  const openStyles = async (wrapper: Wrapper, cursor = 3, label = 'Ordered list style') => {
+  const openStyles = async (wrapper: Wrapper, cursor = 3, label = 'Ordered list') => {
     wrapper.vm.editor!.commands.setTextSelection(cursor)
     await nextFrames()
     await wrapper.get(`button[aria-label="${label}"]`).trigger('keydown', { key: 'Enter' })
@@ -272,13 +272,34 @@ describe('ordered list styles', () => {
     wrapper.unmount()
   })
 
-  it('still toggles an ordered list with one click on the button', async () => {
-    const wrapper = await mountEditor({ toolbar: ['orderedList'] })
-
-    await wrapper.get('button[aria-label="Ordered list"]').trigger('click')
+  it('marks the active list kind on its one button, which opens the menu', async () => {
+    const wrapper = await mountEditor({ modelValue: '<ol><li><p>Hello</p></li></ol>', toolbar: ['bulletList', 'orderedList'] })
+    wrapper.vm.editor!.commands.setTextSelection(3)
     await nextFrames()
 
-    expect(html(wrapper)).toBe('<ol><li><p>Hello world</p></li></ol>')
+    expect(
+      wrapper.findAll('.ttv-toolbar button').map((button) => [button.attributes('aria-label'), button.attributes('aria-haspopup'), button.attributes('data-active-state')]),
+    ).toEqual([
+      ['Bullet list', 'menu', 'off'],
+      ['Ordered list', 'menu', 'on'],
+    ])
+    wrapper.unmount()
+  })
+
+  it("marks a nested list's level default as current when it has no style of its own", async () => {
+    const wrapper = await mountEditor({ modelValue: '<ol><li><p>one</p><ol><li><p>two</p></li></ol></li></ol>', toolbar: ['orderedList'] })
+    await openStyles(wrapper, 11)
+
+    expect(items().map((item) => item.dataset.activeState)).toEqual(['off', 'on', 'off', 'off', 'off'])
+    wrapper.unmount()
+  })
+
+  it('removes the list when choosing its current style', async () => {
+    const wrapper = await mountEditor({ modelValue: '<ol><li><p>Hello</p></li></ol>', toolbar: ['orderedList'] })
+    await openStyles(wrapper)
+    await choose('Numbers')
+
+    expect(html(wrapper)).toBe('<p>Hello</p>')
     wrapper.unmount()
   })
 
@@ -291,7 +312,7 @@ describe('ordered list styles', () => {
     await openStyles(wrapper)
     await choose('Lowercase Roman numerals')
 
-    expect(html(wrapper)).toBe('<ol type="i"><li><p>Hello</p></li></ol>')
+    expect(html(wrapper)).toBe('<ol type="i" style="list-style-type: lower-roman;"><li><p>Hello</p></li></ol>')
     wrapper.unmount()
   })
 
@@ -300,7 +321,7 @@ describe('ordered list styles', () => {
     await openStyles(wrapper, 11)
     await choose('Numbers')
 
-    expect(html(wrapper)).toBe('<ol type="I"><li><p>one</p><ol type="1"><li><p>two</p></li></ol></li></ol>')
+    expect(html(wrapper)).toBe('<ol type="I" style="list-style-type: upper-roman;"><li><p>one</p><ol type="1" style="list-style-type: decimal;"><li><p>two</p></li></ol></li></ol>')
     wrapper.unmount()
   })
 
@@ -310,31 +331,34 @@ describe('ordered list styles', () => {
       toolbar: ['orderedList'],
     })
 
-    expect(wrapper.vm.editor!.getHTML()).toBe('<ol type="a"><li><p>a</p></li></ol><ol type="I"><li><p>b</p></li></ol><p></p>')
+    expect(wrapper.vm.editor!.getHTML()).toBe('<ol type="a" style="list-style-type: lower-alpha;"><li><p>a</p></li></ol><ol type="I" style="list-style-type: upper-roman;"><li><p>b</p></li></ol><p></p>')
     wrapper.unmount()
   })
 
-  it('renders the toggle and the chevron with an overriding Button component', async () => {
+  it('renders the menu button with an overriding Button component', async () => {
     const wrapper = await mountEditor({ toolbar: ['orderedList'], components: { Button: OwnButton } })
     const buttons = wrapper.findAll('.ttv-toolbar button')
 
     expect(buttons.map((button) => [button.attributes('aria-label'), button.attributes('title'), button.classes('own-button')])).toEqual([
       ['Ordered list', 'Ordered list (Ctrl+Shift+7)', true],
-      ['Ordered list style', 'Ordered list style', true],
     ])
     wrapper.unmount()
   })
 
-  it('hides the chevron with an own ordered list that lacks the style attribute', async () => {
+  it('falls back to a toggle button with an own ordered list that lacks the style attribute', async () => {
     const OwnOrderedList = OrderedList.extend({ addAttributes: () => ({}) })
     const wrapper = await mountEditor({ toolbar: ['orderedList'], extensions: [OwnOrderedList] })
+    const button = wrapper.get('.ttv-toolbar button')
 
-    expect(wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))).toEqual(['Ordered list'])
+    expect([button.attributes('aria-label'), button.attributes('aria-haspopup')]).toEqual(['Ordered list', undefined])
+    await button.trigger('click')
+    await nextFrames()
+    expect(html(wrapper)).toBe('<ol><li><p>Hello world</p></li></ol>')
     wrapper.unmount()
   })
 
   describe('bullet list', () => {
-    const openBulletStyles = (wrapper: Wrapper) => openStyles(wrapper, 3, 'Bullet list style')
+    const openBulletStyles = (wrapper: Wrapper) => openStyles(wrapper, 3, 'Bullet list')
 
     it('lists disc, circle and square with a marker preview, marking the current one', async () => {
       const wrapper = await mountEditor({ modelValue: '<ul style="list-style-type: circle"><li><p>Hello</p></li></ul>', toolbar: ['bulletList'] })
@@ -348,16 +372,6 @@ describe('ordered list styles', () => {
       wrapper.unmount()
     })
 
-    it('still toggles a bullet list with one click on the button', async () => {
-      const wrapper = await mountEditor({ toolbar: ['bulletList'] })
-
-      await wrapper.get('button[aria-label="Bullet list"]').trigger('click')
-      await nextFrames()
-
-      expect(html(wrapper)).toBe('<ul><li><p>Hello world</p></li></ul>')
-      wrapper.unmount()
-    })
-
     it.each([
       ['in a bullet list', '<ul><li><p>Hello</p></li></ul>'],
       ['outside a list', '<p>Hello</p>'],
@@ -368,17 +382,6 @@ describe('ordered list styles', () => {
       await choose('Square')
 
       expect(html(wrapper)).toBe('<ul style="list-style-type: square;"><li><p>Hello</p></li></ul>')
-      wrapper.unmount()
-    })
-
-    it('drops the style when switching a styled bullet list to an ordered list', async () => {
-      const wrapper = await mountEditor({ modelValue: '<ul style="list-style-type: square"><li><p>Hello</p></li></ul>', toolbar: ['bulletList', 'orderedList'] })
-      wrapper.vm.editor!.commands.setTextSelection(3)
-      await nextFrames()
-      await wrapper.get('button[aria-label="Ordered list"]').trigger('click')
-      await nextFrames()
-
-      expect(html(wrapper)).toBe('<ol><li><p>Hello</p></li></ol>')
       wrapper.unmount()
     })
 
@@ -404,7 +407,7 @@ describe('ordered list styles', () => {
       wrapper.unmount()
     })
 
-    it('hides the chevron with an own bullet list that lacks the style attribute', async () => {
+    it('falls back to a toggle button with an own bullet list that lacks the style attribute', async () => {
       const wrapper = await mountEditor({ toolbar: ['bulletList'], extensions: [BulletList] })
 
       expect(wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))).toEqual(['Bullet list'])
