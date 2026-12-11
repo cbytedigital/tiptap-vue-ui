@@ -49,6 +49,12 @@ describe('list styles', () => {
     ])
   })
 
+  it("shows a bullet list's own style over its level's", () => {
+    const style = render('<ul id="u1" style="list-style-type: square"><li><ul id="u2" style="list-style-type: disc"><li>c</li></ul></li></ul>')
+
+    expect(['#u1', '#u2'].map((id) => style(id).listStyleType)).toEqual(['square', 'disc'])
+  })
+
   it('adds no extra spacing below nested lists', () => {
     const style = render('<ul id="outer"><li><p>a</p><ol id="inner"><li>b</li></ol></li></ul>')
 

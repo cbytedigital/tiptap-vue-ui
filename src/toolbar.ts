@@ -1,6 +1,6 @@
 import type { AnyExtension, Editor } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
-import { OrderedList } from '@tiptap/extension-list'
+import { BulletList, OrderedList } from '@tiptap/extension-list'
 import Subscript from '@tiptap/extension-subscript'
 import Superscript from '@tiptap/extension-superscript'
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
@@ -26,7 +26,7 @@ import { headingAction } from './core/headings'
 import { historyAction, type HistoryStep } from './core/history'
 import { imageAction } from './core/image'
 import { linkAction } from './core/link'
-import type { ListName } from './core/lists'
+import { LIST_STYLES, type ListName } from './core/lists'
 import { markAction, type Mark } from './core/marks'
 import { nodeAction, type NodeName } from './core/nodes'
 import { CELL_PROPERTY_ATTRIBUTES, insertTableAction } from './core/table'
@@ -115,7 +115,7 @@ const withCellProperties = (extension: typeof TableCell) =>
 
 const LIST_PARTS = ['listItem', 'listKeymap']
 
-const list = (type: ListName, extension: AnyExtension): ToolbarItem => ({
+const list = (type: ListName, extension: AnyExtension) => ({
   ...node(type, [type, ...LIST_PARTS]),
   component: ListSplitButton,
   extensions: [extension],
@@ -130,11 +130,25 @@ const OrderedListWithNumbers = OrderedList.extend({
   },
 })
 
+// `<ul type>` is deprecated, so the style goes in inline CSS, which also beats the stylesheet's per-level markers.
+const BulletListWithStyles = BulletList.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      listStyleType: {
+        default: null,
+        parseHTML: (element) => LIST_STYLES.bulletList.find(({ value }) => value === element.style.listStyleType)?.value ?? null,
+        renderHTML: ({ listStyleType }) => (listStyleType ? { style: `list-style-type: ${listStyleType}` } : {}),
+      },
+    }
+  },
+})
+
 export const TOOLBAR_ITEMS = {
   undo: history('undo'),
   redo: history('redo'),
   heading: { name: 'heading', component: HeadingDropdownMenu, isAvailable: headingAction(1).isAvailable, starterKit: ['heading'] },
-  bulletList: node('bulletList', ['bulletList', ...LIST_PARTS]),
+  bulletList: list('bulletList', BulletListWithStyles),
   orderedList: list('orderedList', OrderedListWithNumbers),
   blockquote: node('blockquote'),
   codeBlock: node('codeBlock'),

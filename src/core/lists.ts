@@ -3,7 +3,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { Selection } from '@tiptap/pm/state'
 import { defineAction } from './action'
 
-export type ListName = 'orderedList'
+export type ListName = 'bulletList' | 'orderedList'
 
 export interface ListStyleOption {
   value: string
@@ -12,10 +12,16 @@ export interface ListStyleOption {
 }
 
 const LISTS = {
+  bulletList: { attribute: 'listStyleType', label: 'Bullet list style', toggle: 'toggleBulletList' },
   orderedList: { attribute: 'type', label: 'Ordered list style', toggle: 'toggleOrderedList' },
 } as const satisfies Record<ListName, { attribute: string; label: string; toggle: string }>
 
 export const LIST_STYLES: Record<ListName, ListStyleOption[]> = {
+  bulletList: [
+    { value: 'disc', label: 'Disc', marker: '•' },
+    { value: 'circle', label: 'Circle', marker: '◦' },
+    { value: 'square', label: 'Square', marker: '▪' },
+  ],
   orderedList: [
     { value: '1', label: 'Numbers', marker: '1.' },
     { value: 'a', label: 'Lowercase letters', marker: 'a.' },
