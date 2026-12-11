@@ -32,6 +32,14 @@ describe('getToolbarExtensions', () => {
     expect(Object.keys(starterKit)).not.toContain('listItem')
   })
 
+  it('replaces a StarterKit part with the version an item brings', () => {
+    const { starterKit, extensions } = getToolbarExtensions(resolveToolbar(['orderedList']))
+
+    expect(starterKit).toMatchObject({ orderedList: false, bulletList: false })
+    expect(Object.keys(starterKit)).not.toContain('listItem')
+    expect(names(extensions)).toEqual(['orderedList'])
+  })
+
   it('loads each extension once, the first of a name winning', () => {
     const { extensions } = getToolbarExtensions(resolveToolbar(['color', 'fontFamily', 'backgroundColor']))
 

@@ -1,5 +1,6 @@
 import type { AnyExtension, Editor } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
+import { OrderedList } from '@tiptap/extension-list'
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import TextAlign from '@tiptap/extension-text-align'
 import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
@@ -9,6 +10,7 @@ import FontFamilyDropdownMenu from './components/FontFamilyDropdownMenu.vue'
 import HeadingDropdownMenu from './components/HeadingDropdownMenu.vue'
 import ImageUploadButton from './components/ImageUploadButton.vue'
 import LinkPopover from './components/LinkPopover.vue'
+import ListSplitButton from './components/ListSplitButton.vue'
 import MarkButton from './components/MarkButton.vue'
 import NodeButton from './components/NodeButton.vue'
 import TablePopover from './components/TablePopover.vue'
@@ -20,6 +22,7 @@ import { headingAction } from './core/headings'
 import { historyAction, type HistoryStep } from './core/history'
 import { imageAction } from './core/image'
 import { linkAction } from './core/link'
+import type { ListName } from './core/lists'
 import { markAction, type Mark } from './core/marks'
 import { nodeAction, type NodeName } from './core/nodes'
 import { CELL_PROPERTY_ATTRIBUTES, insertTableAction } from './core/table'
@@ -88,12 +91,27 @@ const withCellProperties = (extension: typeof TableCell) =>
 
 const LIST_PARTS = ['listItem', 'listKeymap']
 
+const list = (type: ListName, extension: AnyExtension): ToolbarItem => ({
+  ...node(type, [type, ...LIST_PARTS]),
+  component: ListSplitButton,
+  extensions: [extension],
+})
+
+// Tiptap leaves out type="1", which a nested list needs to count 1. 2. 3. instead of using its level's default.
+const OrderedListWithNumbers = OrderedList.extend({
+  renderHTML({ node, HTMLAttributes }) {
+    const [tag, attributes, hole] = this.parent!({ node, HTMLAttributes }) as [string, Record<string, unknown>, 0]
+
+    return [tag, { ...attributes, type: node.attrs.type }, hole]
+  },
+})
+
 export const TOOLBAR_ITEMS = {
   undo: history('undo'),
   redo: history('redo'),
   heading: { name: 'heading', component: HeadingDropdownMenu, isAvailable: headingAction(1).isAvailable, starterKit: ['heading'] },
   bulletList: node('bulletList', ['bulletList', ...LIST_PARTS]),
-  orderedList: node('orderedList', ['orderedList', ...LIST_PARTS]),
+  orderedList: list('orderedList', OrderedListWithNumbers),
   blockquote: node('blockquote'),
   codeBlock: node('codeBlock'),
   bold: mark('bold'),
@@ -163,9 +181,11 @@ export const getToolbarExtensions = (layout: ToolbarLayout) => {
   const items = layout.flat()
   const used = new Set(items.flatMap((item) => item.starterKit ?? []))
   const extensions = items.flatMap(({ extensions = [] }) => (typeof extensions === 'function' ? extensions(layout) : extensions))
+  const brought = new Set(extensions.map(({ name }) => name))
 
   return {
-    starterKit: Object.fromEntries(STARTER_KIT_KEYS.filter((key) => !used.has(key)).map((key) => [key, false])),
+    // An item that brings its own version of a StarterKit part replaces the StarterKit's.
+    starterKit: Object.fromEntries(STARTER_KIT_KEYS.filter((key) => !used.has(key) || brought.has(key)).map((key) => [key, false])),
     extensions: extensions.filter((extension, index) => extensions.findIndex(({ name }) => name === extension.name) === index),
   }
 }
