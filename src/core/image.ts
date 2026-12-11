@@ -1,3 +1,4 @@
+import { findParentNode } from '@tiptap/core'
 import type {} from '@tiptap/extension-image'
 import { defineAction } from './action'
 
@@ -12,7 +13,13 @@ export const imageAction = defineAction<ImageSource>({
   label: 'Insert image',
   isAvailable: (editor) => !!editor.schema.nodes.image,
   can: (editor) => editor.can().setImage({ src: '' }),
-  run: (editor, { src, alt }) => editor.chain().focus().setImage({ src, alt }).run(),
+  // In a code block the image goes below it, instead of splitting the code in two.
+  run: (editor, { src, alt }) => {
+    const code = findParentNode(({ type }) => !!type.spec.code)(editor.state.selection)
+    const chain = editor.chain().focus()
+
+    return (code ? chain.insertContentAt(code.pos + code.node.nodeSize, { type: 'image', attrs: { src, alt } }) : chain.setImage({ src, alt })).run()
+  },
 })
 
 export const readFileAsDataUrl: ImageUpload = (file) =>
