@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import type { Editor } from '@tiptap/core'
-import { CornerDownLeft, ExternalLink, Link, Unlink } from '@lucide/vue'
+import { Link } from '@lucide/vue'
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger, ToolbarButton } from 'reka-ui'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useLink } from '../composables/useLink'
 import { useColorScheme } from '../context'
+import LinkForm from './LinkForm.vue'
 import { useTtvComponents } from './registry'
 
-const props = withDefaults(defineProps<{ placeholder?: string; editor?: Editor; label?: string; hideWhenUnavailable?: boolean }>(), {
-  placeholder: 'Paste a link…',
-})
+const props = defineProps<{ placeholder?: string; editor?: Editor; label?: string; hideWhenUnavailable?: boolean }>()
 
 const components = useTtvComponents()
 const colorScheme = useColorScheme()
@@ -19,16 +18,11 @@ const { editor, isVisible, canSet, activeLink, label, setLink } = useLink({
 })
 const triggerLabel = computed(() => props.label ?? label.value)
 const open = ref(false)
-const href = ref('')
-
-watch(open, (isOpen) => isOpen && (href.value = activeLink.value ?? ''))
 
 const apply = (value: string | null) => {
   setLink(value)
   open.value = false
 }
-
-const openLink = () => activeLink.value && window.open(activeLink.value, '_blank', 'noopener,noreferrer')
 </script>
 
 <template>
@@ -55,18 +49,7 @@ const openLink = () => activeLink.value && window.open(activeLink.value, '_blank
         :side-offset="4"
         @close-auto-focus.prevent="editor?.commands.focus()"
       >
-        <form class="ttv-link-form" @submit.prevent="apply(href)">
-          <input v-model="href" class="ttv-link-input" type="text" inputmode="url" :placeholder="placeholder" aria-label="URL" />
-          <component :is="components.Button" type="submit" :disabled="!href.trim()" aria-label="Apply link" title="Apply link">
-            <CornerDownLeft class="ttv-icon" aria-hidden="true" />
-          </component>
-          <component :is="components.Button" :disabled="!activeLink" aria-label="Open link" title="Open link" @click="openLink">
-            <ExternalLink class="ttv-icon" aria-hidden="true" />
-          </component>
-          <component :is="components.Button" :disabled="!activeLink" aria-label="Remove link" title="Remove link" @click="apply(null)">
-            <Unlink class="ttv-icon" aria-hidden="true" />
-          </component>
-        </form>
+        <LinkForm :href="activeLink" :placeholder="placeholder" @apply="apply" />
       </PopoverContent>
     </PopoverPortal>
   </PopoverRoot>
