@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import SimpleEditor from '../src/components/SimpleEditor.vue'
+import LinkBubbleMenu from '../src/components/LinkBubbleMenu.vue'
 
 const nextFrames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 
@@ -168,6 +169,121 @@ describe('SimpleEditor', () => {
     expect(loaded('italic')).toBe(true)
     expect(editor.commands.setTextAlign('right')).toBe(false)
     expect(editor.commands.setTextAlign('center')).toBe(true)
+    wrapper.unmount()
+  })
+})
+
+describe('link bubble menu', () => {
+  // jsdom has no layout: the plugin positions the bubble from the cursor's Range rects.
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList
+  Range.prototype.getBoundingClientRect = () => new DOMRect()
+
+  // "Visit " = 1–7, "Tiptap" (linked) = 7–13
+  const LINKED = '<p>Visit <a href="https://tiptap.dev">Tiptap</a> today</p>'
+
+  const bubble = () => document.querySelector<HTMLElement>('.ttv-link-bubble')
+  const bubbleButton = (label: string) => bubble()!.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!
+
+  /** Focuses the editor, then puts a collapsed cursor at `pos` (collapsed: the plugin debounces ranges by 250 ms). */
+  const placeCursor = async (wrapper: Awaited<ReturnType<typeof mountEditor>>, pos = 9) => {
+    const editor = wrapper.vm.editor!
+    editor.view.focus()
+    editor.commands.setTextSelection(pos)
+    await nextFrames()
+  }
+
+  const submitUrl = async (url: string) => {
+    const input = bubble()!.querySelector<HTMLInputElement>('.ttv-link-input')!
+    input.value = url
+    input.dispatchEvent(new Event('input'))
+    input.form!.requestSubmit()
+    await nextFrames()
+  }
+
+  it('shows the href with edit and remove, inside the root but outside the content', async () => {
+    const wrapper = await mountEditor({ modelValue: LINKED })
+    await placeCursor(wrapper)
+
+    const menu = bubble()!
+    expect(menu.querySelector('a.ttv-link-href')?.getAttribute('href')).toBe('https://tiptap.dev')
+    expect(menu.querySelector('button[aria-label="Edit link"]')).not.toBeNull()
+    expect(menu.querySelector('button[aria-label="Remove link"]')).not.toBeNull()
+    expect(menu.closest('.ttv-root')).not.toBeNull()
+    expect(menu.closest('.ttv-content')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('stays hidden while the cursor is outside a link', async () => {
+    const wrapper = await mountEditor({ modelValue: LINKED })
+    await placeCursor(wrapper, 3)
+
+    expect(bubble()).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('is only rendered when the link toolbar item is visible', async () => {
+    const withLink = await mountEditor()
+    expect(withLink.findComponent(LinkBubbleMenu).exists()).toBe(true)
+    withLink.unmount()
+
+    const withoutLink = await mountEditor({ toolbarItems: ['bold'] })
+    expect(withoutLink.findComponent(LinkBubbleMenu).exists()).toBe(false)
+    withoutLink.unmount()
+  })
+
+  it('edits the link and returns to the preview', async () => {
+    const wrapper = await mountEditor({ modelValue: LINKED })
+    await placeCursor(wrapper)
+
+    bubbleButton('Edit link').click()
+    await nextFrames()
+    const input = bubble()!.querySelector<HTMLInputElement>('.ttv-link-input')!
+    expect(input.value).toBe('https://tiptap.dev')
+    expect(document.activeElement).toBe(input)
+
+    await submitUrl('vuejs.org')
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toContain('href="https://vuejs.org">Tiptap</a>')
+    expect(bubble()!.querySelector('.ttv-link-input')).toBeNull()
+    expect(bubble()!.querySelector('a.ttv-link-href')?.getAttribute('href')).toBe('https://vuejs.org')
+    wrapper.unmount()
+  })
+
+  it('keeps the form open when the url is refused', async () => {
+    const wrapper = await mountEditor({ modelValue: LINKED })
+    await placeCursor(wrapper)
+
+    bubbleButton('Edit link').click()
+    await nextFrames()
+    await submitUrl('javascript:alert(1)')
+
+    expect(bubble()!.querySelector<HTMLInputElement>('.ttv-link-input')?.value).toBe('javascript:alert(1)')
+    expect(wrapper.vm.editor!.getHTML()).toContain('href="https://tiptap.dev"')
+    wrapper.unmount()
+  })
+
+  it('leaves edit mode on Escape and focuses the editor', async () => {
+    const wrapper = await mountEditor({ modelValue: LINKED })
+    await placeCursor(wrapper)
+
+    bubbleButton('Edit link').click()
+    await nextFrames()
+    bubble()!.querySelector('.ttv-link-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await nextFrames()
+
+    expect(wrapper.vm.editor!.view.hasFocus()).toBe(true)
+    expect(bubble()!.querySelector('.ttv-link-input')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('removes the whole link', async () => {
+    const wrapper = await mountEditor({ modelValue: LINKED })
+    await placeCursor(wrapper)
+
+    bubbleButton('Remove link').click()
+    await nextFrames()
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['<p>Visit Tiptap today</p>'])
     wrapper.unmount()
   })
 })

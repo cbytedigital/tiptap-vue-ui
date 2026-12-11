@@ -12,6 +12,7 @@ import ColorDropdownMenu from './ColorDropdownMenu.vue'
 import FontFamilyDropdownMenu from './FontFamilyDropdownMenu.vue'
 import HeadingDropdownMenu from './HeadingDropdownMenu.vue'
 import ImageUploadButton from './ImageUploadButton.vue'
+import LinkBubbleMenu from './LinkBubbleMenu.vue'
 import LinkPopover from './LinkPopover.vue'
 import MarkButton from './MarkButton.vue'
 import NodeButton from './NodeButton.vue'
@@ -123,5 +124,6 @@ defineExpose({ editor })
       </TtvToolbar>
     </slot>
     <EditorContent :editor="editor" class="ttv-content" :class="ui?.content" />
+    <LinkBubbleMenu v-if="toolbarItems.includes('link')" />
   </div>
 </template>

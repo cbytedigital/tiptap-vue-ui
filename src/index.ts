@@ -25,6 +25,7 @@ export { default as ColorDropdownMenu } from './components/ColorDropdownMenu.vue
 export { default as FontFamilyDropdownMenu } from './components/FontFamilyDropdownMenu.vue'
 export { default as HeadingDropdownMenu } from './components/HeadingDropdownMenu.vue'
 export { default as ImageUploadButton } from './components/ImageUploadButton.vue'
+export { default as LinkBubbleMenu } from './components/LinkBubbleMenu.vue'
 export { default as LinkForm } from './components/LinkForm.vue'
 export { default as LinkPopover } from './components/LinkPopover.vue'
 export { default as MarkButton } from './components/MarkButton.vue'
