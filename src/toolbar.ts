@@ -1,4 +1,5 @@
 import type { AnyExtension, Editor } from '@tiptap/core'
+import Image from '@tiptap/extension-image'
 import TextAlign from '@tiptap/extension-text-align'
 import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
 import type { Component } from 'vue'
@@ -112,7 +113,12 @@ export const TOOLBAR_ITEMS = {
   alignJustify: align('alignJustify'),
   horizontalRule: node('horizontalRule'),
   hardBreak: node('hardBreak'),
-  image: { name: 'image', component: ImageUploadButton, isAvailable: imageAction.isAvailable },
+  image: {
+    name: 'image',
+    component: ImageUploadButton,
+    isAvailable: imageAction.isAvailable,
+    extensions: [Image.configure({ allowBase64: true })],
+  },
 } satisfies Record<string, ToolbarItem>
 
 export type ToolbarItemName = keyof typeof TOOLBAR_ITEMS

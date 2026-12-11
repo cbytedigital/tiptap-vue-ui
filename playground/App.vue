@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import Image from '@tiptap/extension-image'
 import { computed, reactive, ref, watchEffect } from 'vue'
 import { DEFAULT_TOOLBAR, SimpleEditor, type ToolbarEntry } from 'tiptap-vue-ui'
 import isolationCss from 'tiptap-vue-ui/isolation.css?inline'
 import BrandButton from './BrandButton.vue'
 import ClearFormattingButton from './ClearFormattingButton.vue'
-
-const extensions = [Image.configure({ allowBase64: true })]
 
 const BOOTSTRAP_URL = 'https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css'
 const HOST_ID_CSS = '#app h1, #app h2, #app p { color: crimson; margin: 2rem 0; font-family: Georgia, serif; }'
@@ -70,7 +67,6 @@ watchEffect(() => {
 
     <SimpleEditor
       v-model="html"
-      :extensions="extensions"
       :color-scheme="options.dark ? 'dark' : 'light'"
       :components="options.brandButton ? { Button: BrandButton } : undefined"
       :toolbar="toolbar"

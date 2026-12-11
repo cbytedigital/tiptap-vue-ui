@@ -1,7 +1,7 @@
 import { Extension } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import SimpleEditor from '../src/components/SimpleEditor.vue'
 import LinkBubbleMenu from '../src/components/LinkBubbleMenu.vue'
@@ -96,18 +96,29 @@ describe('SimpleEditor', () => {
     wrapper.unmount()
   })
 
-  it('renders the text style menus by default and the image button only with the Image extension', async () => {
+  it('renders the text style menus and the image button by default, without extensions passed in', async () => {
     const plain = await mountEditor()
 
     expect(plain.find('button[aria-label="Text color"]').exists()).toBe(true)
     expect(plain.find('button[aria-label="Background color"]').exists()).toBe(true)
     expect(plain.find('button[aria-label="Font family: Default"]').exists()).toBe(true)
-    expect(plain.find('button[aria-label="Insert image"]').exists()).toBe(false)
+    expect(plain.find('button[aria-label="Insert image"]').exists()).toBe(true)
     plain.unmount()
   })
 
+  it('inserts an image from the default upload as a data URL', async () => {
+    const wrapper = await mountEditor({ toolbar: ['image'] })
+    const input = wrapper.get('input[type="file"]')
+
+    Object.defineProperty(input.element, 'files', { value: [new File(['x'], 'truck.png', { type: 'image/png' })] })
+    await input.trigger('change')
+
+    await vi.waitFor(() => expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toContain('<img src="data:image/png;base64,eA==" alt="truck.png">'))
+    wrapper.unmount()
+  })
+
   it('uploads the chosen file and inserts the returned url as an image', async () => {
-    const wrapper = await mountEditor({ extensions: [Image], uploadImage: async () => '/uploads/truck.png' })
+    const wrapper = await mountEditor({ uploadImage: async () => '/uploads/truck.png' })
     const input = wrapper.get('input[type="file"]')
 
     expect(wrapper.get('button[aria-label="Insert image"]').attributes('disabled')).toBeUndefined()
@@ -117,6 +128,24 @@ describe('SimpleEditor', () => {
     await flushPromises()
 
     expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toContain('<img src="/uploads/truck.png" alt="truck.png">')
+    wrapper.unmount()
+  })
+
+  it('drops images from the content without the image item', async () => {
+    const wrapper = await mountEditor({ modelValue: '<p>Hello</p><img src="/truck.png">', toolbar: ['bold'] })
+
+    expect(wrapper.vm.editor!.getHTML()).toBe('<p>Hello</p>')
+    wrapper.unmount()
+  })
+
+  it("uses an own Image extension instead of the image item's one", async () => {
+    const wrapper = await mountEditor({
+      modelValue: '<img src="/truck.png">',
+      extensions: [Image.configure({ HTMLAttributes: { class: 'own-image' } })],
+      toolbar: ['image'],
+    })
+
+    expect(wrapper.vm.editor!.getHTML()).toContain('<img class="own-image" src="/truck.png">')
     wrapper.unmount()
   })
 
@@ -144,7 +173,7 @@ describe('SimpleEditor', () => {
   })
 
   it('renders only the requested toolbar items, in default order and without empty groups', async () => {
-    const wrapper = await mountEditor({ extensions: [Image], toolbar: ['italic', 'bold', 'alignCenter'] })
+    const wrapper = await mountEditor({ toolbar: ['italic', 'bold', 'alignCenter'] })
     const labels = wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))
 
     expect(labels).toEqual(['Bold', 'Italic', 'Align center'])
@@ -186,7 +215,7 @@ describe('SimpleEditor', () => {
   })
 
   it('drops a group whose items are all unavailable, with its separator', async () => {
-    const wrapper = await mountEditor({ toolbar: [['image'], ['bold']] })
+    const wrapper = await mountEditor({ toolbar: [[{ component: OwnButton, isAvailable: () => false }], ['bold']] })
 
     expect(wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))).toEqual(['Bold'])
     expect(wrapper.find('.ttv-toolbar .ttv-separator').exists()).toBe(false)

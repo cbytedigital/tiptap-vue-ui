@@ -29,30 +29,23 @@
   },
   "dependencies": {
     "@lucide/vue": "1.86.0",
+    "@tiptap/extension-image": "3.35.1",
+    "@tiptap/extension-table": "3.35.1",
+    "@tiptap/extension-text-align": "3.35.1",
+    "@tiptap/extension-text-style": "3.35.1",
     "reka-ui": "2.12.0"
   },
   "peerDependencies": {
     "@floating-ui/dom": "^1.0.0",
-    "@tiptap/core": "^3.0.0",
-    "@tiptap/extension-image": "^3.0.0",
-    "@tiptap/extension-text-align": "^3.0.0",
-    "@tiptap/extension-text-style": "^3.0.0",
-    "@tiptap/pm": "^3.0.0",
-    "@tiptap/starter-kit": "^3.0.0",
-    "@tiptap/vue-3": "^3.0.0",
+    "@tiptap/core": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "@tiptap/vue-3": "^3.35.1",
     "vue": "^3.5.22"
-  },
-  "peerDependenciesMeta": {
-    "@tiptap/extension-image": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@floating-ui/dom": "1.8.0",
     "@tiptap/core": "3.35.1",
-    "@tiptap/extension-image": "3.35.1",
-    "@tiptap/extension-text-align": "3.35.1",
-    "@tiptap/extension-text-style": "3.35.1",
     "@tiptap/pm": "3.35.1",
     "@tiptap/starter-kit": "3.35.1",
     "@tiptap/vue-3": "3.35.1",
