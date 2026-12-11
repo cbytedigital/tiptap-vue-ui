@@ -20,7 +20,7 @@ import TablePopover from './components/TablePopover.vue'
 import TextAlignButton from './components/TextAlignButton.vue'
 import UndoRedoButton from './components/UndoRedoButton.vue'
 import type { EditorAction } from './core/action'
-import { colorAction, type ColorType } from './core/colors'
+import { colorAction, TextColorDecorations, type ColorType } from './core/colors'
 import { fontFamilyAction } from './core/fontFamily'
 import { fontSizeAction } from './core/fontSize'
 import { headingAction } from './core/headings'
@@ -98,7 +98,7 @@ const color = (type: ColorType): ToolbarItem => ({
   component: ColorDropdownMenu,
   props: { type },
   isAvailable: colorAction(type).isAvailable,
-  extensions: [TextStyle, type === 'color' ? Color : BackgroundColor],
+  extensions: type === 'color' ? [TextStyle, Color, TextColorDecorations] : [TextStyle, BackgroundColor],
 })
 
 const font = (name: string, component: Component, action: EditorAction<string | null>, extension: AnyExtension): ToolbarItem => ({

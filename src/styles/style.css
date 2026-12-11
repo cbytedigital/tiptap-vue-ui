@@ -22,8 +22,8 @@
     --ttv-content-padding: 1rem 1.25rem;
     --ttv-content-min-height: 12rem;
     --ttv-table-header-bg: var(--ttv-hover-bg);
-    /* Not changed by the dark scheme: cell background colors are fixed, light values in the HTML. */
-    --ttv-table-colored-cell-fg: #1f2328;
+    /* Not changed by the dark scheme: background colors of cells and text are fixed, light values in the HTML. */
+    --ttv-colored-bg-fg: #1f2328;
 
     color-scheme: light;
   }
@@ -498,8 +498,14 @@
     background: var(--ttv-table-header-bg);
   }
 
-  .ttv-content :is(th, td)[style*='background-color'] {
-    color: var(--ttv-table-colored-cell-fg);
+  /* A text color of its own, in the style attribute, still wins. */
+  .ttv-content :is(th, td, span)[style*='background-color'] {
+    color: var(--ttv-colored-bg-fg);
+  }
+
+  /* Text colors are light-scheme values: the dark scheme lifts their lightness to keep them readable. */
+  .ttv-root[data-color-scheme='dark'] .ttv-content .ttv-text-color {
+    color: oklch(from var(--ttv-text-color) max(l, 0.75) c h);
   }
 
   /* Important, to win over a cell's own background color in its style attribute. */

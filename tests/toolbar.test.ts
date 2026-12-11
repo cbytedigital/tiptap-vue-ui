@@ -44,7 +44,7 @@ describe('getToolbarExtensions', () => {
   it('loads each extension once, the first of a name winning', () => {
     const { extensions } = getToolbarExtensions(resolveToolbar(['color', 'fontFamily', 'backgroundColor']))
 
-    expect(names(extensions)).toEqual(['textStyle', 'fontFamily', 'color', 'backgroundColor'])
+    expect(names(extensions)).toEqual(['textStyle', 'fontFamily', 'color', 'ttvTextColorDecorations', 'backgroundColor'])
   })
 
   it('configures TextAlign for the alignments in the layout', () => {

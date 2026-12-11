@@ -1,3 +1,7 @@
+import { Extension } from '@tiptap/core'
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { Plugin } from '@tiptap/pm/state'
+import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { textStyleAction, type TextStyleOption } from './textStyle'
 
 export type ColorType = 'color' | 'backgroundColor'
@@ -15,3 +19,38 @@ export const DEFAULT_COLORS: Record<ColorType, ColorOption[]> = {
 }
 
 export const colorAction = (type: ColorType) => textStyleAction(type, LABELS[type])
+
+const textColorDecorations = (doc: ProseMirrorNode) => {
+  const decorations: Decoration[] = []
+
+  doc.descendants((node, pos) => {
+    const attrs = node.isText ? node.marks.find(({ type }) => type.name === 'textStyle')?.attrs : undefined
+
+    if (attrs?.color && !attrs.backgroundColor) {
+      decorations.push(Decoration.inline(pos, pos + node.nodeSize, { class: 'ttv-text-color', style: `--ttv-text-color: ${attrs.color}` }))
+    }
+  })
+
+  return DecorationSet.create(doc, decorations)
+}
+
+/**
+ * Text colors are stored as light-scheme values. This hands each one to the stylesheet in `--ttv-text-color`, only in
+ * the editor and not in its HTML, so the dark scheme can lighten it to stay readable.
+ */
+export const TextColorDecorations = Extension.create({
+  name: 'ttvTextColorDecorations',
+  addProseMirrorPlugins: () => [
+    new Plugin<DecorationSet>({
+      state: {
+        init: (_, { doc }) => textColorDecorations(doc),
+        apply: (tr, decorations) => (tr.docChanged ? textColorDecorations(tr.doc) : decorations),
+      },
+      props: {
+        decorations(state) {
+          return this.getState(state)
+        },
+      },
+    }),
+  ],
+})
