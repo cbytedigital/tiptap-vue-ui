@@ -25,6 +25,14 @@ import 'tiptap-vue-ui/isolation.css' // only for hosts with global element CSS (
 <SimpleEditor v-model="html" :extensions="[Image]" :upload-image="(file) => api.upload(file)" />
 ```
 
+Pick which toolbar items are visible with `toolbar-items` (default: all of `TOOLBAR_ITEMS`). Items keep their default order and grouping; empty groups and their separators disappear, and an empty list hides the toolbar:
+
+```vue
+<SimpleEditor v-model="html" :toolbar-items="['undo', 'redo', 'bold', 'italic', 'alignLeft', 'alignCenter']" />
+```
+
+Available items: `undo`, `redo`, `heading`, `blockquote`, `bold`, `italic`, `underline`, `strike`, `code`, `fontFamily`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `image` (still only shown when the Image extension is loaded). Hidden items are disabled too: their bundled extension is left out (so shortcuts, input rules and existing formatting of that type disappear), and `TextAlign` only allows the visible alignments. `undo`/`redo` share one extension, which stays as long as either is visible. Extensions you pass yourself are never removed. The list is read once when the editor is created; change it by remounting (e.g. with a `:key`).
+
 ## Layers
 
 | Layer | Exports | Depends on |

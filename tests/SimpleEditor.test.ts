@@ -111,4 +111,34 @@ describe('SimpleEditor', () => {
     expect(right.attributes('aria-pressed')).toBe('true')
     wrapper.unmount()
   })
+
+  it('renders only the requested toolbar items, in default order and without empty groups', async () => {
+    const wrapper = await mountEditor({ extensions: [Image], toolbarItems: ['italic', 'bold', 'alignCenter'] })
+    const labels = wrapper.findAll('.ttv-toolbar button').map((button) => button.attributes('aria-label'))
+
+    expect(labels).toEqual(['Bold', 'Italic', 'Align center'])
+    expect(wrapper.findAll('.ttv-toolbar .ttv-separator')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('hides the toolbar when no items are requested', async () => {
+    const wrapper = await mountEditor({ toolbarItems: [] })
+
+    expect(wrapper.find('.ttv-toolbar').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('drops the extensions of hidden items, so their shortcuts and formatting are gone too', async () => {
+    const wrapper = await mountEditor({ modelValue: '<p><strong>Hello</strong> world</p>', toolbarItems: ['italic', 'alignCenter'] })
+    const editor = wrapper.vm.editor!
+    const loaded = (name: string) => editor.extensionManager.extensions.some((extension) => extension.name === name)
+
+    expect(editor.getHTML()).toBe('<p>Hello world</p>')
+    expect(loaded('bold')).toBe(false)
+    expect(loaded('undoRedo')).toBe(false)
+    expect(loaded('italic')).toBe(true)
+    expect(editor.commands.setTextAlign('right')).toBe(false)
+    expect(editor.commands.setTextAlign('center')).toBe(true)
+    wrapper.unmount()
+  })
 })

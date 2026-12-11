@@ -4,12 +4,10 @@ import TextAlign from '@tiptap/extension-text-align'
 import { BackgroundColor, Color, FontFamily, TextStyle } from '@tiptap/extension-text-style'
 import StarterKit from '@tiptap/starter-kit'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
-import { watch } from 'vue'
+import { computed, h, watch, type FunctionalComponent } from 'vue'
 import { provideColorScheme, provideTiptapEditor, provideTtvComponents, type ColorScheme, type TtvComponents } from '../context'
-import type { ColorType } from '../core/colors'
 import { isImageInSchema, type ImageUpload } from '../core/image'
-import type { Mark } from '../core/marks'
-import type { TextAlignment } from '../core/textAlign'
+import { getDisabledExtensions, getToolbarAlignments, getToolbarGroups, TOOLBAR_ITEMS, type ToolbarItem } from '../core/toolbar'
 import BlockquoteButton from './BlockquoteButton.vue'
 import ColorDropdownMenu from './ColorDropdownMenu.vue'
 import FontFamilyDropdownMenu from './FontFamilyDropdownMenu.vue'
@@ -32,22 +30,31 @@ const props = withDefaults(
     components?: Partial<TtvComponents>
     ui?: Partial<Record<SimpleEditorPart, string>>
     uploadImage?: ImageUpload
+    toolbarItems?: ToolbarItem[]
   }>(),
-  { extensions: () => [], editable: true, colorScheme: 'light' },
+  { extensions: () => [], editable: true, colorScheme: 'light', toolbarItems: () => TOOLBAR_ITEMS },
 )
 
 const model = defineModel<string>({ default: '' })
 
-const marks: Mark[] = ['bold', 'italic', 'underline', 'strike', 'code']
-const colors: ColorType[] = ['color', 'backgroundColor']
-const alignments: TextAlignment[] = ['left', 'center', 'right', 'justify']
-const defaults: AnyExtension[] = [TextStyle, Color, BackgroundColor, FontFamily, TextAlign.configure({ types: ['heading', 'paragraph'] })]
-const bundled = defaults.filter(({ name }) => !props.extensions.some((extension) => extension.name === name))
+const disabled = getDisabledExtensions(props.toolbarItems)
+const defaults: AnyExtension[] = [
+  TextStyle,
+  Color,
+  BackgroundColor,
+  FontFamily,
+  TextAlign.configure({ types: ['heading', 'paragraph'], alignments: getToolbarAlignments(props.toolbarItems) }),
+]
+const bundled = defaults.filter(({ name }) => !disabled.includes(name) && !props.extensions.some((extension) => extension.name === name))
 
 const editor = useEditor({
   content: model.value,
   editable: props.editable,
-  extensions: [StarterKit.configure({ link: { openOnClick: false } }), ...bundled, ...props.extensions],
+  extensions: [
+    StarterKit.configure({ link: { openOnClick: false }, ...Object.fromEntries(disabled.map((name) => [name, false])) }),
+    ...bundled,
+    ...props.extensions,
+  ],
   onUpdate: ({ editor }) => {
     model.value = editor.getHTML()
   },
@@ -64,6 +71,30 @@ watch(
   (editable) => editor.value?.setEditable(editable),
 )
 
+const toolbar: Record<ToolbarItem, FunctionalComponent> = {
+  undo: () => h(UndoRedoButton, { action: 'undo' }),
+  redo: () => h(UndoRedoButton, { action: 'redo' }),
+  heading: () => h(HeadingDropdownMenu),
+  blockquote: () => h(BlockquoteButton),
+  bold: () => h(MarkButton, { type: 'bold' }),
+  italic: () => h(MarkButton, { type: 'italic' }),
+  underline: () => h(MarkButton, { type: 'underline' }),
+  strike: () => h(MarkButton, { type: 'strike' }),
+  code: () => h(MarkButton, { type: 'code' }),
+  fontFamily: () => h(FontFamilyDropdownMenu),
+  color: () => h(ColorDropdownMenu, { type: 'color' }),
+  backgroundColor: () => h(ColorDropdownMenu, { type: 'backgroundColor' }),
+  alignLeft: () => h(TextAlignButton, { align: 'left' }),
+  alignCenter: () => h(TextAlignButton, { align: 'center' }),
+  alignRight: () => h(TextAlignButton, { align: 'right' }),
+  alignJustify: () => h(TextAlignButton, { align: 'justify' }),
+  image: () => h(ImageUploadButton, { upload: props.uploadImage }),
+}
+
+const groups = computed(() =>
+  getToolbarGroups(props.toolbarItems.filter((item) => item !== 'image' || (editor.value && isImageInSchema(editor.value)))),
+)
+
 provideTiptapEditor(editor)
 provideTtvComponents(() => props.components)
 provideColorScheme(() => props.colorScheme)
@@ -74,33 +105,11 @@ defineExpose({ editor })
 <template>
   <div class="ttv-root" :class="ui?.root" :data-color-scheme="colorScheme">
     <slot name="toolbar" :editor="editor">
-      <TtvToolbar :class="ui?.toolbar">
-        <TtvToolbarGroup>
-          <UndoRedoButton action="undo" />
-          <UndoRedoButton action="redo" />
-        </TtvToolbarGroup>
-        <TtvToolbarSeparator />
-        <TtvToolbarGroup>
-          <HeadingDropdownMenu />
-          <BlockquoteButton />
-        </TtvToolbarGroup>
-        <TtvToolbarSeparator />
-        <TtvToolbarGroup>
-          <MarkButton v-for="mark in marks" :key="mark" :type="mark" />
-        </TtvToolbarGroup>
-        <TtvToolbarSeparator />
-        <TtvToolbarGroup>
-          <FontFamilyDropdownMenu />
-          <ColorDropdownMenu v-for="type in colors" :key="type" :type="type" />
-        </TtvToolbarGroup>
-        <TtvToolbarSeparator />
-        <TtvToolbarGroup>
-          <TextAlignButton v-for="align in alignments" :key="align" :align="align" />
-        </TtvToolbarGroup>
-        <template v-if="editor && isImageInSchema(editor)">
-          <TtvToolbarSeparator />
+      <TtvToolbar v-if="groups.length || $slots['toolbar-end']" :class="ui?.toolbar">
+        <template v-for="(group, index) in groups" :key="group.join()">
+          <TtvToolbarSeparator v-if="index" />
           <TtvToolbarGroup>
-            <ImageUploadButton :upload="uploadImage" />
+            <component :is="toolbar[item]" v-for="item in group" :key="item" />
           </TtvToolbarGroup>
         </template>
         <slot name="toolbar-end" :editor="editor" />

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Image from '@tiptap/extension-image'
 import { reactive, ref, watchEffect } from 'vue'
-import { SimpleEditor } from 'tiptap-vue-ui'
+import { SimpleEditor, TOOLBAR_ITEMS } from 'tiptap-vue-ui'
 import isolationCss from 'tiptap-vue-ui/isolation.css?inline'
 import BrandButton from './BrandButton.vue'
 import ClearFormattingButton from './ClearFormattingButton.vue'
@@ -10,6 +10,8 @@ const extensions = [Image.configure({ allowBase64: true })]
 
 const BOOTSTRAP_URL = 'https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css'
 const HOST_ID_CSS = '#app h1, #app h2, #app p { color: crimson; margin: 2rem 0; font-family: Georgia, serif; }'
+
+const toolbarItems = ref([...TOOLBAR_ITEMS])
 
 const options = reactive({ bootstrap: false, hostIdCss: false, isolation: false, dark: false, brandButton: false })
 
@@ -51,11 +53,18 @@ watchEffect(() => {
       <label><input v-model="options.brandButton" type="checkbox" /> Override <code>Button</code> with own component</label>
     </fieldset>
 
+    <fieldset class="playground__options playground__options--inline">
+      <legend>Toolbar items</legend>
+      <label v-for="item in TOOLBAR_ITEMS" :key="item"><input v-model="toolbarItems" type="checkbox" :value="item" /> {{ item }}</label>
+    </fieldset>
+
     <SimpleEditor
       v-model="html"
       :extensions="extensions"
       :color-scheme="options.dark ? 'dark' : 'light'"
       :components="options.brandButton ? { Button: BrandButton } : undefined"
+      :toolbar-items="toolbarItems"
+      :key="toolbarItems.join()"
       :ui="{ content: 'playground__content' }"
     >
       <template #toolbar-end>
@@ -85,6 +94,12 @@ watchEffect(() => {
   padding: 0.75rem 1rem;
   border: 1px solid #d1d5db;
   border-radius: 0.5rem;
+}
+
+.playground__options--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
 }
 
 .playground__content {
