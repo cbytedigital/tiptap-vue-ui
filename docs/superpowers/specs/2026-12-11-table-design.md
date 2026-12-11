@@ -58,6 +58,11 @@ The table item loads the extensions it needs itself, like the other toolbar item
 42. As a developer, I want to install only this library and its existing peer dependencies, so that I do not have to install extension packages for every toolbar item.
 43. As a developer, I want table styles to respect the isolation stylesheet, so that host page styles do not break the table and the table styles do not leak out.
 44. As a developer, I want the button component override to apply to the table toolbar item and the table bubble menu, so that they match my own buttons.
+45. As a writer, I want to give a cell a background color, so that I can make important cells stand out.
+46. As a writer, I want to set the vertical alignment of a cell to top, middle or bottom, so that short content lines up with taller cells next to it.
+47. As a writer, I want a cell property to apply to all selected cells at once, so that I do not have to change them one by one.
+48. As a writer, I want text in a colored cell to stay readable in the dark color scheme, so that a light background does not hide it.
+49. As a developer, I want cell colors and alignment in the HTML I load to be kept, so that existing content does not lose its formatting.
 
 ## Implementation Decisions
 
@@ -78,7 +83,8 @@ The table item loads the extensions it needs itself, like the other toolbar item
   - It is anchored to the top of the table that contains the cursor, not to the selection.
   - It shows while the editor is editable, the cursor is inside a table, and focus is in the editor or in the menu. It hides otherwise, so it never shows in a read-only editor.
   - It has its own plugin key, so it can coexist with the link bubble menu.
-  - Icon buttons with tooltips and accessible names, in groups: rows (above, below, delete), columns (left, right, delete), cells (merge/split, header row), then delete table. Buttons render through the overridable Button component.
+  - Icon buttons with tooltips and accessible names, in groups: rows (above, below, delete), columns (left, right, delete), cells (merge/split, header row, cell properties), then delete table. Buttons render through the overridable Button component.
+- **Cell properties:** the table toolbar item's `TableCell` and `TableHeader` get a `backgroundColor` and a `verticalAlign` attribute, written as inline `background-color` and `vertical-align` styles and parsed back from HTML. Each is an Action built on Tiptap's `setCellAttribute`, so it applies to the cell with the cursor or every selected cell; it is unavailable when the cell extensions lack the attribute (a consumer's own replacement). The "Cell properties" button in the table bubble menu opens a popover with the default background palette plus "No color", and top/middle/bottom toggles. Choices apply at once; undo reverses them. Text in a colored cell keeps the light scheme's text color, because the palette is light.
 - **Styling** in the main stylesheet with the existing CSS variables: cell borders, header cell background, highlight for selected cells, the column resize handle, and the column-resize cursor. It works in both color schemes and inside the isolation stylesheet's scope.
 - **Public API:** the table actions and the table bubble menu and table toolbar components are exported from the package entry, like the existing actions and components.
 - **Glossary:** "Bubble menu" is the term for both the link and the table bubble menu.
@@ -91,15 +97,17 @@ The table item loads the extensions it needs itself, like the other toolbar item
   - the insert button being disabled inside a table;
   - the table bubble menu showing only with the `table` item and only with the cursor in a table;
   - adding and deleting rows and columns, toggling the header row and deleting the table from the bubble menu;
+  - setting and removing a cell's background color and vertical alignment from the cell properties popover, and keeping them from loaded HTML;
   - the link and table bubble menus showing together;
   - no table extensions being loaded when `table` is not in the layout;
   - the image item working without an Image extension passed in.
-- **Secondary seam: Actions on a plain Editor**, as the existing action tests do. Only for what is hard to set up through the DOM: merge/split with a cell selection across several cells, on a merged cell and on a single cell (cannot run), plus insert being refused inside a table.
+- **Secondary seam: Actions on a plain Editor**, as the existing action tests do. Only for what is hard to set up through the DOM: merge/split with a cell selection across several cells, on a merged cell and on a single cell (cannot run), cell properties applied to a selection across several cells, plus insert being refused inside a table.
 - Toolbar extension resolution gets no separate tests. Its table and image behaviour is covered through the main seam.
 
 ## Out of Scope
 
-- Cell attributes such as cell background color or alignment within a cell.
+- Cell borders (adjacent cells' borders clash under `border-collapse`), cell width and height (column resizing covers width), and cell padding.
+- Text alignment per cell: the paragraph alignment buttons already work inside cells.
 - A header column and header cell toggles.
 - Nested tables.
 - A confirmation before deleting a table (undo covers it).
