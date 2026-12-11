@@ -27,6 +27,8 @@ import 'tiptap-vue-ui/isolation.css' // only for hosts with global element CSS (
 
 `NodeButton` toggles `blockquote`, `codeBlock`, `bulletList` and `orderedList`, and inserts `horizontalRule` and `hardBreak`. `LinkPopover` links the selection (a bare cursor inserts the URL as linked text), edits or removes the link under the cursor, and prefixes `https://` to URLs without a scheme.
 
+`LinkBubbleMenu` appears below a link while the cursor is in it: the URL opens the link in a new tab, Edit switches to the same form as `LinkPopover`, Remove unlinks it. `SimpleEditor` renders it whenever `link` is a toolbar item; it is not shown in a read-only editor. It needs the `@floating-ui/dom` peer and `@tiptap/extension-bubble-menu` (an optional dependency of `@tiptap/vue-3`, which npm and pnpm install by default). If you bring your own `Link` extension, configure it with `openOnClick: false` so clicking into a link does not open it.
+
 Pick which toolbar items are visible with `toolbar-items` (default: all of `TOOLBAR_ITEMS`). Items keep their default order and grouping; empty groups and their separators disappear, and an empty list hides the toolbar:
 
 ```vue
@@ -41,7 +43,7 @@ Available items: `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockq
 | --- | --- | --- |
 | Helpers | `toggleMark`, `applyNode`, `setLink`, `setColor`, `setFontFamily`, `setTextAlign`, `insertImage`, `isHeadingActive`, `runHistory`, `formatShortcut`, … | `@tiptap/core` |
 | Composables | `useMark`, `useNode`, `useLink`, `useHeading`, `useColor`, `useFontFamily`, `useTextAlign`, `useImageUpload`, `useUndoRedo`, `useTiptapEditor` | Vue |
-| Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `LinkPopover`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
+| Components | `SimpleEditor`, `MarkButton`, `NodeButton`, `LinkPopover`, `LinkBubbleMenu`, `LinkForm`, `HeadingDropdownMenu`, `ColorDropdownMenu`, `FontFamilyDropdownMenu`, `TextAlignButton`, `ImageUploadButton`, `UndoRedoButton`, `TtvToolbar*` | reka-ui, @lucide/vue |
 | Theme | `style.css`, `isolation.css` | nothing |
 
 ## Customising

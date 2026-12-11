@@ -1,4 +1,4 @@
-:is(.ttv-button, .ttv-shortcut, .ttv-link-input):not(#\#),
+:is(.ttv-button, .ttv-shortcut, .ttv-link-input, .ttv-link-href):not(#\#),
 .ttv-content:not(#\#) :is(h1, h2, h3, h4, h5, h6, p, a, ul, ol, li, blockquote, pre, code, hr) {
   all: revert-layer;
 }

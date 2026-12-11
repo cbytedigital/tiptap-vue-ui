@@ -32,6 +32,7 @@
     "reka-ui": "2.12.0"
   },
   "peerDependencies": {
+    "@floating-ui/dom": "^1.0.0",
     "@tiptap/core": "^3.0.0",
     "@tiptap/extension-image": "^3.0.0",
     "@tiptap/extension-text-align": "^3.0.0",

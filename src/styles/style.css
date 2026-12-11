@@ -268,6 +268,22 @@
     outline-offset: -1px;
   }
 
+  .ttv-link-bubble {
+    display: flex;
+    align-items: center;
+    gap: var(--ttv-toolbar-gap);
+    min-width: 0;
+  }
+
+  .ttv-link-href {
+    max-width: 16rem;
+    padding: 0 0.5rem;
+    overflow: hidden;
+    color: var(--ttv-accent-fg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .ttv-shortcut {
     margin-left: auto;
     font-family: inherit;
