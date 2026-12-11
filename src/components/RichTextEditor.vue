@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import { computed, watch } from 'vue'
 import { provideColorScheme, provideImageUpload, provideTiptapEditor, provideTtvComponents, type ColorScheme, type TtvComponents } from '../context'
+import { getEditorHTML, prepareHTML } from '../core/html'
 import type { ImageUpload } from '../core/image'
 import { DEFAULT_TOOLBAR, getToolbarExtensions, resolveToolbar, TOOLBAR_ITEMS, type ToolbarSpec } from '../toolbar'
 import LinkBubbleMenu from './LinkBubbleMenu.vue'
@@ -37,7 +38,7 @@ const own = props.extensions.map(({ name }) => name)
 const parseOptions = { preserveWhitespace: 'full' } as const
 
 const editor = useEditor({
-  content: model.value,
+  content: prepareHTML(model.value),
   editable: props.editable,
   parseOptions,
   editorProps: { attributes: () => ({ 'aria-label': props.label }) },
@@ -47,14 +48,14 @@ const editor = useEditor({
     ...props.extensions,
   ],
   onUpdate: ({ editor }) => {
-    model.value = editor.getHTML()
+    model.value = getEditorHTML(editor)
   },
 })
 
 watch(model, (value) => {
-  if (editor.value && value !== editor.value.getHTML()) {
+  if (editor.value && value !== getEditorHTML(editor.value)) {
     // Out of the history: undo must not bring back the document the host replaced.
-    editor.value.chain().setMeta('addToHistory', false).setContent(value, { emitUpdate: false, parseOptions }).run()
+    editor.value.chain().setMeta('addToHistory', false).setContent(prepareHTML(value), { emitUpdate: false, parseOptions }).run()
   }
 })
 

@@ -525,7 +525,7 @@ describe('table toolbar item', () => {
     expect(tableRows(wrapper)).toEqual([['th', 'th', 'th', 'th'], ...Array(2).fill(['td', 'td', 'td', 'td'])])
     expect(picker()).toBeNull()
     wrapper.vm.editor!.commands.insertContent('Name')
-    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toMatch(/<table[^]*?<th[^>]*><p>Name<\/p><\/th>/)
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toMatch(/<table[^]*?<th[^>]*>Name<\/th>/)
     wrapper.unmount()
   })
 
@@ -600,7 +600,7 @@ describe('column resizing', () => {
     window.dispatchEvent(new MouseEvent('mouseup', { clientX: 248 }))
     await nextFrames()
 
-    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toMatch(/<th colwidth="150"><p>a<\/p><\/th>[^]*<td colwidth="150"><p>c<\/p><\/td>/)
+    expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toMatch(/<th colwidth="150" width="150">a<\/th>[^]*<td colwidth="150" width="150">c<\/td>/)
     wrapper.unmount()
   })
 

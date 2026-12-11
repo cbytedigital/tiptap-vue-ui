@@ -1,4 +1,4 @@
-import { mergeAttributes, type AnyExtension, type Editor } from '@tiptap/core'
+import { mergeAttributes, type AnyExtension, type Attributes, type Editor, type Node } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
 import { BulletList, OrderedList } from '@tiptap/extension-list'
 import Subscript from '@tiptap/extension-subscript'
@@ -30,7 +30,7 @@ import { linkAction } from './core/link'
 import { LIST_STYLES, type ListName } from './core/lists'
 import { markAction, type Mark } from './core/marks'
 import { nodeAction, type NodeName } from './core/nodes'
-import { CELL_PROPERTY_ATTRIBUTES, insertTableAction } from './core/table'
+import { CELL_PROPERTY_ATTRIBUTES, insertTableAction, TABLE_HTML_ATTRIBUTES } from './core/table'
 import { alignAction, type TextAlignment } from './core/textAlign'
 
 export interface ToolbarItem {
@@ -116,12 +116,14 @@ const align = (name: string): ToolbarItem => ({
   extensions: textAlign,
 })
 
-const withCellProperties = (extension: typeof TableCell) =>
+const withAttributes = (extension: Node, attributes: Attributes) =>
   extension.extend({
     addAttributes() {
-      return { ...this.parent?.(), ...CELL_PROPERTY_ATTRIBUTES }
+      return { ...this.parent?.(), ...attributes }
     },
   })
+
+const CELL_ATTRIBUTES = { ...CELL_PROPERTY_ATTRIBUTES, ...TABLE_HTML_ATTRIBUTES.tableCell }
 
 const LIST_PARTS = ['listItem', 'listKeymap']
 
@@ -200,7 +202,12 @@ export const TOOLBAR_ITEMS = {
     component: TablePopover,
     isAvailable: insertTableAction.isAvailable,
     // Separately rather than TableKit, so an own extension of the same name replaces one.
-    extensions: [Table.configure({ resizable: true }), TableRow, withCellProperties(TableHeader), withCellProperties(TableCell)],
+    extensions: [
+      withAttributes(Table.configure({ resizable: true }), TABLE_HTML_ATTRIBUTES.table),
+      withAttributes(TableRow, TABLE_HTML_ATTRIBUTES.tableRow),
+      withAttributes(TableHeader, CELL_ATTRIBUTES),
+      withAttributes(TableCell, CELL_ATTRIBUTES),
+    ],
   },
 } satisfies Record<string, ToolbarItem>
 
