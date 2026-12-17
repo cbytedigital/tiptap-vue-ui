@@ -199,7 +199,7 @@ The glossary is in [`GLOSSARY.md`](GLOSSARY.md).
 
 This package is completely free to use. If it makes it to your production environment, we'd love it if you left us a Google review! ⭐
 
-You can find us here: [Google review CBYTE](https://www.google.com/maps/place//data=!4m3!3m2!1s0x47c6ff6b603148b1:0x5967c0e22d03b98c!12e1?source=g.page.m._&laa=merchant-review-solicitation)
+You can find us here: [Google review CBYTE](https://g.page/r/CYy5Ay3iwGdZEAE/review)
 
 ## License
 
