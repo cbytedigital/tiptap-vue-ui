@@ -12,7 +12,7 @@
     "jsx": "preserve",
     "types": ["vite/client", "node"],
     "paths": {
-      "tiptap-vue-ui": ["./src/index.ts"]
+      "@cbytedigital/tiptap-vue-ui": ["./src/index.ts"]
     }
   },
   "include": ["src", "playground", "tests", "vite.config.ts"]

@@ -13,6 +13,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.ts'],
-    alias: { 'tiptap-vue-ui': '/src/index.ts' },
+    alias: { '@cbytedigital/tiptap-vue-ui': '/src/index.ts' },
   },
 })

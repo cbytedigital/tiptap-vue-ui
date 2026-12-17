@@ -1,4 +1,4 @@
-# tiptap-vue-ui
+# @cbytedigital/tiptap-vue-ui
 
 Een complete werkbalk (toolbar) voor de [Tiptap 3](https://tiptap.dev)-editor in Vue 3. Je krijgt een volwaardige teksteditor met één component, zonder Tailwind of design system: alleen [reka-ui](https://reka-ui.com) en gewone CSS die je met variabelen aanpast.
 
@@ -27,7 +27,7 @@ Een complete werkbalk (toolbar) voor de [Tiptap 3](https://tiptap.dev)-editor in
 1. Installeer de package en de peer dependencies (pakketten die je app zelf levert en deelt met de editor):
 
    ```bash
-   npm install tiptap-vue-ui @tiptap/core @tiptap/pm @tiptap/vue-3 @tiptap/starter-kit @floating-ui/dom vue
+   npm install @cbytedigital/tiptap-vue-ui @tiptap/core @tiptap/pm @tiptap/vue-3 @tiptap/starter-kit @floating-ui/dom vue
    ```
 
    De Tiptap-extensies voor de werkbalk (tabellen, afbeeldingen, lijsten, enz.) worden automatisch meegeïnstalleerd.
@@ -35,9 +35,9 @@ Een complete werkbalk (toolbar) voor de [Tiptap 3](https://tiptap.dev)-editor in
 2. Importeer de stijlen één keer, bijvoorbeeld in `main.ts`:
 
    ```ts
-   import 'tiptap-vue-ui/style.css'
+   import '@cbytedigital/tiptap-vue-ui/style.css'
    // Alleen nodig als je app globale element-CSS heeft, zoals Bootstrap:
-   import 'tiptap-vue-ui/isolation.css'
+   import '@cbytedigital/tiptap-vue-ui/isolation.css'
    ```
 
 ## Snelle start
@@ -45,8 +45,8 @@ Een complete werkbalk (toolbar) voor de [Tiptap 3](https://tiptap.dev)-editor in
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RichTextEditor } from 'tiptap-vue-ui'
-import 'tiptap-vue-ui/style.css'
+import { RichTextEditor } from '@cbytedigital/tiptap-vue-ui'
+import '@cbytedigital/tiptap-vue-ui/style.css'
 
 const html = ref('<p>Hallo wereld!</p>')
 </script>
@@ -73,7 +73,7 @@ Beschikbare namen: `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `bloc
 Wil je zelf de groepen bepalen? Geef dan een lijst van groepen. Daarin passen ook eigen knoppen:
 
 ```ts
-import type { ToolbarEntry, ToolbarItem } from 'tiptap-vue-ui'
+import type { ToolbarEntry, ToolbarItem } from '@cbytedigital/tiptap-vue-ui'
 
 const insertVariable: ToolbarItem = {
   name: 'insertVariable',
@@ -126,7 +126,7 @@ Gebruik je een eigen `Link`-extensie? Zet dan `openOnClick: false`, zodat een kl
 Een *action* is één handeling in de editor, zoals "maak vet". Gebruik hem direct of reactief in een component:
 
 ```ts
-import { markAction, useEditorAction } from 'tiptap-vue-ui'
+import { markAction, useEditorAction } from '@cbytedigital/tiptap-vue-ui'
 
 markAction('bold').run(editor) // direct
 

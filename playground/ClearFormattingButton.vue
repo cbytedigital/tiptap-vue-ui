@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RemoveFormatting } from '@lucide/vue'
-import { defineAction, TtvToolbarButton, useEditorAction } from 'tiptap-vue-ui'
+import { defineAction, TtvToolbarButton, useEditorAction } from '@cbytedigital/tiptap-vue-ui'
 
 const clearFormatting = defineAction({
   label: 'Clear formatting',

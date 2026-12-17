@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watchEffect } from 'vue'
-import { DEFAULT_TOOLBAR, RichTextEditor, type ToolbarEntry } from 'tiptap-vue-ui'
-import isolationCss from 'tiptap-vue-ui/isolation.css?inline'
+import { DEFAULT_TOOLBAR, RichTextEditor, type ToolbarEntry } from '@cbytedigital/tiptap-vue-ui'
+import isolationCss from '@cbytedigital/tiptap-vue-ui/isolation.css?inline'
 import hostThemeCss from './host-theme.css?inline'
 import BrandButton from './BrandButton.vue'
 import ClearFormattingButton from './ClearFormattingButton.vue'
@@ -63,7 +63,7 @@ watchEffect(() => {
         Drop a complete rich text editor into any Vue 3 app. Headless reka-ui primitives and plain CSS: no Tailwind, no design system,
         and it holds up on host pages with their own global styles.
       </p>
-      <code class="hero__install">npm install tiptap-vue-ui</code>
+      <code class="hero__install">npm install @cbytedigital/tiptap-vue-ui</code>
     </section>
 
     <ul class="features">
