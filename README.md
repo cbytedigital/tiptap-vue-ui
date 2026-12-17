@@ -183,7 +183,7 @@ npm run dev   # opens the playground at http://localhost:5173
 - `toolbar` replaces the whole toolbar.
 - `toolbar-end` adds content at the end of the toolbar.
 
-## Contributing and license
+## Contributing
 
 To contribute, open an issue or a pull request. Run the checks first:
 
@@ -193,6 +193,14 @@ npm run typecheck
 npm run build
 ```
 
-The design decisions are in [`docs/adr`](docs/adr). The glossary is in [`GLOSSARY.md`](GLOSSARY.md).
+The glossary is in [`GLOSSARY.md`](GLOSSARY.md).
 
-Released under the [MIT License](LICENSE).
+## Reviewware
+
+This package is completely free to use. If it makes it to your production environment, we'd love it if you left us a Google review! ⭐
+
+You can find us here: [Google review CBYTE](https://g.page/r/CYy5Ay3iwGdZEAE/review)
+
+## License
+
+The MIT License (MIT). Please see [License File](LICENSE) for more information.
