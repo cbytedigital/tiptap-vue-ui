@@ -1,6 +1,6 @@
 {
   "name": "@cbytedigital/tiptap-vue-ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A portable toolbar UI for the Tiptap 3 editor in Vue 3",
   "keywords": [
     "tiptap",
