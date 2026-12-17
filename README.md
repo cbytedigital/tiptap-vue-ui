@@ -2,8 +2,6 @@
 
 A toolbar for the [Tiptap 3](https://tiptap.dev) editor in Vue 3. One component, `RichTextEditor`, gives you a text editor with a toolbar. The package needs no Tailwind and no design system. It uses [reka-ui](https://reka-ui.com) and plain CSS, which you adjust with CSS variables.
 
-![The editor with the full toolbar and formatted text](docs/images/demo-1.png)
-
 ## Features
 
 - `<RichTextEditor v-model="html" />` gives you an editor with a toolbar.
@@ -157,16 +155,7 @@ If you use Tailwind 4, put the `ttv` layer between `base` and `utilities`. Utili
 
 ## Demo
 
-![A table with the table menu above it and the cell properties popover](docs/images/demo-2.png)
-*Editing tables: rows, columns, merged cells, and cell color.*
-
-![The list menu with the choice of numbering styles](docs/images/demo-3.png)
-*Choosing a list style from one list button.*
-
-![The editor in the dark theme](docs/images/demo-4.png)
-*The dark theme with `color-scheme="dark"`.*
-
-To try the demo yourself, start the playground:
+To try the editor yourself, start the playground:
 
 ```bash
 npm install
