@@ -10,8 +10,8 @@ export default defineConfig({
   resolve: {
     alias: [
       // Allow a query suffix such as ?inline and keep it on the resolved path.
-      { find: /^tiptap-vue-ui\/(style|isolation)\.css(\?.*)?$/, replacement: `${src('styles/$1.css')}$2` },
-      { find: /^tiptap-vue-ui$/, replacement: src('index.ts') },
+      { find: /^@cbytedigital\/tiptap-vue-ui\/(style|isolation)\.css(\?.*)?$/, replacement: `${src('styles/$1.css')}$2` },
+      { find: /^@cbytedigital\/tiptap-vue-ui$/, replacement: src('index.ts') },
     ],
   },
 })

@@ -1,149 +1,155 @@
-# tiptap-vue-ui
+# @cbytedigital/tiptap-vue-ui
 
-Een complete werkbalk (toolbar) voor de [Tiptap 3](https://tiptap.dev)-editor in Vue 3. Je krijgt een volwaardige teksteditor met één component, zonder Tailwind of design system: alleen [reka-ui](https://reka-ui.com) en gewone CSS die je met variabelen aanpast.
+A toolbar for the [Tiptap 3](https://tiptap.dev) editor in Vue 3. One component, `RichTextEditor`, gives you a text editor with a toolbar. The package needs no Tailwind and no design system. It uses [reka-ui](https://reka-ui.com) and plain CSS, which you adjust with CSS variables.
 
-## Belangrijkste functies
+![The editor with the full toolbar and formatted text](docs/images/demo-1.png)
 
-- **Eén component**: `<RichTextEditor v-model="html" />` geeft een editor met werkbalk.
-- **Tekstopmaak**: vet, cursief, onderstreept, doorgehaald, code, sub- en superscript.
-- **Stijlen**: koppen, lettertype, lettergrootte, tekstkleur, achtergrondkleur en uitlijning.
-- **Lijsten**: opsommingen en genummerde lijsten met stijlen (•, ◦, ▪, 1., a., A., i., I.).
-- **Links**: invoegen, bewerken en verwijderen via een pop-up en een zwevend menu.
-- **Afbeeldingen**: uploaden naar je eigen server, of standaard als data-URL opslaan.
-- **Tabellen**: invoegen via een raster, rijen en kolommen beheren, cellen samenvoegen en celkleur instellen.
-- **Instelbare werkbalk**: kies welke knoppen je toont en voeg je eigen knoppen toe.
-- **Licht en donker thema**, toegankelijk via het toetsenbord.
-- **Werkt naast andere CSS**: de stijlen staan in een eigen CSS-laag, met een optionele isolatielaag voor o.a. Bootstrap.
+## Features
 
-## Installatie
+- `<RichTextEditor v-model="html" />` gives you an editor with a toolbar.
+- Text formatting: bold, italic, underline, strikethrough, code, subscript, and superscript.
+- Headings, font family, font size, text color, background color, and alignment.
+- Bulleted and numbered lists, with the styles •, ◦, ▪, 1., a., A., i., and I.
+- Links that you insert, edit, and remove through a popover and a floating menu.
+- Image upload to your own server. Without an upload function, the editor stores images as data URLs.
+- Tables that you insert from a grid, with controls to add and remove rows and columns, merge cells, and set cell colors.
+- A toolbar that you compose yourself, including your own buttons.
+- A light theme and a dark theme.
+- Full keyboard control.
+- Styles in their own CSS layer, with an optional isolation layer against global CSS such as Bootstrap.
 
-**Vereisten**
+## Installation
 
-- Node.js 20.19 of hoger en npm
-- Een Vue 3.5-project (bijvoorbeeld met Vite)
+You need:
 
-**Stappen**
+- Node.js 20.19 or later, with npm
+- A Vue 3.5 project, for example one built with Vite
 
-1. Installeer de package en de peer dependencies (pakketten die je app zelf levert en deelt met de editor):
+Install the editor in two steps:
+
+1. Install the package and its peer dependencies. Peer dependencies are the packages that your app provides and shares with the editor.
 
    ```bash
-   npm install tiptap-vue-ui @tiptap/core @tiptap/pm @tiptap/vue-3 @tiptap/starter-kit @floating-ui/dom vue
+   npm install @cbytedigital/tiptap-vue-ui @tiptap/core @tiptap/pm @tiptap/vue-3 @tiptap/starter-kit @floating-ui/dom vue
    ```
 
-   De Tiptap-extensies voor de werkbalk (tabellen, afbeeldingen, lijsten, enz.) worden automatisch meegeïnstalleerd.
+   npm also installs the Tiptap extensions that the toolbar uses, such as the ones for tables, images, and lists.
 
-2. Importeer de stijlen één keer, bijvoorbeeld in `main.ts`:
+2. Import the styles once, for example in `main.ts`:
 
    ```ts
-   import 'tiptap-vue-ui/style.css'
-   // Alleen nodig als je app globale element-CSS heeft, zoals Bootstrap:
-   import 'tiptap-vue-ui/isolation.css'
+   import '@cbytedigital/tiptap-vue-ui/style.css'
+   // Only needed if your app has global element CSS, such as Bootstrap:
+   import '@cbytedigital/tiptap-vue-ui/isolation.css'
    ```
 
-## Snelle start
+## Quick start
 
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RichTextEditor } from 'tiptap-vue-ui'
-import 'tiptap-vue-ui/style.css'
+import { RichTextEditor } from '@cbytedigital/tiptap-vue-ui'
+import '@cbytedigital/tiptap-vue-ui/style.css'
 
-const html = ref('<p>Hallo wereld!</p>')
+const html = ref('<p>Hello world!</p>')
 </script>
 
 <template>
-  <RichTextEditor v-model="html" label="Beschrijving" />
+  <RichTextEditor v-model="html" label="Description" />
 </template>
 ```
 
-`html` bevat altijd de actuele inhoud als HTML-string. Opgeslagen HTML laadt ongewijzigd terug, inclusief witruimte.
+`html` always holds the current content as an HTML string. Saved HTML loads back unchanged, whitespace included.
 
-## Gebruik
+## Usage
 
-### Werkbalk aanpassen
+### Customize the toolbar
 
-Geef een lijst met namen mee om alleen die knoppen te tonen. Volgorde en groepering volgen de standaardindeling. Een lege lijst verbergt de werkbalk.
+To show only some buttons, pass a list of names. The order and the groups come from `DEFAULT_TOOLBAR`. An empty list hides the toolbar.
 
 ```vue
 <RichTextEditor v-model="html" :toolbar="['undo', 'redo', 'bold', 'italic', 'link']" />
 ```
 
-Beschikbare namen: `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `subscript`, `superscript`, `link`, `fontFamily`, `fontSize`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image`, `table`.
+The toolbar accepts these names: `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `subscript`, `superscript`, `link`, `fontFamily`, `fontSize`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image`, and `table`.
 
-Wil je zelf de groepen bepalen? Geef dan een lijst van groepen. Daarin passen ook eigen knoppen:
+To set the groups yourself, pass a list of groups. A group can also hold your own buttons:
 
 ```ts
-import type { ToolbarEntry, ToolbarItem } from 'tiptap-vue-ui'
+import type { ToolbarEntry, ToolbarItem } from '@cbytedigital/tiptap-vue-ui'
 
 const insertVariable: ToolbarItem = {
   name: 'insertVariable',
   component: InsertVariableButton,
   props: { variables },
-  extensions: [Variable], // wordt alleen geladen als de knop in de werkbalk staat
-  isAvailable: (editor) => !!editor.schema.nodes.variable, // optioneel
+  extensions: [Variable], // loaded only when the button is in the toolbar
+  isAvailable: (editor) => !!editor.schema.nodes.variable, // optional
 }
 
 const toolbar: ToolbarEntry[][] = [['undo', 'redo'], ['bold', 'italic', 'link'], [insertVariable]]
 ```
 
-Goed om te weten:
+Two rules apply to every toolbar:
 
-- Elke knop laadt zelf de extensies die hij nodig heeft. Laat je een knop weg, dan verdwijnt ook die opmaak (inclusief sneltoetsen).
-- De werkbalk wordt één keer gelezen. Wijzig je hem later, geef de editor dan een nieuwe `:key`.
+- Each button loads the extensions it needs. When you leave out a button, its formatting and its keyboard shortcuts go away too.
+- The editor reads `toolbar` once, when it is created. To change the toolbar later, give the editor a new `:key`.
 
-### Afbeeldingen uploaden
+### Upload images
 
-Standaard slaat de editor afbeeldingen op als data-URL in de HTML. Upload ze liever naar je eigen server:
+Without `upload-image`, the editor stores images as data URLs in the HTML. To upload images to your own server, pass an upload function:
 
 ```vue
 <RichTextEditor v-model="html" :upload-image="(file) => api.upload(file)" />
 ```
 
-De functie krijgt een `File` en geeft een Promise met de URL terug. Bestanden die geen afbeelding zijn, worden geweigerd.
+The function receives a `File` and returns a Promise that resolves to the URL. The editor rejects files that are not images.
 
-### HTML uit e-mails en andere editors
+### HTML from e-mails and other editors
 
-De editor laadt ook HTML die hij niet zelf maakte, zoals de body van een e-mailtemplate:
+The editor also loads HTML that it did not create, such as the body of an e-mail template. It handles that HTML as follows:
 
-- **Tabellen** houden hun HTML-attributen: `style`, `class`, `width`, `border`, `cellpadding`, `cellspacing`, `bgcolor`, `align` en `role` op de tabel, `style` en `class` op rijen, en `style`, `class`, `width`, `height`, `bgcolor` en `valign` op cellen. Versleep je een kolom, dan krijgen de cellen die breedte als `width`.
-- **Een cel met één gewone alinea** wordt opgeslagen als `<td>tekst</td>`, net als in CKEditor.
-- **Opmaak van de bron** telt niet mee: inspringing en regeleinden tussen tags en commentaar worden genegeerd. Een spatie of `&nbsp;` in de tekst blijft staan, net als alles in `<pre>`.
+- Tables keep their HTML attributes. On the table, these are `style`, `class`, `width`, `border`, `cellpadding`, `cellspacing`, `bgcolor`, `align`, and `role`. On rows, these are `style` and `class`. On cells, these are `style`, `class`, `width`, `height`, `bgcolor`, and `valign`.
+- When you drag a column border, the cells get the new width as `width`.
+- The editor saves a cell that holds one plain paragraph as `<td>text</td>`, the same as CKEditor does.
+- The editor ignores the formatting of the source: indentation, line breaks between tags, and comments. A space or `&nbsp;` in the text stays, and so does everything inside `<pre>`.
 
-`style` en `class` op alinea's, koppen en lijsten verdwijnen nog wel.
+The editor still drops `style` and `class` on paragraphs, headings, and lists.
 
-### Eigen extensies
+### Add your own extensions
 
-Voeg Tiptap-extensies toe via `extensions`. Een extensie met dezelfde naam als een ingebouwde vervangt die.
+Add Tiptap extensions through `extensions`. An extension with the same name as a built-in extension replaces the built-in one.
 
 ```vue
 <RichTextEditor v-model="html" :extensions="[MyExtension]" />
 ```
 
-Gebruik je een eigen `Link`-extensie? Zet dan `openOnClick: false`, zodat een klik in een link die niet opent.
+If you pass your own `Link` extension, set `openOnClick: false`. Otherwise a click on a link in the text opens it.
 
-### Eigen knoppen bouwen
+### Build your own buttons
 
-Een *action* is één handeling in de editor, zoals "maak vet". Gebruik hem direct of reactief in een component:
+An action is one operation in the editor, such as "make bold". You run an action directly, or reactively in a component:
 
 ```ts
-import { markAction, useEditorAction } from 'tiptap-vue-ui'
+import { markAction, useEditorAction } from '@cbytedigital/tiptap-vue-ui'
 
 markAction('bold').run(editor) // direct
 
-const { isVisible, canRun, isActive, run } = useEditorAction(() => markAction('bold')) // reactief
+const { isVisible, canRun, isActive, run } = useEditorAction(() => markAction('bold')) // reactive
 ```
 
-Maak een eigen action met `defineAction` en een knop met `TtvToolbarButton`. Zie [`playground/ClearFormattingButton.vue`](playground/ClearFormattingButton.vue) voor een compleet voorbeeld. Plaats de knop in de `toolbar`-indeling of na de werkbalk met de slot `toolbar-end`.
+Create your own action with `defineAction` and a button with `TtvToolbarButton`. [`playground/ClearFormattingButton.vue`](playground/ClearFormattingButton.vue) is a complete example. Put the button in `toolbar`, or at the end of the toolbar with the `toolbar-end` slot.
 
-Alle losse componenten (`MarkButton`, `LinkPopover`, `TablePopover`, enz.) zijn ook apart te importeren als je een eigen editor bouwt. `getToolbarExtensions(resolveToolbar(spec))` geeft dan de bijbehorende extensies.
+If you build your own editor, you can also import the separate components, such as `MarkButton`, `LinkPopover`, and `TablePopover`. `getToolbarExtensions(resolveToolbar(spec))` then returns the extensions that your toolbar needs.
 
-### Uiterlijk aanpassen
+### Change the appearance
 
-1. **Variabelen**: overschrijf de `--ttv-*` CSS-variabelen op `.ttv-root` (en `.ttv-portal` voor menu's).
-2. **Klassen per onderdeel**: `:ui="{ root: '…', toolbar: '…', content: '…' }"`.
-3. **Eigen basiscomponenten**: `:components="{ Button: MyButton, Separator: MySeparator }"`.
+You can change the appearance at three levels:
 
-Gebruik je Tailwind 4? Zet de editor-laag tussen `base` en `utilities`, zodat utility-klassen blijven winnen:
+- Override the `--ttv-*` CSS variables on `.ttv-root`. Menus and popovers render outside the editor, so set the variables on `.ttv-portal` too.
+- Pass CSS classes per part: `:ui="{ root: '…', toolbar: '…', content: '…' }"`.
+- Replace the base components: `:components="{ Button: MyButton, Separator: MySeparator }"`.
+
+If you use Tailwind 4, put the `ttv` layer between `base` and `utilities`. Utility classes then win over the editor styles:
 
 ```css
 @layer theme, base, ttv, components, utilities;
@@ -151,46 +157,46 @@ Gebruik je Tailwind 4? Zet de editor-laag tussen `base` en `utilities`, zodat ut
 
 ## Demo
 
-![De editor met de volledige werkbalk en opgemaakte tekst](docs/images/demo-1.png)
-*De editor met de standaardwerkbalk in het lichte thema.*
+![A table with the table menu above it and the cell properties popover](docs/images/demo-2.png)
+*Editing tables: rows, columns, merged cells, and cell color.*
 
-![Een tabel met het tabelmenu boven de tabel en de pop-up voor celeigenschappen](docs/images/demo-2.png)
-*Tabellen bewerken: rijen, kolommen, samenvoegen en celkleur.*
+![The list menu with the choice of numbering styles](docs/images/demo-3.png)
+*Choosing a list style from one list button.*
 
-![Het lijstmenu met de keuze uit nummeringsstijlen](docs/images/demo-3.png)
-*Lijststijlen kiezen vanuit één lijstknop.*
+![The editor in the dark theme](docs/images/demo-4.png)
+*The dark theme with `color-scheme="dark"`.*
 
-![De editor in het donkere thema](docs/images/demo-4.png)
-*Het donkere thema via `color-scheme="dark"`.*
-
-Probeer de demo zelf:
+To try the demo yourself, start the playground:
 
 ```bash
 npm install
-npm run dev   # opent de playground op http://localhost:5173
+npm run dev   # opens the playground at http://localhost:5173
 ```
 
-## Configuratie
+## Configuration
 
-Props van `RichTextEditor`:
+`RichTextEditor` has these props:
 
-| Prop | Type | Standaard | Beschrijving |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `v-model` | `string` | `''` | De inhoud als HTML. |
-| `toolbar` | `ToolbarSpec` | `DEFAULT_TOOLBAR` | Welke knoppen de werkbalk toont, en in welke groepen. |
-| `extensions` | `AnyExtension[]` | `[]` | Extra of vervangende Tiptap-extensies. |
-| `editable` | `boolean` | `true` | Of de gebruiker de tekst kan bewerken. |
-| `color-scheme` | `'light' \| 'dark'` | `'light'` | Licht of donker thema. |
-| `label` | `string` | `'Rich text editor'` | Toegankelijke naam van het tekstveld (voor schermlezers). |
-| `upload-image` | `(file: File) => Promise<string>` | data-URL | Uploadt een afbeelding en geeft de URL terug. |
-| `ui` | `{ root?, toolbar?, content? }` | — | Extra CSS-klassen per onderdeel. |
-| `components` | `Partial<TtvComponents>` | ingebouwd | Vervangt basiscomponenten zoals `Button` en `Separator`. |
+| `v-model` | `string` | `''` | The content as HTML. |
+| `toolbar` | `ToolbarSpec` | `DEFAULT_TOOLBAR` | The toolbar buttons and their groups. |
+| `extensions` | `AnyExtension[]` | `[]` | Extra or replacement Tiptap extensions. |
+| `editable` | `boolean` | `true` | Whether the user can edit the text. |
+| `color-scheme` | `'light' \| 'dark'` | `'light'` | The light or dark theme. |
+| `label` | `string` | `'Rich text editor'` | The name of the text field for screen readers. |
+| `upload-image` | `(file: File) => Promise<string>` | data URL | Uploads an image and returns its URL. |
+| `ui` | `{ root?, toolbar?, content? }` | none | Extra CSS classes per part. |
+| `components` | `Partial<TtvComponents>` | built-in | Replaces base components such as `Button` and `Separator`. |
 
-Slots: `toolbar` (vervangt de hele werkbalk) en `toolbar-end` (extra inhoud achteraan). Beide krijgen `editor` mee.
+`RichTextEditor` has two slots. Both receive `editor`.
 
-## Bijdragen en licentie
+- `toolbar` replaces the whole toolbar.
+- `toolbar-end` adds content at the end of the toolbar.
 
-Bijdragen zijn welkom. Open een issue of pull request en draai vooraf de controles:
+## Contributing and license
+
+To contribute, open an issue or a pull request. Run the checks first:
 
 ```bash
 npm test
@@ -198,6 +204,6 @@ npm run typecheck
 npm run build
 ```
 
-Ontwerpkeuzes staan in [`docs/adr`](docs/adr) en de woordenlijst in [`GLOSSARY.md`](GLOSSARY.md).
+The design decisions are in [`docs/adr`](docs/adr). The glossary is in [`GLOSSARY.md`](GLOSSARY.md).
 
-Uitgebracht onder de [MIT-licentie](package.json).
+Released under the [MIT License](LICENSE).
