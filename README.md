@@ -1,4 +1,8 @@
 # @cbytedigital/tiptap-vue-ui
+[![Vue version](https://img.shields.io/npm/dependency-version/@cbytedigital/tiptap-vue-ui/peer/vue.svg)](https://www.npmjs.com/package/@cbytedigital/tiptap-vue-ui)
+[![Latest version on npm](https://img.shields.io/npm/v/@cbytedigital/tiptap-vue-ui.svg)](https://www.npmjs.com/package/@cbytedigital/tiptap-vue-ui)
+[![Software License](https://img.shields.io/npm/l/@cbytedigital/tiptap-vue-ui.svg)](LICENSE)
+[![Total Downloads](https://img.shields.io/npm/dt/@cbytedigital/tiptap-vue-ui.svg)](https://www.npmjs.com/package/@cbytedigital/tiptap-vue-ui)
 
 A toolbar for the [Tiptap 3](https://tiptap.dev) editor in Vue 3. One component, `RichTextEditor`, gives you a text editor with a toolbar. The package needs no Tailwind and no design system. It uses [reka-ui](https://reka-ui.com) and plain CSS, which you adjust with CSS variables.
 
