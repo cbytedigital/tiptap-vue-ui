@@ -47,7 +47,8 @@
     "build": "vite build && vue-tsc -p tsconfig.build.json && cp src/styles/*.css dist/",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "sync:github": "sh scripts/sync-github.sh"
   },
   "dependencies": {
     "@lucide/vue": "1.86.0",
