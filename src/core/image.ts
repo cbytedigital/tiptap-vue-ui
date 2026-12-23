@@ -4,6 +4,8 @@ import { defineAction } from './action'
 
 export type ImageUpload = (file: File) => Promise<string>
 
+export type ImageErrorHandler = (error: unknown, file: File) => void
+
 export interface ImageSource {
   src: string
   alt?: string
@@ -21,6 +23,14 @@ export const imageAction = defineAction<ImageSource>({
     return (code ? chain.insertContentAt(code.pos + code.node.nodeSize, { type: 'image', attrs: { src, alt } }) : chain.setImage({ src, alt })).run()
   },
 })
+
+export const isImage = ({ type }: File) => type.startsWith('image/')
+
+export const assertImage = (file: File) => {
+  if (!isImage(file)) {
+    throw new TypeError(`${file.name} is not an image`)
+  }
+}
 
 export const readFileAsDataUrl: ImageUpload = (file) =>
   new Promise((resolve, reject) => {

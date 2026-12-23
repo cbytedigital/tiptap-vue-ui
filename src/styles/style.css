@@ -472,6 +472,21 @@
     outline-offset: 2px;
   }
 
+  .ttv-image-placeholder {
+    margin: 1em 0;
+    padding: 1.5em 1em;
+    overflow: hidden;
+    font-size: 0.875em;
+    color: var(--ttv-muted);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    user-select: none;
+    background: var(--ttv-hover-bg);
+    border: 1px dashed var(--ttv-border);
+    border-radius: var(--ttv-radius);
+  }
+
   .ttv-content .tableWrapper {
     margin: 1em 0;
     overflow-x: auto;

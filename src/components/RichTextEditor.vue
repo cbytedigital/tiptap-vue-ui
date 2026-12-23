@@ -3,9 +3,10 @@ import type { AnyExtension } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import { computed, watch } from 'vue'
-import { provideColorScheme, provideImageUpload, provideTiptapEditor, provideTtvComponents, type ColorScheme, type TtvComponents } from '../context'
+import { provideColorScheme, provideImageError, provideImageUpload, provideTiptapEditor, provideTtvComponents, type ColorScheme, type TtvComponents } from '../context'
 import { getEditorHTML, prepareHTML } from '../core/html'
-import type { ImageUpload } from '../core/image'
+import { readFileAsDataUrl, type ImageErrorHandler, type ImageUpload } from '../core/image'
+import { DISCARD_PENDING_IMAGES, ImageDrop } from '../core/imageDrop'
 import { DEFAULT_TOOLBAR, getToolbarExtensions, resolveToolbar, TOOLBAR_ITEMS, type ToolbarSpec } from '../toolbar'
 import LinkBubbleMenu from './LinkBubbleMenu.vue'
 import TableBubbleMenu from './TableBubbleMenu.vue'
@@ -29,7 +30,11 @@ const props = withDefaults(
   { extensions: () => [], editable: true, colorScheme: 'light', toolbar: () => DEFAULT_TOOLBAR, label: 'Rich text editor' },
 )
 
+const emit = defineEmits<{ 'image-error': [error: unknown, file: File] }>()
+
 const model = defineModel<string>({ default: '' })
+
+const onImageError: ImageErrorHandler = (error, file) => emit('image-error', error, file)
 
 const layout = resolveToolbar(props.toolbar)
 const loaded = getToolbarExtensions(layout)
@@ -44,7 +49,13 @@ const editor = useEditor({
   editorProps: { attributes: () => ({ 'aria-label': props.label }) },
   extensions: [
     StarterKit.configure({ link: { openOnClick: false }, ...loaded.starterKit }),
-    ...loaded.extensions.filter(({ name }) => !own.includes(name)),
+    ...loaded.extensions
+      .filter(({ name }) => !own.includes(name))
+      .map((extension) =>
+        extension === ImageDrop
+          ? ImageDrop.configure({ upload: (file) => (props.uploadImage ?? readFileAsDataUrl)(file), onError: onImageError })
+          : extension,
+      ),
     ...props.extensions,
   ],
   onUpdate: ({ editor }) => {
@@ -55,7 +66,7 @@ const editor = useEditor({
 watch(model, (value) => {
   if (editor.value && value !== getEditorHTML(editor.value)) {
     // Out of the history: undo must not bring back the document the host replaced.
-    editor.value.chain().setMeta('addToHistory', false).setContent(prepareHTML(value), { emitUpdate: false, parseOptions }).run()
+    editor.value.chain().setMeta('addToHistory', false).setMeta(DISCARD_PENDING_IMAGES, true).setContent(prepareHTML(value), { emitUpdate: false, parseOptions }).run()
   }
 })
 
@@ -83,6 +94,7 @@ provideTiptapEditor(editor)
 provideTtvComponents(() => props.components)
 provideColorScheme(() => props.colorScheme)
 provideImageUpload(() => props.uploadImage)
+provideImageError(onImageError)
 
 defineExpose({ editor })
 </script>

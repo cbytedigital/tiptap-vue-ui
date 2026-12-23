@@ -3,7 +3,7 @@ import type { Editor } from '@tiptap/core'
 import { ImagePlus } from '@lucide/vue'
 import { ref } from 'vue'
 import { useImageUpload } from '../composables/useImageUpload'
-import { useProvidedImageUpload } from '../context'
+import { useProvidedImageError, useProvidedImageUpload } from '../context'
 import { readFileAsDataUrl, type ImageUpload } from '../core/image'
 import TtvToolbarButton from './TtvToolbarButton.vue'
 
@@ -16,6 +16,7 @@ const emit = defineEmits<{ error: [error: unknown] }>()
 
 const fileInput = ref<HTMLInputElement>()
 const providedUpload = useProvidedImageUpload()
+const onProvidedError = useProvidedImageError()
 
 const { isVisible, canInsert, label, uploadImage } = useImageUpload({
   editor: () => props.editor,
@@ -35,6 +36,7 @@ const onChange = async () => {
     await uploadImage(file)
   } catch (error) {
     emit('error', error)
+    onProvidedError?.(error, file)
   } finally {
     input.value = ''
   }
