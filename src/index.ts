@@ -13,9 +13,11 @@ export {
   readFileAsDataUrl,
   removeImageAction,
   shouldShowImageBubble,
+  type ImageErrorHandler,
   type ImageSource,
   type ImageUpload,
 } from './core/image'
+export { DISCARD_PENDING_IMAGES, hasPendingImages, ImageDrop, type ImageDropOptions } from './core/imageDrop'
 export { getLinkRange, linkAction, normalizeHref, shouldShowLinkBubble } from './core/link'
 export { LIST_STYLES, listStyleAction, type ListName, type ListStyleOption } from './core/lists'
 export { markAction, type Mark } from './core/marks'

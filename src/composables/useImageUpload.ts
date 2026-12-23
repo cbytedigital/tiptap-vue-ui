@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { imageAction, readFileAsDataUrl, type ImageUpload } from '../core/image'
+import { assertImage, imageAction, readFileAsDataUrl, type ImageUpload } from '../core/image'
 import { useEditorAction, type UseEditorActionOptions } from './useEditorAction'
 
 export interface UseImageUploadOptions extends UseEditorActionOptions {
@@ -17,9 +17,7 @@ export const useImageUpload = ({ upload = readFileAsDataUrl, ...options }: UseIm
     }
 
     // accept="image/*" is only a hint: the file dialog can still pick any file.
-    if (!file.type.startsWith('image/')) {
-      throw new TypeError(`${file.name} is not an image`)
-    }
+    assertImage(file)
 
     isUploading.value = true
 

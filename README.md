@@ -13,7 +13,7 @@ A toolbar for the [Tiptap 3](https://tiptap.dev) editor in Vue 3. One component,
 - Headings, font family, font size, text color, background color, and alignment.
 - Bulleted and numbered lists, with the styles •, ◦, ▪, 1., a., A., i., and I.
 - Links that you insert, edit, and remove through a popover and a floating menu.
-- Image upload to your own server. Without an upload function, the editor stores images as data URLs.
+- Images that you pick, drop, or paste, with upload to your own server. Without an upload function, the editor stores images as data URLs.
 - Images that you resize by dragging a corner, with alt text that you edit in a floating menu.
 - Tables that you insert from a grid, with controls to add and remove rows and columns, merge cells, and set cell colors.
 - A toolbar that you compose yourself, including your own buttons.
@@ -107,6 +107,16 @@ Without `upload-image`, the editor stores images as data URLs in the HTML. To up
 
 The function receives a `File` and returns a Promise that resolves to the URL. The editor rejects files that are not images.
 
+Users can also drop image files onto the editor, or paste an image such as a screenshot. This uses the same function and comes with the `image` toolbar item. A placeholder marks the position during the upload. It is never part of the HTML. If the clipboard also holds HTML, as with text from Word or Excel, the editor pastes the HTML instead of the picture.
+
+To tell the user that an image failed, listen for `image-error`. It fires for the image button, drop, and paste:
+
+```vue
+<RichTextEditor v-model="html" :upload-image="upload" @image-error="(error, file) => notify(`${file.name} failed`)" />
+```
+
+Pass an upload function if users add large or many images: data URLs make the HTML very large.
+
 ### Resize images and edit alt text
 
 Select an image to resize it, edit its alt text, or remove it:
@@ -192,6 +202,8 @@ npm run dev   # opens the playground at http://localhost:5173
 | `upload-image` | `(file: File) => Promise<string>` | data URL | Uploads an image and returns its URL. |
 | `ui` | `{ root?, toolbar?, content? }` | none | Extra CSS classes per part. |
 | `components` | `Partial<TtvComponents>` | built-in | Replaces base components such as `Button` and `Separator`. |
+
+`RichTextEditor` emits `image-error` with `(error: unknown, file: File)` when an image is rejected or its upload fails.
 
 `RichTextEditor` has two slots. Both receive `editor`.
 

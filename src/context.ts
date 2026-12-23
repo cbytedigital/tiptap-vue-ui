@@ -1,5 +1,5 @@
 import type { Editor } from '@tiptap/core'
-import type { ImageUpload } from './core/image'
+import type { ImageErrorHandler, ImageUpload } from './core/image'
 import { computed, inject, provide, toValue, type Component, type ComputedRef, type InjectionKey, type MaybeRefOrGetter } from 'vue'
 
 export type ColorScheme = 'light' | 'dark'
@@ -13,6 +13,7 @@ const EditorKey: InjectionKey<ComputedRef<Editor | undefined>> = Symbol('ttv-edi
 const ComponentsKey: InjectionKey<ComputedRef<Partial<TtvComponents>>> = Symbol('ttv-components')
 const ColorSchemeKey: InjectionKey<ComputedRef<ColorScheme>> = Symbol('ttv-color-scheme')
 const ImageUploadKey: InjectionKey<ComputedRef<ImageUpload | undefined>> = Symbol('ttv-image-upload')
+const ImageErrorKey: InjectionKey<ImageErrorHandler> = Symbol('ttv-image-error')
 
 export const provideTiptapEditor = (editor: MaybeRefOrGetter<Editor | undefined>) =>
   provide(EditorKey, computed(() => toValue(editor)))
@@ -40,3 +41,7 @@ export const provideImageUpload = (upload: MaybeRefOrGetter<ImageUpload | undefi
   provide(ImageUploadKey, computed(() => toValue(upload)))
 
 export const useProvidedImageUpload = () => inject(ImageUploadKey, undefined)
+
+export const provideImageError = (onError: ImageErrorHandler) => provide(ImageErrorKey, onError)
+
+export const useProvidedImageError = () => inject(ImageErrorKey, undefined)

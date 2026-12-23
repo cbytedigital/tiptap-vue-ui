@@ -25,6 +25,7 @@ import { fontSizeAction } from './core/fontSize'
 import { headingAction } from './core/headings'
 import { historyAction, type HistoryStep } from './core/history'
 import { imageAction } from './core/image'
+import { ImageDrop } from './core/imageDrop'
 import { ResizableImage } from './core/imageResize'
 import { linkAction } from './core/link'
 import { LIST_STYLES, type ListName } from './core/lists'
@@ -195,7 +196,7 @@ export const TOOLBAR_ITEMS = {
     name: 'image',
     component: ImageUploadButton,
     isAvailable: imageAction.isAvailable,
-    extensions: [ResizableImage.configure({ allowBase64: true })],
+    extensions: [ResizableImage.configure({ allowBase64: true }), ImageDrop],
   },
   table: {
     name: 'table',
