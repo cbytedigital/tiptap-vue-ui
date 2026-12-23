@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/core'
 import type { ImageErrorHandler, ImageUpload } from './core/image'
-import { computed, inject, provide, toValue, type Component, type ComputedRef, type InjectionKey, type MaybeRefOrGetter } from 'vue'
+import { computed, inject, provide, ref, toValue, type Component, type ComputedRef, type InjectionKey, type MaybeRefOrGetter, type Ref } from 'vue'
 
 export type ColorScheme = 'light' | 'dark'
 
@@ -9,11 +9,19 @@ export interface TtvComponents {
   Separator: Component
 }
 
+export interface SourceView {
+  isOpen: Readonly<Ref<boolean>>
+  canToggle: Readonly<Ref<boolean>>
+  toggle: () => void
+}
+
 const EditorKey: InjectionKey<ComputedRef<Editor | undefined>> = Symbol('ttv-editor')
 const ComponentsKey: InjectionKey<ComputedRef<Partial<TtvComponents>>> = Symbol('ttv-components')
 const ColorSchemeKey: InjectionKey<ComputedRef<ColorScheme>> = Symbol('ttv-color-scheme')
 const ImageUploadKey: InjectionKey<ComputedRef<ImageUpload | undefined>> = Symbol('ttv-image-upload')
 const ImageErrorKey: InjectionKey<ImageErrorHandler> = Symbol('ttv-image-error')
+const ImageUploadCountKey: InjectionKey<Ref<number>> = Symbol('ttv-image-upload-count')
+const SourceViewKey: InjectionKey<SourceView> = Symbol('ttv-source-view')
 
 export const provideTiptapEditor = (editor: MaybeRefOrGetter<Editor | undefined>) =>
   provide(EditorKey, computed(() => toValue(editor)))
@@ -45,3 +53,12 @@ export const useProvidedImageUpload = () => inject(ImageUploadKey, undefined)
 export const provideImageError = (onError: ImageErrorHandler) => provide(ImageErrorKey, onError)
 
 export const useProvidedImageError = () => inject(ImageErrorKey, undefined)
+
+/** The number of images that image buttons are uploading, for the source view, which would lose them. */
+export const provideImageUploadCount = (count: Ref<number>) => provide(ImageUploadCountKey, count)
+
+export const useImageUploadCount = () => inject(ImageUploadCountKey, () => ref(0), true)
+
+export const provideSourceView = (view: SourceView) => provide(SourceViewKey, view)
+
+export const useSourceView = () => inject(SourceViewKey, undefined)

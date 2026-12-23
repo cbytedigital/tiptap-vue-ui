@@ -2,11 +2,22 @@
 import type { AnyExtension } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
-import { computed, watch } from 'vue'
-import { provideColorScheme, provideImageError, provideImageUpload, provideTiptapEditor, provideTtvComponents, type ColorScheme, type TtvComponents } from '../context'
-import { getEditorHTML, prepareHTML } from '../core/html'
+import { closeHistory } from '@tiptap/pm/history'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import {
+  provideColorScheme,
+  provideImageError,
+  provideImageUpload,
+  provideImageUploadCount,
+  provideSourceView,
+  provideTiptapEditor,
+  provideTtvComponents,
+  type ColorScheme,
+  type TtvComponents,
+} from '../context'
+import { getEditorHTML, indentHTML, prepareHTML } from '../core/html'
 import { readFileAsDataUrl, type ImageErrorHandler, type ImageUpload } from '../core/image'
-import { DISCARD_PENDING_IMAGES, ImageDrop } from '../core/imageDrop'
+import { DISCARD_PENDING_IMAGES, hasPendingImages, ImageDrop } from '../core/imageDrop'
 import { DEFAULT_TOOLBAR, getToolbarExtensions, resolveToolbar, TOOLBAR_ITEMS, type ToolbarSpec } from '../toolbar'
 import ImageBubbleMenu from './ImageBubbleMenu.vue'
 import LinkBubbleMenu from './LinkBubbleMenu.vue'
@@ -68,8 +79,61 @@ watch(model, (value) => {
   if (editor.value && value !== getEditorHTML(editor.value)) {
     // Out of the history: undo must not bring back the document the host replaced.
     editor.value.chain().setMeta('addToHistory', false).setMeta(DISCARD_PENDING_IMAGES, true).setContent(prepareHTML(value), { emitUpdate: false, parseOptions }).run()
+
+    if (isSourceOpen.value) loadSource()
   }
 })
+
+const isSourceOpen = ref(false)
+const source = ref('')
+const sourceField = useTemplateRef('sourceField')
+const uploadCount = ref(0)
+let appliedSource = ''
+
+const loadSource = () => {
+  appliedSource = source.value = indentHTML(getEditorHTML(editor.value!))
+}
+
+const applySource = () => {
+  if (!props.editable || source.value === appliedSource) {
+    return
+  }
+
+  appliedSource = source.value
+  editor.value!
+    .chain()
+    // An undo step of its own, not merged with typing just before it.
+    .command(({ tr }) => !!closeHistory(tr))
+    .setContent(prepareHTML(source.value), { parseOptions })
+    .run()
+}
+
+const canToggleSource = computed(
+  () => isSourceOpen.value || (!!editor.value && props.editable && !uploadCount.value && !hasPendingImages(editor.value.state)),
+)
+
+const toggleSource = async () => {
+  if (!canToggleSource.value) {
+    return
+  }
+
+  if (isSourceOpen.value) {
+    applySource()
+  } else {
+    loadSource()
+  }
+
+  isSourceOpen.value = !isSourceOpen.value
+  await nextTick()
+
+  if (isSourceOpen.value) {
+    // Before the focus, which scrolls to the cursor: at the end otherwise.
+    sourceField.value?.setSelectionRange(0, 0)
+    sourceField.value?.focus()
+  } else {
+    editor.value?.commands.focus()
+  }
+}
 
 watch(
   () => props.label,
@@ -77,8 +141,16 @@ watch(
 )
 
 watch(
-  () => props.editable,
-  (editable) => editor.value?.setEditable(editable),
+  () => props.editable && !isSourceOpen.value,
+  (editable) => {
+    const current = editor.value
+    if (!current) return
+
+    // Without an update or a transaction: either could emit a new `v-model`, such as with StarterKit's trailing paragraph.
+    current.setEditable(editable, false)
+    // This event makes the toolbar follow: Tiptap refreshes its reactive state on it.
+    current.emit('beforeTransaction', { editor: current, transaction: current.state.tr, nextState: current.state })
+  },
 )
 
 const groups = computed(() =>
@@ -97,6 +169,8 @@ provideTtvComponents(() => props.components)
 provideColorScheme(() => props.colorScheme)
 provideImageUpload(() => props.uploadImage)
 provideImageError(onImageError)
+provideImageUploadCount(uploadCount)
+provideSourceView({ isOpen: isSourceOpen, canToggle: canToggleSource, toggle: toggleSource })
 
 defineExpose({ editor })
 </script>
@@ -114,7 +188,22 @@ defineExpose({ editor })
         <slot name="toolbar-end" :editor="editor" />
       </TtvToolbar>
     </slot>
-    <EditorContent :editor="editor" class="ttv-content" :class="ui?.content" />
+    <EditorContent v-show="!isSourceOpen" :editor="editor" class="ttv-content" :class="ui?.content" />
+    <!-- The host's class goes on a wrapper: isolation.css would undo it on the field itself. -->
+    <div v-if="isSourceOpen" :class="ui?.content">
+      <textarea
+        ref="sourceField"
+        v-model="source"
+        class="ttv-source"
+        :rows="source.split('\n').length"
+        :readonly="!editable"
+        :aria-label="`${label}, HTML source`"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        @blur="applySource"
+      />
+    </div>
     <LinkBubbleMenu v-if="hasLinkBubble" />
     <ImageBubbleMenu v-if="hasImageBubble" />
     <TableBubbleMenu v-if="hasTableBubble" />

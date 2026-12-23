@@ -12,7 +12,12 @@ export interface UseEditorActionOptions {
 export const useEditorAction = <T = void>(action: MaybeRefOrGetter<EditorAction<T>>, { editor, hideWhenUnavailable }: UseEditorActionOptions = {}) => {
   const current = useTiptapEditor(editor)
   const resolved = computed(() => toValue(action))
-  const read = <R>(get: (editor: Editor) => R, fallback: R) => (current.value ? get(current.value) : fallback)
+  const read = <R>(get: (editor: Editor) => R, fallback: R) => {
+    // `isEditable` is not reactive: without the state, an action that stops there would never be read again.
+    void current.value?.state
+
+    return current.value ? get(current.value) : fallback
+  }
   const canRun = computed(() => read(resolved.value.canRun, false))
 
   return {

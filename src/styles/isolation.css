@@ -1,4 +1,4 @@
-:is(.ttv-button, .ttv-shortcut, .ttv-link-input, .ttv-link-href, .ttv-image-alt, .ttv-table-picker-label):not(#\#),
+:is(.ttv-button, .ttv-shortcut, .ttv-link-input, .ttv-link-href, .ttv-image-alt, .ttv-table-picker-label, .ttv-source):not(#\#),
 .ttv-content:not(#\#) :is(h1, h2, h3, h4, h5, h6, p, a, ul, ol, li, blockquote, pre, code, hr, table, colgroup, col, tbody, tr, th, td, .column-resize-handle) {
   all: revert-layer;
 }

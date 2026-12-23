@@ -381,6 +381,34 @@
     color: var(--ttv-muted);
   }
 
+  /* As tall as its text: `rows` does that, up to wrapped lines, in browsers without `field-sizing`. */
+  .ttv-source {
+    display: block;
+    flex: none;
+    width: 100%;
+    min-height: var(--ttv-content-min-height);
+    margin: 0;
+    padding: var(--ttv-content-padding);
+    font-family: var(--ttv-font-family-mono);
+    font-size: 0.875em;
+    line-height: 1.6;
+    color: inherit;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    background: transparent;
+    border: 0;
+    border-radius: 0 0 var(--ttv-radius) var(--ttv-radius);
+    outline: none;
+    resize: none;
+    field-sizing: content;
+    tab-size: 2;
+  }
+
+  /* Keeps content inside the editor: a loaded table with `position: fixed` in its style could cover the whole page. */
+  .ttv-content {
+    contain: layout paint;
+  }
+
   .ttv-content .tiptap {
     min-height: var(--ttv-content-min-height);
     padding: var(--ttv-content-padding);

@@ -15,6 +15,7 @@ import LinkPopover from './components/LinkPopover.vue'
 import ListDropdownMenu from './components/ListDropdownMenu.vue'
 import MarkButton from './components/MarkButton.vue'
 import NodeButton from './components/NodeButton.vue'
+import SourceButton from './components/SourceButton.vue'
 import TablePopover from './components/TablePopover.vue'
 import TextAlignButton from './components/TextAlignButton.vue'
 import UndoRedoButton from './components/UndoRedoButton.vue'
@@ -210,6 +211,7 @@ export const TOOLBAR_ITEMS = {
       withAttributes(TableCell, CELL_ATTRIBUTES),
     ],
   },
+  source: { name: 'source', component: SourceButton },
 } satisfies Record<string, ToolbarItem>
 
 export type ToolbarItemName = keyof typeof TOOLBAR_ITEMS
@@ -227,6 +229,9 @@ export const DEFAULT_TOOLBAR: ToolbarItemName[][] = [
   ['horizontalRule', 'hardBreak', 'image', 'table'],
 ]
 
+// Every item name in its place, for a flat list. The default toolbar leaves out `source`: a host app adds that itself.
+const ALL_ITEMS: ToolbarItemName[][] = [...DEFAULT_TOOLBAR, ['source']]
+
 const STARTER_KIT_KEYS = [...new Set(Object.values(TOOLBAR_ITEMS).flatMap((item: ToolbarItem) => item.starterKit ?? []))]
 
 const isNameList = (spec: ToolbarSpec): spec is ToolbarItemName[] => spec.every((entry) => typeof entry === 'string')
@@ -235,7 +240,7 @@ const toItem = (entry: ToolbarEntry): ToolbarItem =>
   typeof entry === 'string' ? TOOLBAR_ITEMS[entry] : 'component' in entry ? (entry as ToolbarItem) : { component: entry }
 
 export const resolveToolbar = (spec: ToolbarSpec): ToolbarLayout => {
-  const groups: ToolbarEntry[][] = isNameList(spec) ? DEFAULT_TOOLBAR.map((group) => group.filter((name) => spec.includes(name))) : spec
+  const groups: ToolbarEntry[][] = isNameList(spec) ? ALL_ITEMS.map((group) => group.filter((name) => spec.includes(name))) : spec
 
   return groups.map((group) => group.map(toItem)).filter((group) => group.length)
 }

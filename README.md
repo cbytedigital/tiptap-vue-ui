@@ -16,6 +16,7 @@ A toolbar for the [Tiptap 3](https://tiptap.dev) editor in Vue 3. One component,
 - Images that you pick, drop, or paste, with upload to your own server. Without an upload function, the editor stores images as data URLs.
 - Images that you resize by dragging a corner, with alt text that you edit in a floating menu.
 - Tables that you insert from a grid, with controls to add and remove rows and columns, merge cells, and set cell colors.
+- An optional view to read and edit the HTML source.
 - A toolbar that you compose yourself, including your own buttons.
 - A light theme and a dark theme.
 - Full keyboard control.
@@ -74,7 +75,7 @@ To show only some buttons, pass a list of names. The order and the groups come f
 <RichTextEditor v-model="html" :toolbar="['undo', 'redo', 'bold', 'italic', 'link']" />
 ```
 
-The toolbar accepts these names: `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `subscript`, `superscript`, `link`, `fontFamily`, `fontSize`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image`, and `table`.
+The toolbar accepts these names: `undo`, `redo`, `heading`, `bulletList`, `orderedList`, `blockquote`, `codeBlock`, `bold`, `italic`, `underline`, `strike`, `code`, `subscript`, `superscript`, `link`, `fontFamily`, `fontSize`, `color`, `backgroundColor`, `alignLeft`, `alignCenter`, `alignRight`, `alignJustify`, `horizontalRule`, `hardBreak`, `image`, `table`, and `source`. Only `source` is not in the default toolbar.
 
 To set the groups yourself, pass a list of groups. A group can also hold your own buttons:
 
@@ -124,6 +125,27 @@ Select an image to resize it, edit its alt text, or remove it:
 - Drag a corner to resize the image. The proportions stay the same, and the image never becomes wider than the text around it. Press Escape while you drag to cancel.
 - The editor saves the size as the `width` and `height` attributes, which e-mail clients also understand. An image that you do not resize keeps its attributes, including a `width` such as `100%`.
 - The alt text starts as the file name. If you clear it, the editor saves `alt=""`, and screen readers skip the image.
+
+### Edit the HTML source
+
+Add `source` to the toolbar to give users a button that switches to the HTML source:
+
+```vue
+<script setup lang="ts">
+import { DEFAULT_TOOLBAR } from '@cbytedigital/tiptap-vue-ui'
+
+const toolbar = [...DEFAULT_TOOLBAR, ['source' as const]]
+</script>
+
+<template>
+  <RichTextEditor v-model="html" :toolbar="toolbar" />
+</template>
+```
+
+- The source is indented to make it readable. The indentation does not end up in `v-model`.
+- A change reaches `v-model` when the user leaves the field or switches back. If your app saves with a keyboard shortcut while the field has focus, it does not get the latest change.
+- The editor removes what it does not know, the same as when it loads HTML. Examples are `<script>`, unknown elements, and `style` or `class` on paragraphs, headings, and lists. The user sees the result when they open the source again.
+- This is not a security filter. Always sanitize the HTML on your server.
 
 ### HTML from e-mails and other editors
 
