@@ -3,10 +3,10 @@ import type { Editor } from '@tiptap/core'
 const BLOCK =
   /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|BR|CENTER|DD|DIV|DL|DT|FIGCAPTION|FIGURE|FOOTER|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|TABLE|TBODY|TD|TFOOT|TH|THEAD|TR|UL)$/
 const isBlock = (node: Node | null) => !!node && BLOCK.test(node.nodeName)
-// A run of whitespace with a line break: the formatting of the source, not content. Not `\s`, which takes `&nbsp;` too.
-const BREAK = /[ \t\r\f]*\n[ \t\r\n\f]*/g
-const LEADING_BREAK = new RegExp(`^${BREAK.source}`)
-const TRAILING_BREAK = new RegExp(`${BREAK.source}$`)
+// A block that takes its own lines: not `<br>`, which is part of the running text.
+const isOwnLine = (node: Node | null) => isBlock(node) && node!.nodeName !== 'BR'
+// Not `\s`, which takes `&nbsp;` too. Matches whole runs, without looking for the line break: that would take quadratic time.
+const WHITESPACE = /[ \t\r\n\f]+/g
 const BLANK = /^[ \t\r\n\f]*$/
 
 const parse = (html: string) => {
@@ -46,15 +46,42 @@ export const prepareHTML = (html: string) => {
     const { previousSibling, nextSibling, parentNode } = text
     const startsLine = !previousSibling ? isBlock(parentNode) || parentNode === fragment : isBlock(previousSibling)
     const endsLine = !nextSibling ? isBlock(parentNode) || parentNode === fragment : isBlock(nextSibling)
-    let value = text.data
-    if (startsLine) value = value.replace(LEADING_BREAK, '')
-    if (endsLine) value = value.replace(TRAILING_BREAK, '')
-    value = value.replace(BREAK, ' ')
+    // A run with a line break is the formatting of the source, not content.
+    const value = text.data.replace(WHITESPACE, (run, offset: number) => {
+      if (!run.includes('\n')) return run
 
-    if (!value || (BLANK.test(value) && (isBlock(previousSibling) || isBlock(nextSibling)))) text.remove()
+      return (startsLine && !offset) || (endsLine && offset + run.length === text.length) ? '' : ' '
+    })
+
+    if (!value || (BLANK.test(value) && (isOwnLine(previousSibling) || isOwnLine(nextSibling)))) text.remove()
     else text.data = value
   }
 
+  return serialize(fragment)
+}
+
+const indent = (parent: Node, depth: number) => {
+  const children = [...parent.childNodes]
+  if (parent.nodeName === 'PRE' || !children.some(isOwnLine)) return
+
+  // Only where prepareHTML removes the break again. Next to a space in the text, that would take the space along.
+  const canBreak = (before?: Node, after?: Node) =>
+    (isOwnLine(before ?? null) || isOwnLine(after ?? null) || ((!before || !after) && (isBlock(parent) || !depth))) &&
+    !(before instanceof Text && /\s$/.test(before.data)) &&
+    !(after instanceof Text && /^\s/.test(after.data))
+  const lineBreak = (level: number) => `\n${'  '.repeat(level)}`
+
+  children.forEach((child, index) => {
+    indent(child, depth + 1)
+    if ((index || depth) && canBreak(children[index - 1], child)) parent.insertBefore(new Text(lineBreak(depth)), child)
+  })
+  if (depth && canBreak(children.at(-1))) parent.appendChild(new Text(lineBreak(depth - 1)))
+}
+
+/** Puts blocks on their own, indented lines, to read the HTML. {@link prepareHTML} turns it back into the same document. */
+export const indentHTML = (html: string) => {
+  const fragment = parse(html)
+  indent(fragment, 0)
   return serialize(fragment)
 }
 

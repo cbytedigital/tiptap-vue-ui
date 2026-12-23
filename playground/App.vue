@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watchEffect } from 'vue'
-import { DEFAULT_TOOLBAR, RichTextEditor, type ToolbarEntry } from '@cbytedigital/tiptap-vue-ui'
+import { DEFAULT_TOOLBAR, RichTextEditor, type ToolbarEntry, type ToolbarItemName } from '@cbytedigital/tiptap-vue-ui'
 import isolationCss from '@cbytedigital/tiptap-vue-ui/isolation.css?inline'
 import hostThemeCss from './host-theme.css?inline'
 import BrandButton from './BrandButton.vue'
@@ -10,11 +10,12 @@ const BOOTSTRAP_URL = 'https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/boo
 // Tailwind 4's reset in its `base` layer, loaded before the editor CSS like an app's own stylesheet.
 const TAILWIND_CSS = '@layer theme, base, components, utilities; @import url(https://cdn.jsdelivr.net/npm/tailwindcss@4/preflight.css) layer(base);'
 
-const ITEM_NAMES = DEFAULT_TOOLBAR.flat()
+const GROUPS: ToolbarItemName[][] = [...DEFAULT_TOOLBAR, ['source']]
+const ITEM_NAMES = GROUPS.flat()
 const visibleItems = ref([...ITEM_NAMES])
 
 const toolbar = computed<ToolbarEntry[][]>(() => [
-  ...DEFAULT_TOOLBAR.map((group) => group.filter((name) => visibleItems.value.includes(name))),
+  ...GROUPS.map((group) => group.filter((name) => visibleItems.value.includes(name))),
   [ClearFormattingButton],
 ])
 

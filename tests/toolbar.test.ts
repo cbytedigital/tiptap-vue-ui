@@ -1,7 +1,7 @@
 import { Extension } from '@tiptap/core'
 import { describe, expect, it } from 'vitest'
 import { defineComponent } from 'vue'
-import { getToolbarExtensions, resolveToolbar, TOOLBAR_ITEMS, type ToolbarItem } from '../src/toolbar'
+import { DEFAULT_TOOLBAR, getToolbarExtensions, resolveToolbar, TOOLBAR_ITEMS, type ToolbarItem } from '../src/toolbar'
 
 const Own = defineComponent({ render: () => null })
 
@@ -12,6 +12,12 @@ describe('resolveToolbar', () => {
       [TOOLBAR_ITEMS.alignCenter],
     ])
     expect(resolveToolbar([])).toEqual([])
+  })
+
+  it('adds the source item only when it is named, in a group of its own for a flat list', () => {
+    expect(resolveToolbar(['source', 'bold'])).toEqual([[TOOLBAR_ITEMS.bold], [TOOLBAR_ITEMS.source]])
+    expect(resolveToolbar([['source', 'bold']])).toEqual([[TOOLBAR_ITEMS.source, TOOLBAR_ITEMS.bold]])
+    expect(resolveToolbar(DEFAULT_TOOLBAR).flat()).not.toContain(TOOLBAR_ITEMS.source)
   })
 
   it('keeps groups as given, with own items and bare components', () => {
