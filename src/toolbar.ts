@@ -1,5 +1,4 @@
 import { mergeAttributes, type AnyExtension, type Attributes, type Editor, type Node } from '@tiptap/core'
-import Image from '@tiptap/extension-image'
 import { BulletList, OrderedList } from '@tiptap/extension-list'
 import Subscript from '@tiptap/extension-subscript'
 import Superscript from '@tiptap/extension-superscript'
@@ -27,6 +26,7 @@ import { headingAction } from './core/headings'
 import { historyAction, type HistoryStep } from './core/history'
 import { imageAction } from './core/image'
 import { ImageDrop } from './core/imageDrop'
+import { ResizableImage } from './core/imageResize'
 import { linkAction } from './core/link'
 import { LIST_STYLES, type ListName } from './core/lists'
 import { markAction, type Mark } from './core/marks'
@@ -196,7 +196,7 @@ export const TOOLBAR_ITEMS = {
     name: 'image',
     component: ImageUploadButton,
     isAvailable: imageAction.isAvailable,
-    extensions: [Image.configure({ allowBase64: true }), ImageDrop],
+    extensions: [ResizableImage.configure({ allowBase64: true }), ImageDrop],
   },
   table: {
     name: 'table',

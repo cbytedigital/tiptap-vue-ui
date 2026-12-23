@@ -8,6 +8,7 @@ import { getEditorHTML, prepareHTML } from '../core/html'
 import { readFileAsDataUrl, type ImageErrorHandler, type ImageUpload } from '../core/image'
 import { DISCARD_PENDING_IMAGES, ImageDrop } from '../core/imageDrop'
 import { DEFAULT_TOOLBAR, getToolbarExtensions, resolveToolbar, TOOLBAR_ITEMS, type ToolbarSpec } from '../toolbar'
+import ImageBubbleMenu from './ImageBubbleMenu.vue'
 import LinkBubbleMenu from './LinkBubbleMenu.vue'
 import TableBubbleMenu from './TableBubbleMenu.vue'
 import TtvToolbar from './TtvToolbar.vue'
@@ -88,6 +89,7 @@ const groups = computed(() =>
 
 const items = layout.flat()
 const hasLinkBubble = items.includes(TOOLBAR_ITEMS.link)
+const hasImageBubble = items.includes(TOOLBAR_ITEMS.image)
 const hasTableBubble = items.includes(TOOLBAR_ITEMS.table)
 
 provideTiptapEditor(editor)
@@ -114,6 +116,7 @@ defineExpose({ editor })
     </slot>
     <EditorContent :editor="editor" class="ttv-content" :class="ui?.content" />
     <LinkBubbleMenu v-if="hasLinkBubble" />
+    <ImageBubbleMenu v-if="hasImageBubble" />
     <TableBubbleMenu v-if="hasTableBubble" />
   </div>
 </template>

@@ -277,6 +277,7 @@
   }
 
   .ttv-link-bubble,
+  .ttv-image-bubble,
   .ttv-table-bubble {
     display: flex;
     align-items: center;
@@ -284,13 +285,18 @@
     min-width: 0;
   }
 
-  .ttv-link-href {
+  .ttv-link-href,
+  .ttv-image-alt {
     max-width: 16rem;
     padding: 0 0.5rem;
     overflow: hidden;
     color: var(--ttv-accent-fg);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .ttv-image-alt {
+    color: var(--ttv-muted);
   }
 
   .ttv-cell-properties {
@@ -467,7 +473,21 @@
     border-radius: var(--ttv-radius);
   }
 
-  .ttv-content img.ProseMirror-selectednode {
+  .ttv-content .ttv-image {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 1em 0;
+    border-radius: var(--ttv-radius);
+  }
+
+  .ttv-content .ttv-image > img {
+    margin: 0;
+  }
+
+  /* The image itself with an own Image extension. */
+  .ttv-content :is(img, .ttv-image).ProseMirror-selectednode {
     outline: 2px solid var(--ttv-focus-ring);
     outline-offset: 2px;
   }
@@ -486,6 +506,37 @@
     border: 1px dashed var(--ttv-border);
     border-radius: var(--ttv-radius);
   }
+
+  /* The touch target: larger than the visible dot, mostly inwards so it does not make a table cell scroll. */
+  .ttv-content .ttv-image-handle {
+    position: absolute;
+    display: none;
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+    touch-action: none;
+  }
+
+  .ttv-content [contenteditable='true'] .ProseMirror-selectednode > .ttv-image-handle {
+    display: flex;
+  }
+
+  .ttv-content .ttv-image-handle::before {
+    content: '';
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    background: var(--ttv-bg);
+    border: 2px solid var(--ttv-focus-ring);
+    border-radius: 50%;
+  }
+
+  .ttv-content .ttv-image-handle[data-corner^='top'] { top: -7px; align-items: flex-start; }
+  .ttv-content .ttv-image-handle[data-corner^='bottom'] { bottom: -7px; align-items: flex-end; }
+  .ttv-content .ttv-image-handle[data-corner$='left'] { left: -7px; justify-content: flex-start; }
+  .ttv-content .ttv-image-handle[data-corner$='right'] { right: -7px; justify-content: flex-end; }
+  .ttv-content .ttv-image-handle:is([data-corner='top-left'], [data-corner='bottom-right']) { cursor: nwse-resize; }
+  .ttv-content .ttv-image-handle:is([data-corner='top-right'], [data-corner='bottom-left']) { cursor: nesw-resize; }
 
   .ttv-content .tableWrapper {
     margin: 1em 0;

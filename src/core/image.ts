@@ -1,4 +1,4 @@
-import { findParentNode } from '@tiptap/core'
+import { findParentNode, isNodeSelection, type Editor } from '@tiptap/core'
 import type {} from '@tiptap/extension-image'
 import { defineAction } from './action'
 
@@ -31,6 +31,37 @@ export const assertImage = (file: File) => {
     throw new TypeError(`${file.name} is not an image`)
   }
 }
+
+export const getSelectedImage = ({ state: { selection } }: Editor) =>
+  isNodeSelection(selection) && selection.node.type.name === 'image' ? selection : undefined
+
+export const imageAltAction = defineAction<string>({
+  label: 'Alt text',
+  isAvailable: imageAction.isAvailable,
+  can: (editor) => !!getSelectedImage(editor),
+  getValue: (editor) => {
+    const image = getSelectedImage(editor)
+
+    return image && (image.node.attrs.alt ?? '')
+  },
+  // An attribute step, unlike `updateAttributes`, keeps the image selected.
+  run: (editor, value) =>
+    editor
+      .chain()
+      .focus()
+      .command(({ tr }) => !!tr.setNodeAttribute(tr.selection.from, 'alt', value.trim()))
+      .run(),
+})
+
+export const removeImageAction = defineAction({
+  label: 'Remove image',
+  isAvailable: imageAction.isAvailable,
+  can: (editor) => !!getSelectedImage(editor),
+  isActive: () => false,
+  run: (editor) => editor.chain().focus().deleteSelection().run(),
+})
+
+export const shouldShowImageBubble = (editor: Editor) => editor.isEditable && editor.view.hasFocus() && !!getSelectedImage(editor)
 
 export const readFileAsDataUrl: ImageUpload = (file) =>
   new Promise((resolve, reject) => {

@@ -14,6 +14,7 @@ A toolbar for the [Tiptap 3](https://tiptap.dev) editor in Vue 3. One component,
 - Bulleted and numbered lists, with the styles •, ◦, ▪, 1., a., A., i., and I.
 - Links that you insert, edit, and remove through a popover and a floating menu.
 - Images that you pick, drop, or paste, with upload to your own server. Without an upload function, the editor stores images as data URLs.
+- Images that you resize by dragging a corner, with alt text that you edit in a floating menu.
 - Tables that you insert from a grid, with controls to add and remove rows and columns, merge cells, and set cell colors.
 - A toolbar that you compose yourself, including your own buttons.
 - A light theme and a dark theme.
@@ -116,6 +117,14 @@ To tell the user that an image failed, listen for `image-error`. It fires for th
 
 Pass an upload function if users add large or many images: data URLs make the HTML very large.
 
+### Resize images and edit alt text
+
+Select an image to resize it, edit its alt text, or remove it:
+
+- Drag a corner to resize the image. The proportions stay the same, and the image never becomes wider than the text around it. Press Escape while you drag to cancel.
+- The editor saves the size as the `width` and `height` attributes, which e-mail clients also understand. An image that you do not resize keeps its attributes, including a `width` such as `100%`.
+- The alt text starts as the file name. If you clear it, the editor saves `alt=""`, and screen readers skip the image.
+
 ### HTML from e-mails and other editors
 
 The editor also loads HTML that it did not create, such as the body of an e-mail template. It handles that HTML as follows:
@@ -136,6 +145,8 @@ Add Tiptap extensions through `extensions`. An extension with the same name as a
 ```
 
 If you pass your own `Link` extension, set `openOnClick: false`. Otherwise a click on a link in the text opens it.
+
+If you pass your own `Image` extension, the menu for alt text still works, but the built-in resizing goes away.
 
 ### Build your own buttons
 

@@ -6,7 +6,17 @@ export { DEFAULT_FONT_SIZES, fontSizeAction } from './core/fontSize'
 export { getEditorHTML, prepareHTML } from './core/html'
 export { headingAction, paragraphAction, type HeadingLevel } from './core/headings'
 export { historyAction, type HistoryStep } from './core/history'
-export { imageAction, readFileAsDataUrl, type ImageErrorHandler, type ImageSource, type ImageUpload } from './core/image'
+export {
+  getSelectedImage,
+  imageAction,
+  imageAltAction,
+  readFileAsDataUrl,
+  removeImageAction,
+  shouldShowImageBubble,
+  type ImageErrorHandler,
+  type ImageSource,
+  type ImageUpload,
+} from './core/image'
 export { DISCARD_PENDING_IMAGES, hasPendingImages, ImageDrop, type ImageDropOptions } from './core/imageDrop'
 export { getLinkRange, linkAction, normalizeHref, shouldShowLinkBubble } from './core/link'
 export { LIST_STYLES, listStyleAction, type ListName, type ListStyleOption } from './core/lists'
@@ -43,6 +53,7 @@ export { default as ColorDropdownMenu } from './components/ColorDropdownMenu.vue
 export { default as FontFamilyDropdownMenu } from './components/FontFamilyDropdownMenu.vue'
 export { default as FontSizeDropdownMenu } from './components/FontSizeDropdownMenu.vue'
 export { default as HeadingDropdownMenu } from './components/HeadingDropdownMenu.vue'
+export { default as ImageBubbleMenu } from './components/ImageBubbleMenu.vue'
 export { default as ImageUploadButton } from './components/ImageUploadButton.vue'
 export { default as LinkBubbleMenu } from './components/LinkBubbleMenu.vue'
 export { default as LinkForm } from './components/LinkForm.vue'
