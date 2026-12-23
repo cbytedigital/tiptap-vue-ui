@@ -16,9 +16,10 @@ const parse = (html: string) => {
 }
 
 const serialize = (fragment: DocumentFragment) => {
-  const container = document.createElement('div')
-  container.append(fragment)
-  return container.innerHTML
+  // A template keeps its content in an inert document. In any other element, `<img onerror>` runs before Tiptap filters the HTML.
+  const template = document.createElement('template')
+  template.content.append(fragment)
+  return template.innerHTML
 }
 
 const nodes = (root: Node, filter: number) => {
