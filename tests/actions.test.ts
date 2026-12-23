@@ -11,7 +11,7 @@ import { colorAction } from '../src/core/colors'
 import { fontFamilyAction } from '../src/core/fontFamily'
 import { headingAction } from '../src/core/headings'
 import { historyAction } from '../src/core/history'
-import { imageAction } from '../src/core/image'
+import { imageAction, imageAltAction, removeImageAction } from '../src/core/image'
 import { linkAction } from '../src/core/link'
 import { listStyleAction } from '../src/core/lists'
 import { markAction } from '../src/core/marks'
@@ -284,6 +284,28 @@ describe('imageAction', () => {
 
     editor.destroy()
     expect(imageAction.isAvailable(createEditor([StarterKit]))).toBe(false)
+  })
+})
+
+describe('imageAltAction and removeImageAction', () => {
+  it('only run on a selected image, and are unavailable without the extension', () => {
+    createEditor([StarterKit, Image]).commands.setContent('<p>a</p><img src="/truck.png"><p>b</p>')
+    editor.commands.setTextSelection(1)
+    expect([imageAltAction.run(editor, 'Truck'), removeImageAction.run(editor)]).toEqual([false, false])
+    expect(imageAltAction.getValue(editor)).toBeUndefined()
+
+    editor.commands.setNodeSelection(3)
+    expect(imageAltAction.getValue(editor)).toBe('')
+    expect(imageAltAction.run(editor, ' Truck ')).toBe(true)
+    expect(imageAltAction.getValue(editor)).toBe('Truck')
+    expect(editor.getHTML()).toContain('<img src="/truck.png" alt="Truck">')
+
+    expect(removeImageAction.run(editor)).toBe(true)
+    expect(editor.getHTML()).toBe('<p>a</p><p>b</p>')
+
+    editor.destroy()
+    createEditor([StarterKit])
+    expect([imageAltAction, removeImageAction].map((action) => action.isAvailable(editor))).toEqual([false, false])
   })
 })
 
